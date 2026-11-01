@@ -64,7 +64,7 @@ and install **Venetium**.
 and install it over SSH:
 
 ```bash
-dpkg -i ru.computershik.venetium_150.0.7871.222_iphoneos-arm.deb
+dpkg -i ru.computershik.venetium_150.7871.222.1_iphoneos-arm.deb
 su mobile -c uicache
 ```
 
@@ -75,8 +75,10 @@ VideoToolbox's hardware decoder before iOS 8, and V8's JIT needs the
 
 ### Versions
 
-The version is Chromium's: **150.0.7871.222** is Chromium 150.0.7871.222.
-Venetium's own builds on the same Chromium change only the last number.
+As venetium-w10m's: Chromium's numbers, then Venetium's build.
+**150.7871.222.1** is the first build on Chromium 150.0.7871.222 (its
+major, build and patch numbers; the minor is always 0). Venetium's own
+builds on the same Chromium change only the last number.
 
 ## Tested devices
 
