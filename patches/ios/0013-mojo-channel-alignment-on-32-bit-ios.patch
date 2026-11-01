@@ -1,0 +1,21 @@
+diff --git a/mojo/core/channel.cc b/mojo/core/channel.cc
+index 1e4b289..d30a868 100644
+--- a/mojo/core/channel.cc
++++ b/mojo/core/channel.cc
+@@ -74,11 +74,11 @@ const size_t kMaxAttachedHandles = 64;
+ const size_t kMaxAttachedHandles = 253;
+ #endif  // BUILDFLAG(IS_FUCHSIA)
+ 
+-// (32-bit iOS aligns max_align_t to 4 bytes; its malloc returns 16-byte
+-// aligned memory all the same.)
+-static_assert(alignof(std::max_align_t) >= kChannelMessageAlignment ||
+-                  (BUILDFLAG(IS_APPLE) && defined(ARCH_CPU_32_BITS)),
+-              "");
++// (Not on 32-bit iOS, which aligns max_align_t to 4 bytes: its malloc
++// returns 16-byte aligned memory all the same.)
++#if !(BUILDFLAG(IS_APPLE) && defined(ARCH_CPU_32_BITS))
++static_assert(alignof(std::max_align_t) >= kChannelMessageAlignment, "");
++#endif
+ Channel::AlignedBuffer MakeAlignedBuffer(size_t size) {
+   // Generic allocators (such as malloc) return a pointer that is suitably
+   // aligned for storing any type of object with a fundamental alignment

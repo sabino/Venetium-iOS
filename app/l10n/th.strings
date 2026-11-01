@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface in Thai (th), from app/l10n/en.strings. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ ไม่ได้ส่งข้อมูลใดๆ";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ ไม่สามารถจัดการคำขอนี้ได้ในขณะนี้";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ เปลี่ยนเส้นทางคุณหลายครั้งเกินไป";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ ปฏิเสธการเชื่อมต่อ";
+
+/* vi_browser.mm */
+"%@ search" = "ค้นหาด้วย %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ ส่งการตอบกลับที่ไม่ถูกต้อง หรือใช้โปรโตคอลที่ Venetium ไม่รองรับ";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ ส่งการตอบกลับที่ไม่ถูกต้อง";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ ใช้เวลาตอบสนองนานเกินไป";
+
+/* vi_settings.mm */
+"About" = "เกี่ยวกับ";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "เกี่ยวกับ Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "แถบที่อยู่ด้านล่าง";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "อนุญาตโฆษณาในเว็บไซต์นี้แล้ว";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "โฆษณาและตัวติดตามจะถูกบล็อกด้วย EasyList และ EasyPrivacy ในทุกเว็บไซต์ เว้นแต่จะปิด “บล็อกโฆษณา” ในเมนูไว้สำหรับเว็บไซต์นั้น บล็อกแล้วตั้งแต่ Venetium เริ่มทำงาน: %d";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "บล็อกโฆษณาในเว็บไซต์นี้แล้ว";
+
+/* vi_error_page.mm */
+"Advanced" = "ขั้นสูง";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "รวมถึงแท็บล่าสุด";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "เชื่อถือเสมอสำหรับ %@ และโดเมนย่อยทั้งหมด";
+
+/* vi_settings.mm */
+"Appearance" = "ลักษณะที่ปรากฏ";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "ผู้โจมตีอาจพยายามขโมยข้อมูลของคุณจาก %@ (เช่น รหัสผ่าน ข้อความ หรือบัตรเครดิต)";
+
+/* vi_settings.mm */
+"Automatic" = "อัตโนมัติ";
+
+/* vi_error_page.mm */
+"Back to safety" = "กลับสู่ความปลอดภัย";
+
+/* vi_settings.mm */
+"Basics" = "พื้นฐาน";
+
+/* vi_settings.mm */
+"Black theme" = "ธีมสีดำ";
+
+/* vi_browser_menu.mm */
+"Block ads" = "บล็อกโฆษณา";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "บล็อกโฆษณาและตัวติดตาม";
+
+/* vi_settings.mm */
+"Block pop-ups" = "บล็อกป๊อปอัป";
+
+/* vi_browser.mm */
+"Bookmark removed" = "นำบุ๊กมาร์กออกแล้ว";
+
+/* vi_browser.mm */
+"Bookmarked" = "บุ๊กมาร์กแล้ว";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "บุ๊กมาร์ก";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "ล้างข้อมูลการท่องเว็บแล้ว";
+
+/* vi_settings.mm */
+"Browsing history" = "ประวัติการเข้าชม";
+
+/* vi_settings.mm */
+"Cached images and files" = "รูปภาพและไฟล์ที่แคชไว้";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "ยกเลิก";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "ข้อยกเว้นใบรับรอง";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "ตรวจสอบการเชื่อมต่อ (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "ตรวจสอบพร็อกซี ไฟร์วอลล์ และ DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "ล้าง";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "ล้างข้อมูลการท่องเว็บ";
+
+/* vi_settings.mm */
+"Clear data" = "ล้างข้อมูล";
+
+/* vi_browser_lists.mm */
+"Clear history" = "ล้างประวัติ";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "ล้างประวัติใช่ไหม";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "ล้างรายการแท็บล่าสุดใช่ไหม";
+
+/* vi_tab_grid.mm */
+"Close all" = "ปิดทั้งหมด";
+
+/* vi_settings.mm */
+"Cookies and site data" = "คุกกี้และข้อมูลเว็บไซต์";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "คัดลอก";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "คัดลอกลิงก์";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "ลบ";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "เว็บไซต์เวอร์ชันเดสก์ท็อป";
+
+/* vi_settings.mm */
+"Desktop site by default" = "ใช้เวอร์ชันเดสก์ท็อปเป็นค่าเริ่มต้น";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "บริจาค (ขณะนี้เฉพาะในกลุ่ม CIS)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "เสร็จสิ้น";
+
+/* vi_settings.mm */
+"Engine" = "เอนจิน";
+
+/* vi_settings.mm */
+"Engine switches" = "พารามิเตอร์ของเอนจิน";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "ค้นหาในหน้า";
+
+/* vi_browser.mm */
+"Go to address" = "ไปยังที่อยู่";
+
+/* vi_settings.mm */
+"Hardware graphics" = "กราฟิกฮาร์ดแวร์";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "ซ่อนแถบเครื่องมือเมื่อเลื่อน";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "ประวัติการเข้าชม";
+
+/* vi_settings.mm */
+"Home page" = "หน้าแรก";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "ขนาดที่ใช้แสดงหน้าเว็บ ทั้งข้อความ รูปภาพ และเลย์เอาต์";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "ข้อผิดพลาด HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "หากยังคงมีปัญหาอยู่ โปรดติดต่อเจ้าของเว็บไซต์";
+
+/* vi_settings.mm */
+"Images" = "รูปภาพ";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "ไฟล์อาจถูกย้าย แก้ไข หรือลบไปแล้ว";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "ภาษา";
+
+/* vi_browser.mm */
+"Link copied" = "คัดลอกลิงก์แล้ว";
+
+/* vi_settings.mm */
+"Log" = "บันทึกการทำงาน";
+
+/* vi_settings.mm */
+"Log copied" = "คัดลอกบันทึกการทำงานแล้ว";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "แท็บใหม่";
+
+/* vi_settings.mm */
+"New tab page" = "หน้าแท็บใหม่";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "ยังไม่มีบุ๊กมาร์ก";
+
+/* vi_error_page.mm */
+"No internet" = "ไม่มีอินเทอร์เน็ต";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "ยังไม่มีหน้าที่เข้าชม";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "ไม่มีแท็บที่ปิดไปเมื่อเร็วๆ นี้";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "ไม่พบหน้าเว็บสำหรับที่อยู่เว็บ: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "ไม่มี เพิ่มได้จากหน้าข้อผิดพลาดของใบรับรอง: ขั้นสูง แล้วเลือก “เชื่อถือเสมอ”";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "หนึ่งพารามิเตอร์ต่อบรรทัด เช่น --enable-features=Name โดย Venetium จะอ่านค่าเหล่านี้เมื่อเริ่มทำงานใหม่";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "เปิด";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "เปิดในแท็บใหม่";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "เปิดในแท็บใหม่แล้ว";
+
+/* vi_settings.mm */
+"Page zoom" = "ซูมหน้าเว็บ";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "หน้าเว็บจะโหลดช้าลงในครั้งถัดไป";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "บล็อกป๊อปอัปแล้ว";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "พอร์ตมายัง iOS โดย Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "พอร์ต บิลด์ และดีบักบนอุปกรณ์ อยู่นอกเครือรัฐเอกราช (CIS) และอยากช่วยใช่ไหม ส่งข้อความมาที่ช่อง Telegram ได้เลย";
+
+/* vi_settings.mm */
+"Privacy" = "ความเป็นส่วนตัว";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "ไปยัง %@ (ไม่ปลอดภัย) จนกว่า Venetium จะเริ่มทำงานใหม่";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "โปรไฟล์บน 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "แท็บล่าสุด";
+
+/* vi_error_page.mm */
+"Reload" = "โหลดซ้ำ";
+
+/* vi_settings.mm */
+"Save" = "บันทึก";
+
+/* vi_settings.mm */
+"Search engine" = "เครื่องมือค้นหา";
+
+/* vi_browser.mm */
+"Search or type web address" = "ค้นหาหรือพิมพ์ที่อยู่เว็บ";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "การตั้งค่า";
+
+/* vi_settings.mm */
+"Share" = "แชร์";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "ออกจากระบบเว็บไซต์ส่วนใหญ่";
+
+/* vi_settings.mm */
+"Site settings" = "การตั้งค่าเว็บไซต์";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "แท็บ: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "ช่อง Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "ขอบคุณ";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "การเชื่อมต่อกับ %@ ถูกขัดจังหวะ";
+
+/* vi_error_page.mm */
+"The connection was reset." = "การเชื่อมต่อถูกรีเซ็ต";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "อุปกรณ์ไม่ได้เชื่อมต่ออินเทอร์เน็ต";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "นาฬิกาของอุปกรณ์อาจไม่ถูกต้อง: แสดงเป็น %@";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "เวอร์ชันของเอนจินเป็นของ Chromium ส่วนเวอร์ชันของพอร์ตเป็นของ Venetium เอง";
+
+/* vi_settings.mm */
+"The Home button opens it." = "ปุ่มหน้าแรกจะเปิดหน้านี้";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "ไม่สามารถโหลดหน้าเว็บที่ %@";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "ไม่พบที่อยู่ IP ของเซิร์ฟเวอร์ %@";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "ภาษาของระบบ หาก Venetium มีภาษานั้น";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "จะไม่แสดงข้อผิดพลาดของใบรับรองสำหรับเว็บไซต์เหล่านี้ ทั้งตัวเว็บไซต์และโดเมนย่อยทั้งหมด ปัดรายการเพื่อนำออก";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "การตั้งค่าเหล่านี้จะมีผลเมื่อ Venetium เริ่มทำงานใหม่";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "ปัญหานี้อาจเกิดจากการกำหนดค่าที่ไม่ถูกต้อง หรือมีผู้โจมตีกำลังดักรับการเชื่อมต่อของคุณ";
+
+/* vi_settings.mm */
+"This page" = "หน้านี้";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "ไม่พบหน้านี้";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "หน้านี้ถูกบล็อก";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "หน้านี้ใช้งานไม่ได้";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากใบรับรองความปลอดภัยถูกเพิกถอนแล้ว";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากใบรับรองความปลอดภัยมีข้อผิดพลาด";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากใบรับรองความปลอดภัยหมดอายุแล้วหรือยังไม่มีผล";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากใบรับรองความปลอดภัยเป็นของโดเมนอื่น";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากอุปกรณ์นี้ไม่เชื่อถือใบรับรองความปลอดภัยของเซิร์ฟเวอร์ iOS เวอร์ชันเก่าอาจไม่รู้จักผู้ออกใบรับรองที่ลงนามใบรับรองนี้";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "เซิร์ฟเวอร์นี้ไม่สามารถพิสูจน์ได้ว่าเป็น %@ เนื่องจากใบรับรองความปลอดภัยลงนามด้วยอัลกอริทึมที่ไม่รัดกุม";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "เข้าถึงเว็บไซต์นี้ไม่ได้";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "เว็บไซต์นี้ไม่สามารถให้การเชื่อมต่อที่ปลอดภัยได้";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "ลองล้างคุกกี้ของเว็บไซต์: ไปที่เมนู แล้วเลือก “ล้างข้อมูลการท่องเว็บ”";
+
+/* vi_error_page.mm */
+"Try:" = "ลอง:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium สำหรับ Windows 10 Mobile บน GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium คือ Chromium 150 สำหรับ Windows 10 บน ARM แบบ 32 บิต (Surface RT, Surface 2) โดยพอร์ต ARM32 ของเอนจินทั้งหมดเป็นผลงานของ hamed7ir ส่วน Venetium สำหรับ Windows 10 Mobile สร้างขึ้นบนพื้นฐานนั้นตามคำขอของ hamed7ir และ Venetium สำหรับ iOS ก็ใช้ชื่อและอินเทอร์เฟซของ Venetium นั้น";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium คือ Chromium ซึ่งเป็นเอนจินของ Chrome ที่ทำงานบน iOS 5 ขึ้นไป";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium บน GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "ภาษาของ Venetium และภาษาที่ขอจากเว็บไซต์";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "ตัวบล็อกโฆษณาของ Venetium บล็อก %@ ไว้ ปิดได้สำหรับแต่ละเว็บไซต์ด้วย “บล็อกโฆษณา” ในเมนู";
+
+/* vi_settings.mm */
+"Version" = "เวอร์ชัน";
+
+/* vi_settings.mm */
+"Web address" = "ที่อยู่เว็บ";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "การเชื่อมต่อของคุณไม่เป็นส่วนตัว";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "การเชื่อมต่อของคุณถูกขัดจังหวะ";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "ไม่สามารถเข้าถึงไฟล์ของคุณได้";

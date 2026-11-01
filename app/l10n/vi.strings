@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface in Vietnamese (vi), from app/l10n/en.strings. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ không gửi bất kỳ dữ liệu nào.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ hiện không thể xử lý yêu cầu này.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ đã chuyển hướng bạn quá nhiều lần.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ đã từ chối kết nối.";
+
+/* vi_browser.mm */
+"%@ search" = "Tìm kiếm trên %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ đã gửi phản hồi không hợp lệ hoặc dùng một giao thức mà Venetium không hỗ trợ.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ đã gửi phản hồi không hợp lệ.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ mất quá nhiều thời gian để phản hồi.";
+
+/* vi_settings.mm */
+"About" = "Giới thiệu";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Giới thiệu về Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Thanh địa chỉ ở dưới cùng";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Đã cho phép quảng cáo trên trang web này";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Quảng cáo và trình theo dõi bị chặn bằng EasyList và EasyPrivacy trên mọi trang web, trừ khi mục “Chặn quảng cáo” trong menu đã tắt cho trang đó. Đã chặn từ khi Venetium khởi động: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Đã chặn quảng cáo trên trang web này";
+
+/* vi_error_page.mm */
+"Advanced" = "Nâng cao";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Bao gồm cả các thẻ gần đây";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Luôn tin cậy %@ và tất cả các miền con của trang này";
+
+/* vi_settings.mm */
+"Appearance" = "Giao diện";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Những kẻ tấn công có thể đang cố gắng đánh cắp thông tin của bạn từ %@ (ví dụ: mật khẩu, tin nhắn hoặc thẻ tín dụng).";
+
+/* vi_settings.mm */
+"Automatic" = "Tự động";
+
+/* vi_error_page.mm */
+"Back to safety" = "Quay lại an toàn";
+
+/* vi_settings.mm */
+"Basics" = "Cơ bản";
+
+/* vi_settings.mm */
+"Black theme" = "Giao diện màu đen";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Chặn quảng cáo";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Chặn quảng cáo, trình theo dõi";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Chặn cửa sổ bật lên";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Đã xóa dấu trang";
+
+/* vi_browser.mm */
+"Bookmarked" = "Đã thêm dấu trang";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Dấu trang";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Đã xóa dữ liệu duyệt web";
+
+/* vi_settings.mm */
+"Browsing history" = "Lịch sử duyệt web";
+
+/* vi_settings.mm */
+"Cached images and files" = "Tệp và hình ảnh được lưu trong bộ nhớ đệm";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Hủy";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Ngoại lệ chứng chỉ";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Kiểm tra kết nối (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Kiểm tra proxy, tường lửa và DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "Xóa";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Xóa dữ liệu duyệt web";
+
+/* vi_settings.mm */
+"Clear data" = "Xóa dữ liệu";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Xóa lịch sử";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Xóa lịch sử?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Xóa danh sách thẻ gần đây?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Đóng tất cả";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie và dữ liệu trang web";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Sao chép";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Sao chép đường liên kết";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Xóa";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Trang web cho máy tính";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Mặc định dùng trang cho máy tính";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Ủng hộ (hiện chỉ trong khối SNG)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Xong";
+
+/* vi_settings.mm */
+"Engine" = "Nhân trình duyệt";
+
+/* vi_settings.mm */
+"Engine switches" = "Tham số dòng lệnh";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Tìm trong trang";
+
+/* vi_browser.mm */
+"Go to address" = "Đi tới địa chỉ";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Đồ họa phần cứng";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Ẩn thanh công cụ khi cuộn";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Lịch sử";
+
+/* vi_settings.mm */
+"Home page" = "Trang chủ";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Kích thước hiển thị của trang: văn bản, hình ảnh và bố cục.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "LỖI HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Nếu sự cố vẫn tiếp diễn, hãy liên hệ với chủ sở hữu trang web.";
+
+/* vi_settings.mm */
+"Images" = "Hình ảnh";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Tệp có thể đã bị di chuyển, chỉnh sửa hoặc xóa.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Ngôn ngữ";
+
+/* vi_browser.mm */
+"Link copied" = "Đã sao chép đường liên kết";
+
+/* vi_settings.mm */
+"Log" = "Nhật ký";
+
+/* vi_settings.mm */
+"Log copied" = "Đã sao chép nhật ký";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Thẻ mới";
+
+/* vi_settings.mm */
+"New tab page" = "Trang thẻ mới";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Chưa có dấu trang nào";
+
+/* vi_error_page.mm */
+"No internet" = "Không có Internet";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Chưa truy cập trang nào";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Gần đây chưa đóng thẻ nào";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Không tìm thấy trang web nào cho địa chỉ web: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Không có. Trang lỗi chứng chỉ có thể thêm một ngoại lệ: Nâng cao, rồi “Luôn tin cậy”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Mỗi dòng một tham số, ví dụ --enable-features=Name. Venetium sẽ đọc chúng khi khởi động lại.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Mở";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Mở trong thẻ mới";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Đã mở trong thẻ mới";
+
+/* vi_settings.mm */
+"Page zoom" = "Thu phóng trang";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Trang sẽ tải chậm hơn vào lần tới";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Đã chặn cửa sổ bật lên";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Chuyển sang iOS bởi Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Port, build và gỡ lỗi trên thiết bị. Bạn ở ngoài khối SNG và muốn giúp đỡ? Hãy nhắn tin cho kênh Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Quyền riêng tư";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Tiếp tục truy cập %@ (không an toàn) cho đến khi Venetium khởi động lại";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Hồ sơ trên 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Thẻ gần đây";
+
+/* vi_error_page.mm */
+"Reload" = "Tải lại";
+
+/* vi_settings.mm */
+"Save" = "Lưu";
+
+/* vi_settings.mm */
+"Search engine" = "Công cụ tìm kiếm";
+
+/* vi_browser.mm */
+"Search or type web address" = "Tìm kiếm hoặc nhập địa chỉ web";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Cài đặt";
+
+/* vi_settings.mm */
+"Share" = "Chia sẻ";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Đăng xuất bạn khỏi hầu hết các trang web";
+
+/* vi_settings.mm */
+"Site settings" = "Cài đặt trang web";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Thẻ: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Kênh Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Lời cảm ơn";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Kết nối tới %@ đã bị gián đoạn.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Kết nối đã được đặt lại.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Thiết bị không kết nối với Internet.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Đồng hồ của thiết bị có thể bị sai: đang hiển thị %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Phiên bản nhân trình duyệt là của Chromium; phiên bản bản port là của riêng Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Nút Trang chủ sẽ mở trang này.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Không thể tải trang tại %@.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Không thể tìm thấy địa chỉ IP máy chủ của %@.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Ngôn ngữ của hệ thống, nếu Venetium có hỗ trợ.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Lỗi chứng chỉ của các trang này sẽ không hiển thị: cả trang web và mọi miền con của nó. Vuốt một mục để xóa.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Các thay đổi này có hiệu lực khi Venetium khởi động lại.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Điều này có thể do cấu hình sai hoặc do kẻ tấn công đang chặn kết nối của bạn.";
+
+/* vi_settings.mm */
+"This page" = "Trang này";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Không tìm thấy trang này";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Trang này đã bị chặn";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Trang này không hoạt động";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ đã bị thu hồi.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ có lỗi.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ đã hết hạn hoặc chưa có hiệu lực.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ thuộc về một miền khác.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ không được thiết bị này tin cậy. Phiên bản iOS cũ có thể không nhận ra tổ chức đã ký chứng chỉ này.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Máy chủ này không thể chứng minh rằng đó là %@: chứng chỉ bảo mật của máy chủ được ký bằng thuật toán yếu.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Không thể truy cập trang web này";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Trang web này không thể cung cấp kết nối an toàn";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Hãy thử xóa cookie của trang: trong menu, chọn “Xóa dữ liệu duyệt web”.";
+
+/* vi_error_page.mm */
+"Try:" = "Hãy thử:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium cho Windows 10 Mobile trên GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium là Chromium 150 cho Windows 10 trên ARM 32-bit (Surface RT, Surface 2): toàn bộ bản port ARM32 của nhân trình duyệt là công sức của hamed7ir. Venetium cho Windows 10 Mobile được xây dựng dựa trên nó theo đề nghị của hamed7ir, và Venetium cho iOS mang tên cũng như giao diện của nó.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium là Chromium — nhân của Chrome — chạy trên iOS 5 trở lên.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium trên GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Ngôn ngữ giao diện của Venetium, và ngôn ngữ được yêu cầu từ các trang web.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Trình chặn quảng cáo của Venetium đã chặn %@. Mục “Chặn quảng cáo” trong menu sẽ tắt tính năng này cho từng trang web.";
+
+/* vi_settings.mm */
+"Version" = "Phiên bản";
+
+/* vi_settings.mm */
+"Web address" = "Địa chỉ web";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Kết nối của bạn không phải là kết nối riêng tư";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Kết nối của bạn bị gián đoạn";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Không thể truy cập tệp của bạn";

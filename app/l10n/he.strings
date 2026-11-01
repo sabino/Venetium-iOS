@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface's strings in Hebrew (he). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ לא שלח נתונים.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ לא יכול לטפל בבקשה הזו כרגע.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ הפנה אותך יותר מדי פעמים.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ סירב להתחבר.";
+
+/* vi_browser.mm */
+"%@ search" = "חיפוש ב-%@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ שלח תגובה לא חוקית, או שהוא משתמש בפרוטוקול ש-Venetium לא תומך בו.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ שלח תגובה לא חוקית.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "זמן התגובה של %@ ארוך מדי.";
+
+/* vi_settings.mm */
+"About" = "מידע";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "מידע על Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "סרגל הכתובות בתחתית";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "מודעות מותרות באתר הזה";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "מודעות ורכיבי מעקב נחסמים באמצעות EasyList ו-EasyPrivacy בכל אתר, אלא אם האפשרות \"חסימת מודעות\" בתפריט כבויה עבורו. נחסמו מאז ש-Venetium הופעל: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "מודעות חסומות באתר הזה";
+
+/* vi_error_page.mm */
+"Advanced" = "מתקדם";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "כולל הכרטיסיות האחרונות";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "תמיד לסמוך על %@ ועל כל תת-הדומיינים שלו";
+
+/* vi_settings.mm */
+"Appearance" = "מראה";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "ייתכן שתוקפים מנסים לגנוב את הפרטים שלך מ-%@ (לדוגמה, סיסמאות, הודעות או כרטיסי אשראי).";
+
+/* vi_settings.mm */
+"Automatic" = "אוטומטי";
+
+/* vi_error_page.mm */
+"Back to safety" = "חזרה לאזור הבטוח";
+
+/* vi_settings.mm */
+"Basics" = "הגדרות בסיסיות";
+
+/* vi_settings.mm */
+"Black theme" = "עיצוב שחור";
+
+/* vi_browser_menu.mm */
+"Block ads" = "חסימת מודעות";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "חסימת מודעות ורכיבי מעקב";
+
+/* vi_settings.mm */
+"Block pop-ups" = "חסימת חלונות קופצים";
+
+/* vi_browser.mm */
+"Bookmark removed" = "הסימנייה הוסרה";
+
+/* vi_browser.mm */
+"Bookmarked" = "נוספה סימנייה";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "סימניות";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "נתוני הגלישה נוקו";
+
+/* vi_settings.mm */
+"Browsing history" = "היסטוריית הגלישה";
+
+/* vi_settings.mm */
+"Cached images and files" = "תמונות וקבצים שנשמרו במטמון";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "ביטול";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "חריגים לאישורים";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "לבדוק את החיבור (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "לבדוק את שרת ה-proxy, את חומת האש ואת ה-DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "ניקוי";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "ניקוי נתוני גלישה";
+
+/* vi_settings.mm */
+"Clear data" = "ניקוי נתונים";
+
+/* vi_browser_lists.mm */
+"Clear history" = "ניקוי ההיסטוריה";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "לנקות את ההיסטוריה?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "לנקות את רשימת הכרטיסיות האחרונות?";
+
+/* vi_tab_grid.mm */
+"Close all" = "סגירת הכול";
+
+/* vi_settings.mm */
+"Cookies and site data" = "קובצי Cookie ונתוני אתרים";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "העתקה";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "העתקת הקישור";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "מחיקה";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "אתר למחשב";
+
+/* vi_settings.mm */
+"Desktop site by default" = "אתר למחשב כברירת מחדל";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "תרומה (כרגע רק בחבר המדינות)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "סיום";
+
+/* vi_settings.mm */
+"Engine" = "מנוע";
+
+/* vi_settings.mm */
+"Engine switches" = "מתגי מנוע";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "חיפוש בדף";
+
+/* vi_browser.mm */
+"Go to address" = "מעבר לכתובת";
+
+/* vi_settings.mm */
+"Hardware graphics" = "האצת גרפיקה בחומרה";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "הסתרת סרגל הכלים בגלילה";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "היסטוריה";
+
+/* vi_settings.mm */
+"Home page" = "דף הבית";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "גודל התצוגה של דפים: הטקסט, התמונות והפריסה שלהם.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "שגיאת HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "אם הבעיה נמשכת, יש לפנות לבעלים של האתר.";
+
+/* vi_settings.mm */
+"Images" = "תמונות";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "ייתכן שהוא הועבר, נערך או נמחק.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "שפה";
+
+/* vi_browser.mm */
+"Link copied" = "הקישור הועתק";
+
+/* vi_settings.mm */
+"Log" = "יומן";
+
+/* vi_settings.mm */
+"Log copied" = "היומן הועתק";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "כרטיסייה חדשה";
+
+/* vi_settings.mm */
+"New tab page" = "דף כרטיסייה חדשה";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "עדיין אין סימניות";
+
+/* vi_error_page.mm */
+"No internet" = "אין חיבור לאינטרנט";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "עדיין לא ביקרת בדפים";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "לא נסגרו כרטיסיות לאחרונה";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "לא נמצא דף אינטרנט עבור הכתובת: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "אין. אפשר להוסיף חריג מדף של שגיאת אישור: \"מתקדם\", ואז \"תמיד לסמוך\".";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "מתג אחד בכל שורה, למשל --enable-features=Name. המתגים נקראים כש-Venetium מופעל מחדש.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "פתיחה";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "פתיחה בכרטיסייה חדשה";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "נפתח בכרטיסייה חדשה";
+
+/* vi_settings.mm */
+"Page zoom" = "מרחק התצוגה בדף";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "בפעם הבאה הדפים ייטענו לאט יותר";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "חלון קופץ נחסם";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "הוסב ל-iOS על ידי Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "הסבה, בנייה וניפוי באגים במכשיר. מחוץ לחבר המדינות ורוצים לעזור? אפשר לשלוח הודעה לערוץ ה-Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "פרטיות";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "המשך אל %@ (לא בטוח), עד ש-Venetium יופעל מחדש";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "פרופיל ב-4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "כרטיסיות אחרונות";
+
+/* vi_error_page.mm */
+"Reload" = "טעינה מחדש";
+
+/* vi_settings.mm */
+"Save" = "שמירה";
+
+/* vi_settings.mm */
+"Search engine" = "מנוע חיפוש";
+
+/* vi_browser.mm */
+"Search or type web address" = "חיפוש או הקלדת כתובת אינטרנט";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "הגדרות";
+
+/* vi_settings.mm */
+"Share" = "שיתוף";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "תתבצע יציאה מרוב האתרים";
+
+/* vi_settings.mm */
+"Site settings" = "הגדרות אתר";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "כרטיסיות: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "ערוץ Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "תודות";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "החיבור אל %@ הופסק.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "החיבור אופס.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "המכשיר לא מחובר לאינטרנט.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "ייתכן שהשעון של המכשיר שגוי: הוא מראה %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "גרסת המנוע היא של Chromium; גרסת ההסבה היא של Venetium עצמו.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "לחצן דף הבית פותח אותו.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "לא ניתן היה לטעון את הדף בכתובת %@.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "לא ניתן למצוא את כתובת ה-IP של השרת של %@.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "שפת המערכת, אם היא קיימת ב-Venetium.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "שגיאות האישור שלהם לא מוצגות: של האתר ושל כל תת-הדומיינים שלו. אפשר להחליק על פריט כדי להסיר אותו.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "השינויים ייכנסו לתוקף כש-Venetium יופעל מחדש.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "ייתכן שהסיבה לכך היא הגדרה שגויה או תוקף שמיירט את החיבור שלך.";
+
+/* vi_settings.mm */
+"This page" = "הדף הזה";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "לא ניתן למצוא את הדף הזה";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "הדף הזה נחסם";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "הדף הזה לא פועל";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "השרת הזה לא הצליח להוכיח שהוא %@: אישור האבטחה שלו בוטל.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "השרת הזה לא הצליח להוכיח שהוא %@: יש שגיאות באישור האבטחה שלו.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "השרת הזה לא הצליח להוכיח שהוא %@: תוקף אישור האבטחה שלו פג או שהוא עדיין לא בתוקף.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "השרת הזה לא הצליח להוכיח שהוא %@: אישור האבטחה שלו שייך לדומיין אחר.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "השרת הזה לא הצליח להוכיח שהוא %@: המכשיר הזה לא סומך על אישור האבטחה שלו. ייתכן שגרסה ישנה של iOS לא מכירה את הרשות שחתמה עליו.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "השרת הזה לא הצליח להוכיח שהוא %@: אישור האבטחה שלו חתום באלגוריתם חלש.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "לא ניתן לגשת לאתר הזה";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "האתר הזה לא יכול לספק חיבור מאובטח";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "כדאי לנקות את קובצי ה-Cookie שלו: בתפריט, \"ניקוי נתוני גלישה\".";
+
+/* vi_error_page.mm */
+"Try:" = "כדאי לנסות:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "פרויקט Venetium ל-Windows 10 Mobile ב-GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "הדפדפן Venetium הוא Chromium 150 ל-Windows 10 על ARM של 32 ביט (Surface RT, Surface 2): כל ההסבה של המנוע ל-ARM32 היא עבודתו של hamed7ir. על בסיסו, ולבקשת hamed7ir, נבנה Venetium ל-Windows 10 Mobile, ו-Venetium ל-iOS נושא את שמו ואת הממשק שלו.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "הדפדפן Venetium הוא Chromium — המנוע של Chrome — שפועל ב-iOS 5 ואילך.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "פרויקט Venetium ב-GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "שפת הממשק של Venetium, והשפה שמבוקשת מאתרים.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "חוסם המודעות של Venetium חסם את %@. האפשרות \"חסימת מודעות\" בתפריט מכבה אותו עבור אתר.";
+
+/* vi_settings.mm */
+"Version" = "גרסה";
+
+/* vi_settings.mm */
+"Web address" = "כתובת אינטרנט";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "החיבור שלך אינו פרטי";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "החיבור שלך הופסק";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "לא ניתן לגשת לקובץ שלך";

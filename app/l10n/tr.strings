@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface in Turkish (tr), from app/l10n/en.strings. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ hiç veri göndermedi.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ şu anda bu isteği işleyemiyor.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ sizi çok fazla kez yönlendirdi.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ bağlanmayı reddetti.";
+
+/* vi_browser.mm */
+"%@ search" = "%@ araması";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ geçersiz bir yanıt gönderdi ya da Venetium'un desteklemediği bir protokol kullanıyor.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ geçersiz bir yanıt gönderdi.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ sitesinin yanıt vermesi çok uzun sürdü.";
+
+/* vi_settings.mm */
+"About" = "Hakkında";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Venetium hakkında";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Adres çubuğu altta";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Bu sitede reklamlara izin verildi";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Reklamlar ve izleyiciler, menüdeki “Reklamları engelle” o site için kapatılmadıkça her sitede EasyList ve EasyPrivacy ile engellenir. Venetium başladığından beri engellenen: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Bu sitede reklamlar engellendi";
+
+/* vi_error_page.mm */
+"Advanced" = "Gelişmiş";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Son sekmeler de dahil";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "%@ alan adına ve tüm alt alan adlarına her zaman güven";
+
+/* vi_settings.mm */
+"Appearance" = "Görünüm";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Saldırganlar %@ sitesinden bilgilerinizi (örneğin şifreler, iletiler veya kredi kartları) çalmaya çalışıyor olabilir.";
+
+/* vi_settings.mm */
+"Automatic" = "Otomatik";
+
+/* vi_error_page.mm */
+"Back to safety" = "Güvenli bölgeye geri dön";
+
+/* vi_settings.mm */
+"Basics" = "Temel ayarlar";
+
+/* vi_settings.mm */
+"Black theme" = "Siyah tema";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Reklamları engelle";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Reklam ve izleyicileri engelle";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Pop-up'ları engelle";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Yer işareti kaldırıldı";
+
+/* vi_browser.mm */
+"Bookmarked" = "Yer işareti eklendi";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Yer işaretleri";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Tarama verileri temizlendi";
+
+/* vi_settings.mm */
+"Browsing history" = "Tarama geçmişi";
+
+/* vi_settings.mm */
+"Cached images and files" = "Önbelleğe alınan resimler ve dosyalar";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "İptal";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Sertifika istisnaları";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Bağlantıyı kontrol etme (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Proxy'yi, güvenlik duvarını ve DNS ayarlarını kontrol etme";
+
+/* vi_browser_lists.mm */
+"Clear" = "Temizle";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Tarama verilerini temizle";
+
+/* vi_settings.mm */
+"Clear data" = "Verileri temizle";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Geçmişi temizle";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Geçmiş temizlensin mi?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Son sekmeler listesi temizlensin mi?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Tümünü kapat";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Çerezler ve site verileri";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Kopyala";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Bağlantıyı kopyala";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Sil";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Masaüstü sitesi";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Varsayılan olarak masaüstü sitesi";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Bağış yap (şimdilik yalnızca BDT içinde)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Bitti";
+
+/* vi_settings.mm */
+"Engine" = "Motor";
+
+/* vi_settings.mm */
+"Engine switches" = "Motor parametreleri";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Sayfada bul";
+
+/* vi_browser.mm */
+"Go to address" = "Adrese git";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Donanım grafikleri";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Kaydırırken araç çubuğunu gizle";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Geçmiş";
+
+/* vi_settings.mm */
+"Home page" = "Ana sayfa";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Sayfaların ne kadar büyük çizileceği: metinleri, resimleri ve düzenleri.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP HATASI %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Sorun devam ederse site sahibiyle iletişime geçin.";
+
+/* vi_settings.mm */
+"Images" = "Resimler";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Taşınmış, düzenlenmiş veya silinmiş olabilir.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Dil";
+
+/* vi_browser.mm */
+"Link copied" = "Bağlantı kopyalandı";
+
+/* vi_settings.mm */
+"Log" = "Günlük";
+
+/* vi_settings.mm */
+"Log copied" = "Günlük kopyalandı";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Yeni sekme";
+
+/* vi_settings.mm */
+"New tab page" = "Yeni sekme sayfası";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Henüz yer işareti yok";
+
+/* vi_error_page.mm */
+"No internet" = "İnternet yok";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Henüz ziyaret edilen sayfa yok";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Son zamanlarda kapatılan sekme yok";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Şu web adresi için web sayfası bulunamadı: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Yok. Sertifika hatası sayfasından eklenir: “Gelişmiş”, ardından “her zaman güven”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Her satıra bir parametre, örneğin --enable-features=Name. Venetium bunları yeniden başladığında okur.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Aç";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Yeni sekmede aç";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Yeni sekmede açıldı";
+
+/* vi_settings.mm */
+"Page zoom" = "Sayfa yakınlaştırma";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Sayfalar bir dahaki sefere daha yavaş yüklenir";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Pop-up engellendi";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "iOS'a uyarlayan: Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Uyarlama, derleme ve cihaz üzerinde hata ayıklama. BDT dışındasınız ve yardım etmek mi istiyorsunuz? Telegram kanalına mesaj gönderin.";
+
+/* vi_settings.mm */
+"Privacy" = "Gizlilik";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "%@ sitesine ilerle (güvenli değil), Venetium yeniden başlayana kadar";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "4pda profili";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Son sekmeler";
+
+/* vi_error_page.mm */
+"Reload" = "Yeniden yükle";
+
+/* vi_settings.mm */
+"Save" = "Kaydet";
+
+/* vi_settings.mm */
+"Search engine" = "Arama motoru";
+
+/* vi_browser.mm */
+"Search or type web address" = "Arama yapın veya web adresi yazın";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Ayarlar";
+
+/* vi_settings.mm */
+"Share" = "Paylaş";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Çoğu sitedeki oturumunuzu kapatır";
+
+/* vi_settings.mm */
+"Site settings" = "Site ayarları";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Sekmeler: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram kanalı @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Teşekkürler";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "%@ ile bağlantı kesildi.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Bağlantı sıfırlandı.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Cihaz internete bağlı değil.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Cihazın saati yanlış olabilir: %@ gösteriyor.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Motor sürümü Chromium'a, port sürümü ise Venetium'un kendisine aittir.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Ana Sayfa düğmesi bu sayfayı açar.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "%@ adresindeki sayfa yüklenemedi.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "%@ sunucusunun IP adresi bulunamadı.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Venetium'da varsa sistemin dili.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Bu sitelerin sertifika hataları gösterilmez: sitenin kendisi ve tüm alt alan adları. Kaldırmak için birini kaydırın.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Bunlar Venetium yeniden başladığında geçerli olur.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Buna yanlış bir yapılandırma veya bağlantınıza müdahale eden bir saldırgan neden olabilir.";
+
+/* vi_settings.mm */
+"This page" = "Bu sayfa";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Bu sayfa bulunamıyor";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Bu sayfa engellendi";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Bu sayfa çalışmıyor";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikası iptal edilmiş.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikasında hatalar var.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikasının süresi dolmuş veya sertifika henüz geçerli değil.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikası başka bir alan adına ait.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikasına bu cihaz güvenmiyor. Eski bir iOS sürümü, sertifikayı imzalayan yetkiliyi tanımıyor olabilir.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Bu sunucu %@ olduğunu kanıtlayamadı: güvenlik sertifikası zayıf bir algoritmayla imzalanmış.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Bu siteye ulaşılamıyor";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Bu site güvenli bağlantı sağlayamıyor";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Sitenin çerezlerini temizlemeyi deneyin: menü, “Tarama verilerini temizle”.";
+
+/* vi_error_page.mm */
+"Try:" = "Şunları deneyin:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "GitHub'da Windows 10 Mobile için Venetium";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium, 32 bit ARM üzerinde (Surface RT, Surface 2) Windows 10 için Chromium 150'dir: motorun tüm ARM32 portu hamed7ir'in eseridir. Windows 10 Mobile için Venetium, hamed7ir'in isteği üzerine bunun üzerine kuruldu; iOS için Venetium da onun adını ve arayüzünü taşır.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium, iOS 5 ve sonraki sürümlerde çalışan Chromium'dur — yani Chrome'un motoru.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "GitHub'da Venetium";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Venetium'un arayüz dili ve web sitelerinden istenen dil.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Venetium'un reklam engelleyicisi %@ adresini engelledi. Menüdeki “Reklamları engelle” bunu bir site için kapatır.";
+
+/* vi_settings.mm */
+"Version" = "Sürüm";
+
+/* vi_settings.mm */
+"Web address" = "Web adresi";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Bağlantınız gizli değil";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Bağlantınız kesildi";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Dosyanıza erişilemedi";

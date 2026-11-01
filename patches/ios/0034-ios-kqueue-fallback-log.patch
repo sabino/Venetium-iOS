@@ -1,0 +1,35 @@
+diff --git a/base/message_loop/message_pump_kqueue.cc b/base/message_loop/message_pump_kqueue.cc
+index e3b59e3..c1f0b2e 100644
+--- a/base/message_loop/message_pump_kqueue.cc
++++ b/base/message_loop/message_pump_kqueue.cc
+@@ -166,6 +166,9 @@ MessagePumpKqueue::MessagePumpKqueue()
+ #if BUILDFLAG(IOS_LEGACY_RUNTIME)
+   if (rv != 0) {
+     // A kernel of before iOS 9 (see port_sets_only_).
++    static std::atomic_bool logged = false;
++    PLOG_IF(WARNING, !logged.exchange(true))
++        << "kqueue watches no Mach port: woken by a user event";
+     port_sets_only_ = true;
+     kevent64_s user_event{};
+     user_event.ident = kWakeupUserEvent;
+@@ -226,7 +229,10 @@ void MessagePumpKqueue::ScheduleWork() {
+     event.filter = EVFILT_USER;
+     event.fflags = NOTE_TRIGGER;
+     int rv = ChangeOneEvent(kqueue_, &event);
+-    DPCHECK(rv == 0) << "kevent64";
++    if (rv != 0) {
++      static std::atomic_bool logged = false;
++      PLOG_IF(ERROR, !logged.exchange(true)) << "kevent64, wake up";
++    }
+     return;
+   }
+ #endif
+@@ -591,6 +597,8 @@ bool MessagePumpKqueue::ProcessEvents(Delegate* delegate, size_t count) {
+ #if BUILDFLAG(IOS_LEGACY_RUNTIME)
+     } else if (event->filter == EVFILT_USER) {
+       // The wakeup (see port_sets_only_): not work.
++      static std::atomic_bool logged = false;
++      LOG_IF(WARNING, !logged.exchange(true)) << "kqueue woken by a user event";
+       continue;
+ #endif
+     } else if (event->filter == EVFILT_TIMER) {

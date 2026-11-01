@@ -1,0 +1,141 @@
+diff --git a/build/config/ios/BUILD.gn b/build/config/ios/BUILD.gn
+index 0b68cc4..7e2730c 100644
+--- a/build/config/ios/BUILD.gn
++++ b/build/config/ios/BUILD.gn
+@@ -175,6 +175,62 @@ config("runtime_library") {
+     ]
+   }
+ 
++  # Linked for iOS 5: every framework iOS 5 does not have is a weak link
++  # (build/toolchain/apple/linker_driver.py), which dyld leaves out instead
++  # of refusing to start. These are iOS 5's public frameworks.
++  if (ios_link_deployment_target == "5.0" ||
++      ios_link_deployment_target == "5.1") {
++    _ios5_frameworks = [
++      "Accelerate",
++      "Accounts",
++      "AddressBook",
++      "AddressBookUI",
++      "AssetsLibrary",
++      "AudioToolbox",
++      "AudioUnit",
++      "AVFoundation",
++      "CFNetwork",
++      "CoreAudio",
++      "CoreBluetooth",
++      "CoreData",
++      "CoreFoundation",
++      "CoreGraphics",
++      "CoreImage",
++      "CoreLocation",
++      "CoreMedia",
++      "CoreMIDI",
++      "CoreMotion",
++      "CoreTelephony",
++      "CoreText",
++      "CoreVideo",
++      "EventKit",
++      "EventKitUI",
++      "ExternalAccessory",
++      "Foundation",
++      "GameKit",
++      "GLKit",
++      "GSS",
++      "iAd",
++      "ImageIO",
++      "MapKit",
++      "MediaPlayer",
++      "MessageUI",
++      "MobileCoreServices",
++      "NewsstandKit",
++      "OpenAL",
++      "OpenGLES",
++      "QuartzCore",
++      "QuickLook",
++      "Security",
++      "StoreKit",
++      "SystemConfiguration",
++      "Twitter",
++      "UIKit",
++    ]
++    _link_flags += [ "-Wcrl,weak_frameworks_except," +
++                     string_join(":", _ios5_frameworks) ]
++  }
++
+   if (target_environment == "catalyst") {
+     common_flags += [
+       "-isystem",
+diff --git a/build/toolchain/apple/linker_driver.py b/build/toolchain/apple/linker_driver.py
+index f3a5f4b..6746b24 100755
+--- a/build/toolchain/apple/linker_driver.py
++++ b/build/toolchain/apple/linker_driver.py
+@@ -150,8 +150,14 @@ class LinkerDriver(object):
+         self._linker_driver_actions = {}
+         self._linker_driver_pre_actions = {}
+         self._compiler_driver_args = []
++        strong_frameworks = None
+         for index, arg in enumerate(self._args[1:]):
+-            if arg.startswith(LINKER_DRIVER_COMPILER_ARG_PREFIX):
++            if arg.startswith(LINKER_DRIVER_ARG_PREFIX +
++                              'weak_frameworks_except,'):
++                # -Wcrl,weak_frameworks_except,A:B:...: every framework
++                # but these is linked weak (see _weaken_frameworks).
++                strong_frameworks = set(arg.split(',', 2)[2].split(':'))
++            elif arg.startswith(LINKER_DRIVER_COMPILER_ARG_PREFIX):
+                 assert not self._driver_path
+                 self._driver_path = arg[len(LINKER_DRIVER_COMPILER_ARG_PREFIX
+                                             ):]
+@@ -183,6 +189,9 @@ class LinkerDriver(object):
+             self._compiler_driver_args, is_apple=True)
+         self._compiler_driver_args = _drop_empty_archives(
+             self._compiler_driver_args)
++        if strong_frameworks is not None:
++            self._compiler_driver_args = _weaken_frameworks(
++                self._compiler_driver_args, strong_frameworks)
+ 
+         linker_driver_outputs = [self._get_linker_output()]
+ 
+@@ -572,6 +581,43 @@ def _drop_empty_archives(args):
+     return result
+ 
+ 
++def _weaken_tokens(tokens, strong):
++    result = []
++    i = 0
++    while i < len(tokens):
++        if (tokens[i] == '-framework' and i + 1 < len(tokens)
++                and tokens[i + 1] not in strong):
++            result += ['-weak_framework', tokens[i + 1]]
++            i += 2
++            continue
++        result.append(tokens[i])
++        i += 1
++    return result
++
++
++def _weaken_frameworks(args, strong):
++    """Turns every -framework X whose X is not in |strong| into a weak link
++    (-weak_framework X), in the arguments and in their response files.
++
++    For a binary linked for an older OS than the one the frameworks' SDK
++    is for (Venetium for iOS: linked for iOS 5): a framework the older OS
++    lacks is then left out by dyld instead of stopping the program from
++    starting, and its symbols are NULL."""
++    result = []
++    for arg in _weaken_tokens(args, strong):
++        if arg.startswith('@') and os.path.isfile(arg[1:]):
++            with open(arg[1:]) as f:
++                tokens = shlex.split(f.read())
++            weakened = _weaken_tokens(tokens, strong)
++            if weakened != tokens:
++                path = arg[1:] + '.weak'
++                with open(path, 'w') as f:
++                    f.write(' '.join(shlex.quote(t) for t in weakened))
++                arg = '@' + path
++        result.append(arg)
++    return result
++
++
+ def _remove_path(path):
+     """Removes the file or directory at |path| if it exists."""
+     if os.path.exists(path):

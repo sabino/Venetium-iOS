@@ -1,0 +1,11 @@
+# theos' build output and packages
+.theos/
+packages/
+*.dSYM/
+.DS_Store
+__pycache__/
+*.pyc
+# Logs and builds' output from the device and this machine
+work/
+# Logs and crash reports fetched from devices: they hold the pages browsed
+device-logs/

@@ -1,0 +1,110 @@
+diff --git a/content/browser/child_process_launcher_helper.h b/content/browser/child_process_launcher_helper.h
+index acd23ab..4f3adcd 100644
+--- a/content/browser/child_process_launcher_helper.h
++++ b/content/browser/child_process_launcher_helper.h
+@@ -9,6 +9,11 @@
+ #include <optional>
+ 
+ #include "base/memory/raw_ptr.h"
++#include "build/build_config.h"
++
++#if BUILDFLAG(IS_IOS) && defined(__OBJC__)
++#import <Foundation/Foundation.h>
++#endif
+ #include "base/memory/read_only_shared_memory_region.h"
+ #include "base/memory/ref_counted.h"
+ #include "base/memory/unsafe_shared_memory_region.h"
+diff --git a/content/browser/child_process_launcher_helper_ios.mm b/content/browser/child_process_launcher_helper_ios.mm
+index 822a8b0..014c357 100644
+--- a/content/browser/child_process_launcher_helper_ios.mm
++++ b/content/browser/child_process_launcher_helper_ios.mm
+@@ -22,6 +22,7 @@
+ #include "base/path_service.h"
+ #include "base/strings/sys_string_conversions.h"
+ #include "base/threading/platform_thread.h"
++#include "build/blink_buildflags.h"
+ #include "content/browser/child_process_launcher.h"
+ #include "content/browser/child_process_launcher_helper_posix.h"
+ #include "content/public/browser/child_process_launcher_utils.h"
+@@ -340,11 +341,17 @@ void ChildProcessLauncherHelper::OnChildProcessStarted(
+                     BELayerHierarchyHandle* be_handle = [BELayerHierarchyHandle
+                         handleWithXPCRepresentation:ca_layer_handle
+                                               error:&error];
++#if BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
+                     CALayerFrameSinkProvider* sink =
+                         [CALayerFrameSinkProvider lookupByHandle:view_handle];
+                     if (sink) {
+                       sink.handle = be_handle;
+                     }
++#else
++                    // (No layer hierarchy hosting without BrowserEngineKit:
++                    // the display compositor is in this process.)
++                    (void)be_handle;
++#endif
+                   },
+                   view_handle, ca_layer_handle));
+         }
+diff --git a/content/browser/renderer_host/render_widget_host_view_ios.mm b/content/browser/renderer_host/render_widget_host_view_ios.mm
+index a8dfc6a..fb27325 100644
+--- a/content/browser/renderer_host/render_widget_host_view_ios.mm
++++ b/content/browser/renderer_host/render_widget_host_view_ios.mm
+@@ -851,12 +851,12 @@ void RenderWidgetHostViewIOS::OnTextSelectionChanged(
+         textSelectionDisplayInteraction.handleViews;
+ 
+     CGFloat shrink = handleViews[0].subviews[0].frame.size.height / 20;
+-    shrink = std::max(std::min(shrink, 1.0), 0.65);
++    shrink = std::max<CGFloat>(std::min<CGFloat>(shrink, 1.0), 0.65);
+     handleViews[0].subviews[1].layer.transform =
+         CATransform3DMakeScale(shrink, shrink, 1);
+ 
+     shrink = handleViews[1].subviews[0].frame.size.height / 20;
+-    shrink = std::max(std::min(shrink, 1.0), 0.65);
++    shrink = std::max<CGFloat>(std::min<CGFloat>(shrink, 1.0), 0.65);
+     handleViews[1].subviews[1].layer.transform =
+         CATransform3DMakeScale(shrink, shrink, 1);
+   } else {
+diff --git a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+index 67478fa..709586a 100644
+--- a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
++++ b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+@@ -354,7 +354,7 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+   CGFloat visibleHeight =
+       CGRectIntersection(keyboardFrameInWindow, window.bounds).size.height;
+   CGFloat accessoryHeight = _inputAccessoryContainerView.frame.size.height;
+-  _keyboardHeight = std::max(visibleHeight - accessoryHeight, 0.0);
++  _keyboardHeight = std::max<CGFloat>(visibleHeight - accessoryHeight, 0.0);
+   _view->OnKeyboardVisibilityChanged();
+ }
+ 
+diff --git a/device/gamepad/game_controller_data_fetcher_mac.mm b/device/gamepad/game_controller_data_fetcher_mac.mm
+index 85d92bc..0390303 100644
+--- a/device/gamepad/game_controller_data_fetcher_mac.mm
++++ b/device/gamepad/game_controller_data_fetcher_mac.mm
+@@ -7,6 +7,11 @@
+ #pragma allow_unsafe_buffers
+ #endif
+ 
++// GameController's headers declare strong properties of dispatch types, which
++// need dispatch objects to be Objective-C objects (iOS 6 and later). Here
++// they may be: GameController exists from iOS 7 on.
++#undef OS_OBJECT_USE_OBJC
++
+ #include "device/gamepad/game_controller_data_fetcher_mac.h"
+ 
+ #import <GameController/GameController.h>
+diff --git a/device/gamepad/game_controller_gamepad.mm b/device/gamepad/game_controller_gamepad.mm
+index c5cc8a3..fd23786 100644
+--- a/device/gamepad/game_controller_gamepad.mm
++++ b/device/gamepad/game_controller_gamepad.mm
+@@ -2,6 +2,11 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++// GameController's headers declare strong properties of dispatch types, which
++// need dispatch objects to be Objective-C objects (iOS 6 and later). Here
++// they may be: GameController exists from iOS 7 on.
++#undef OS_OBJECT_USE_OBJC
++
+ #include "device/gamepad/game_controller_gamepad.h"
+ 
+ #import <CoreHaptics/CoreHaptics.h>

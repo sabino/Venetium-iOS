@@ -1,0 +1,85 @@
+diff --git a/components/memory_pressure/system_memory_pressure_evaluator_mac.cc b/components/memory_pressure/system_memory_pressure_evaluator_mac.cc
+index 2805dab..2327dd3 100644
+--- a/components/memory_pressure/system_memory_pressure_evaluator_mac.cc
++++ b/components/memory_pressure/system_memory_pressure_evaluator_mac.cc
+@@ -21,6 +21,14 @@
+ #include "base/task/sequenced_task_runner.h"
+ #include "base/task/thread_pool.h"
+ #include "base/time/time.h"
++#include "build/build_config.h"
++
++#if BUILDFLAG(IS_IOS)
++// DISPATCH_SOURCE_TYPE_MEMORYPRESSURE came in iOS 8: asked for (a weak
++// reference) where the engine runs on an older iOS.
++extern "C" const struct dispatch_source_type_s
++    _dispatch_source_type_memorypressure __attribute__((weak_import));
++#endif
+ 
+ namespace memory_pressure::mac {
+ 
+@@ -49,6 +57,19 @@ BASE_FEATURE_PARAM(int,
+ 
+ // How often to check for free disk space.
+ constexpr base::TimeDelta kDiskSpaceCheckPeriod = base::Seconds(5);
++dispatch_source_t CreateMemoryPressureSource() {
++#if BUILDFLAG(IS_IOS)
++  if (!&_dispatch_source_type_memorypressure) {
++    return nullptr;
++  }
++#endif
++  return dispatch_source_create(
++      DISPATCH_SOURCE_TYPE_MEMORYPRESSURE, 0,
++      DISPATCH_MEMORYPRESSURE_WARN | DISPATCH_MEMORYPRESSURE_CRITICAL |
++          DISPATCH_MEMORYPRESSURE_NORMAL,
++      dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0));
++}
++
+ }  // namespace
+ 
+ base::MemoryPressureLevel
+@@ -71,12 +92,7 @@ SystemMemoryPressureEvaluator::MemoryPressureLevelForMacMemoryPressureLevel(
+ SystemMemoryPressureEvaluator::SystemMemoryPressureEvaluator(
+     std::unique_ptr<MemoryPressureVoter> voter)
+     : memory_pressure::SystemMemoryPressureEvaluator(std::move(voter)),
+-      memory_level_event_source_(dispatch_source_create(
+-          DISPATCH_SOURCE_TYPE_MEMORYPRESSURE,
+-          0,
+-          DISPATCH_MEMORYPRESSURE_WARN | DISPATCH_MEMORYPRESSURE_CRITICAL |
+-              DISPATCH_MEMORYPRESSURE_NORMAL,
+-          dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0))),
++      memory_level_event_source_(CreateMemoryPressureSource()),
+       renotify_current_vote_timer_(
+           FROM_HERE,
+           kRenotifyVotePeriod,
+diff --git a/third_party/skia/src/ports/SkTypeface_mac_ct.cpp b/third_party/skia/src/ports/SkTypeface_mac_ct.cpp
+index 288b3b8..afc3cfe 100644
+--- a/third_party/skia/src/ports/SkTypeface_mac_ct.cpp
++++ b/third_party/skia/src/ports/SkTypeface_mac_ct.cpp
+@@ -725,8 +725,10 @@ CFArrayRef SkTypeface_Mac::getVariationAxes() const {
+     fInitVariationAxes([this]{
+         // Prefer kCTFontVariationAxesAttribute, faster since it doesn't localize axis names.
+         SkUniqueCFRef<CTFontDescriptorRef> desc(CTFontCopyFontDescriptor(fFontRef.get()));
+-        SkUniqueCFRef<CFTypeRef> cf(
+-                CTFontDescriptorCopyAttribute(desc.get(), kCTFontVariationAxesAttribute));
++        // (The attribute is iOS 11's: before, its address is null.)
++        SkUniqueCFRef<CFTypeRef> cf(&kCTFontVariationAxesAttribute
++                ? CTFontDescriptorCopyAttribute(desc.get(), kCTFontVariationAxesAttribute)
++                : nullptr);
+         CFArrayRef array;
+         if (cf && SkCFDynamicCast(cf.get(), &array, "Axes")) {
+             fVariationAxes.reset(array);
+diff --git a/third_party/skia/src/utils/mac/SkCreateCGImageRef.cpp b/third_party/skia/src/utils/mac/SkCreateCGImageRef.cpp
+index c7d91d8..c8846d0 100644
+--- a/third_party/skia/src/utils/mac/SkCreateCGImageRef.cpp
++++ b/third_party/skia/src/utils/mac/SkCreateCGImageRef.cpp
+@@ -307,6 +307,10 @@ sk_sp<SkColorSpace> SkMakeColorSpaceFromCGColorSpace(CGColorSpaceRef cgColorSpac
+ CGColorSpaceRef SkCreateCGColorSpace(const SkColorSpace* space) {
+     // Initialize result to sRGB. We will use this as the fallback on failure.
+     CGColorSpaceRef cgSRGB = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
++    if (!cgSRGB) {
++        // (No sRGB by name before iOS 9: the device's RGB is the screen's.)
++        cgSRGB = CGColorSpaceCreateDeviceRGB();
++    }
+ 
+     // Early-out of this is sRGB (or nullptr defaulting to sRGB).
+     if (!space || space->isSRGB()) {

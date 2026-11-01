@@ -1,0 +1,115 @@
+diff --git a/components/viz/service/display_embedder/software_output_device_ios.h b/components/viz/service/display_embedder/software_output_device_ios.h
+index 91087bd..aa355d4 100644
+--- a/components/viz/service/display_embedder/software_output_device_ios.h
++++ b/components/viz/service/display_embedder/software_output_device_ios.h
+@@ -7,6 +7,11 @@
+ 
+ #include <stdint.h>
+ 
++#include <atomic>
++#include <memory>
++#include <vector>
++
++#include "base/memory/ref_counted.h"
+ #include "base/task/sequenced_task_runner.h"
+ #include "components/viz/service/display/software_output_device.h"
+ #include "components/viz/service/viz_service_export.h"
+@@ -33,7 +38,26 @@ class VIZ_SERVICE_EXPORT SoftwareOutputDeviceIOS : public SoftwareOutputDevice {
+   void EndPaint() override;
+ 
+  private:
++  // Memory a frame's pixels are copied into, which the layer's image then
++  // shows. In use until Core Animation lets the image go (the layer shows the
++  // next one): a frame takes one that is not, so that no frame costs fresh
++  // memory (a new mapping, and the faults of its pages).
++  struct FrameBuffer : base::RefCountedThreadSafe<FrameBuffer> {
++    explicit FrameBuffer(size_t size);
++    const size_t size;
++    const std::unique_ptr<uint8_t[]> pixels;
++    std::atomic_bool in_use{false};
++
++   private:
++    friend class base::RefCountedThreadSafe<FrameBuffer>;
++    ~FrameBuffer();
++  };
++
++  // The image's data provider lets its buffer go.
++  static void ReleaseFrameBuffer(void* info, const void* data, size_t size);
++
+   const gpu::SurfaceHandle surface_handle_;
++  std::vector<scoped_refptr<FrameBuffer>> frame_buffers_;
+ };
+ 
+ }  // namespace viz
+diff --git a/components/viz/service/display_embedder/software_output_device_ios.mm b/components/viz/service/display_embedder/software_output_device_ios.mm
+index 6893cfe..9b44423 100644
+--- a/components/viz/service/display_embedder/software_output_device_ios.mm
++++ b/components/viz/service/display_embedder/software_output_device_ios.mm
+@@ -8,6 +8,8 @@
+ #import <QuartzCore/QuartzCore.h>
+ #import <UIKit/UIKit.h>
+ 
++#include <string.h>
++
+ #include <utility>
+ 
+ #include "base/trace_event/trace_event.h"
+@@ -25,6 +27,20 @@ SoftwareOutputDeviceIOS::SoftwareOutputDeviceIOS(
+ 
+ SoftwareOutputDeviceIOS::~SoftwareOutputDeviceIOS() = default;
+ 
++SoftwareOutputDeviceIOS::FrameBuffer::FrameBuffer(size_t size)
++    : size(size), pixels(new uint8_t[size]) {}
++
++SoftwareOutputDeviceIOS::FrameBuffer::~FrameBuffer() = default;
++
++// static
++void SoftwareOutputDeviceIOS::ReleaseFrameBuffer(void* info,
++                                                 const void* data,
++                                                 size_t size) {
++  FrameBuffer* buffer = static_cast<FrameBuffer*>(info);
++  buffer->in_use = false;
++  buffer->Release();
++}
++
+ void SoftwareOutputDeviceIOS::EndPaint() {
+   SoftwareOutputDevice::EndPaint();
+   if (!surface_) {
+@@ -37,15 +53,29 @@ void SoftwareOutputDeviceIOS::EndPaint() {
+   TRACE_EVENT0("viz", "SoftwareOutputDeviceIOS::EndPaint");
+ 
+   // The layer keeps the image until the next one; the image keeps its own
+-  // copy of the pixels, which the next frame draws over meanwhile.
+-  CFDataRef data = CFDataCreate(
+-      kCFAllocatorDefault, static_cast<const UInt8*>(pixmap.addr()),
+-      pixmap.computeByteSize());
+-  if (!data) {
+-    return;
++  // copy of the pixels, which the next frame draws over meanwhile: in a
++  // buffer of the device's no image has (see FrameBuffer).
++  const size_t size = pixmap.computeByteSize();
++  std::erase_if(frame_buffers_,
++                [size](const scoped_refptr<FrameBuffer>& buffer) {
++                  return buffer->size != size;
++                });
++  FrameBuffer* buffer = nullptr;
++  for (const scoped_refptr<FrameBuffer>& candidate : frame_buffers_) {
++    if (!candidate->in_use) {
++      buffer = candidate.get();
++      break;
++    }
++  }
++  if (!buffer) {
++    frame_buffers_.push_back(base::MakeRefCounted<FrameBuffer>(size));
++    buffer = frame_buffers_.back().get();
+   }
+-  CGDataProviderRef provider = CGDataProviderCreateWithCFData(data);
+-  CFRelease(data);
++  buffer->in_use = true;
++  memcpy(buffer->pixels.get(), pixmap.addr(), size);
++  buffer->AddRef();  // (The provider's, released by ReleaseFrameBuffer.)
++  CGDataProviderRef provider = CGDataProviderCreateWithData(
++      buffer, buffer->pixels.get(), size, &ReleaseFrameBuffer);
+   CGColorSpaceRef color_space = CGColorSpaceCreateDeviceRGB();
+   // Skia's N32 on iOS: BGRA in memory, premultiplied.
+   CGImageRef image = CGImageCreate(

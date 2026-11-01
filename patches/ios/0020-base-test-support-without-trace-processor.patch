@@ -1,0 +1,27 @@
+diff --git a/base/test/BUILD.gn b/base/test/BUILD.gn
+index 66573c8..8f51b45 100644
+--- a/base/test/BUILD.gn
++++ b/base/test/BUILD.gn
+@@ -21,6 +21,13 @@ if (is_ios) {
+ 
+ import("//third_party/perfetto/gn/perfetto_cc_proto_descriptor.gni")
+ 
++declare_args() {
++  # Perfetto's trace processor for tests that read traces back, a shared
++  # library of its own. Off for Venetium for iOS, whose browser (content_shell)
++  # links test_support but reads no traces, and loads no extra library.
++  base_test_trace_processor = !is_cronet_build
++}
++
+ static_library("test_config") {
+   testonly = true
+   sources = [
+@@ -268,7 +275,7 @@ static_library("test_support") {
+   # problematic for Cronet because of targets like
+   #   //third_party/perfetto/src/trace_processor/perfetto_sql/stdlib:stdlib_generated_file
+   # that would require special support in gn2bp (AOSP Cronet).
+-  if (!is_cronet_build) {
++  if (!is_cronet_build && base_test_trace_processor) {
+     public_deps += [ "//third_party/perfetto:perfetto_test_support" ]
+     public_deps += [ ":test_trace_processor" ]
+     sources += [

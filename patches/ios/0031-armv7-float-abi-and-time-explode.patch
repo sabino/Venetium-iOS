@@ -1,0 +1,36 @@
+diff --git a/base/BUILD.gn b/base/BUILD.gn
+index ac9fb8b..cd57269 100644
+--- a/base/BUILD.gn
++++ b/base/BUILD.gn
+@@ -2469,6 +2469,15 @@ component("base") {
+     sources += [ "time/time_exploded_posix.cc" ]
+   }
+ 
++  # 32-bit iOS has a 32-bit time_t too: Explode() is ICU's there.
++  if (is_ios && current_cpu == "arm") {
++    sources += [ "time/time_exploded_icu.cc" ]
++    deps += [
++      "//third_party/icu:icui18n",
++      "//third_party/icu:icuuc",
++    ]
++  }
++
+   if ((is_posix && !is_apple && !is_android) || is_fuchsia) {
+     sources += [
+       "profiler/core_unwinders_posix.cc",
+diff --git a/v8/src/base/platform/platform-darwin.cc b/v8/src/base/platform/platform-darwin.cc
+index 59c8707..6b5361d 100644
+--- a/v8/src/base/platform/platform-darwin.cc
++++ b/v8/src/base/platform/platform-darwin.cc
+@@ -237,5 +237,11 @@ V8_BASE_EXPORT void SetJitWriteProtected(int enable) {
+ #pragma clang diagnostic pop
+ #endif
+ 
++#ifdef __arm__
++// 32-bit iOS: Apple's ARM ABI passes floating point values in core
++// registers (soft-float calling, VFP instructions).
++bool OS::ArmUsingHardFloat() { return false; }
++#endif
++
+ }  // namespace base
+ }  // namespace v8

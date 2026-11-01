@@ -1,0 +1,73 @@
+diff --git a/build/config/ios/BUILD.gn b/build/config/ios/BUILD.gn
+index 7e2730c..3b996c3 100644
+--- a/build/config/ios/BUILD.gn
++++ b/build/config/ios/BUILD.gn
+@@ -175,60 +175,16 @@ config("runtime_library") {
+     ]
+   }
+ 
+-  # Linked for iOS 5: every framework iOS 5 does not have is a weak link
+-  # (build/toolchain/apple/linker_driver.py), which dyld leaves out instead
+-  # of refusing to start. These are iOS 5's public frameworks.
++  # Linked for iOS 5: every framework is a weak link
++  # (build/toolchain/apple/linker_driver.py). A framework iOS 5 does not have
++  # dyld leaves out instead of refusing to start; of one it has, what came
++  # later is NULL instead of a refusal (the engine is compiled for iOS 9, so
++  # iOS 6 to 9's symbols would otherwise be plain references). What the
++  # engine uses of those it asks for first, or venetium_ios/compat defines;
++  # tools/check-imports.py --sdk lists them.
+   if (ios_link_deployment_target == "5.0" ||
+       ios_link_deployment_target == "5.1") {
+-    _ios5_frameworks = [
+-      "Accelerate",
+-      "Accounts",
+-      "AddressBook",
+-      "AddressBookUI",
+-      "AssetsLibrary",
+-      "AudioToolbox",
+-      "AudioUnit",
+-      "AVFoundation",
+-      "CFNetwork",
+-      "CoreAudio",
+-      "CoreBluetooth",
+-      "CoreData",
+-      "CoreFoundation",
+-      "CoreGraphics",
+-      "CoreImage",
+-      "CoreLocation",
+-      "CoreMedia",
+-      "CoreMIDI",
+-      "CoreMotion",
+-      "CoreTelephony",
+-      "CoreText",
+-      "CoreVideo",
+-      "EventKit",
+-      "EventKitUI",
+-      "ExternalAccessory",
+-      "Foundation",
+-      "GameKit",
+-      "GLKit",
+-      "GSS",
+-      "iAd",
+-      "ImageIO",
+-      "MapKit",
+-      "MediaPlayer",
+-      "MessageUI",
+-      "MobileCoreServices",
+-      "NewsstandKit",
+-      "OpenAL",
+-      "OpenGLES",
+-      "QuartzCore",
+-      "QuickLook",
+-      "Security",
+-      "StoreKit",
+-      "SystemConfiguration",
+-      "Twitter",
+-      "UIKit",
+-    ]
+-    _link_flags += [ "-Wcrl,weak_frameworks_except," +
+-                     string_join(":", _ios5_frameworks) ]
++    _link_flags += [ "-Wcrl,weak_frameworks_except," ]
+   }
+ 
+   if (target_environment == "catalyst") {

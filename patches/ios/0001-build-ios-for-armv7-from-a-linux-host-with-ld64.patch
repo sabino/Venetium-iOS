@@ -1,0 +1,468 @@
+diff --git a/build/BUILD.gn b/build/BUILD.gn
+index 95ceaf0..a1d7573 100644
+--- a/build/BUILD.gn
++++ b/build/BUILD.gn
+@@ -56,9 +56,25 @@ buildflag_header("branding_buildflags") {
+   flags += [ "ENABLE_BUILTIN_SEARCH_PROVIDER_ASSETS=$enable_builtin_search_provider_assets" ]
+ }
+ 
++import("//build/config/apple/mobile_config.gni")
++
+ buildflag_header("blink_buildflags") {
+   header = "blink_buildflags.h"
+-  flags = [ "USE_BLINK=$use_blink" ]
++  _ios_use_browser_engine_kit =
++      is_ios && use_blink && ios_use_browser_engine_kit
++
++  # Linked for an older iOS than the code is compiled for (Venetium for iOS:
++  # compiled for 9, run on 5): what the compile target promises has to be
++  # asked for at run time.
++  _ios_legacy_runtime = false
++  if (is_ios) {
++    _ios_legacy_runtime = ios_link_deployment_target != ios_deployment_target
++  }
++  flags = [
++    "USE_BLINK=$use_blink",
++    "IOS_USE_BROWSER_ENGINE_KIT=$_ios_use_browser_engine_kit",
++    "IOS_LEGACY_RUNTIME=$_ios_legacy_runtime",
++  ]
+ }
+ 
+ buildflag_header("chromecast_buildflags") {
+diff --git a/build/config/apple/arch.gni b/build/config/apple/arch.gni
+index 9033808..48cd6af 100644
+--- a/build/config/apple/arch.gni
++++ b/build/config/apple/arch.gni
+@@ -13,6 +13,13 @@
+ 
+ archs_mapping = {
+   ios = {
++    # 32-bit ARM: iPhone 3GS to iPhone 5 and the iPads of the time, on iOS 5
++    # to 10 (Venetium for iOS).
++    arm = {
++      clang_arch = "armv7"
++      dsym_arch = "arm"
++    }
++
+     arm64 = {
+       clang_arch = "arm64"
+       dsym_arch = "aarch64"
+diff --git a/build/config/apple/mobile_config.gni b/build/config/apple/mobile_config.gni
+index 28bba9f..5fce9c5 100644
+--- a/build/config/apple/mobile_config.gni
++++ b/build/config/apple/mobile_config.gni
+@@ -51,6 +51,14 @@ declare_args() {
+   ios_mobileprovision_files = []
+ }
+ 
++declare_args() {
++  # Whether Blink on iOS uses BrowserEngineKit (iOS 17.4+): its process
++  # extensions, its kevent, text input and layer hierarchy. Venetium for iOS
++  # runs the renderer, GPU and network in the browser process on iOS 5 and
++  # later, without it.
++  ios_use_browser_engine_kit = use_blink
++}
++
+ # Generates ios_mobileprovision_files_filelist that will contain one file
+ # name per line. This is used to reduce the length of the commande line
+ # to codesign.py script. There is a different file per toolchain.
+diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
+index e1da114..c656711 100644
+--- a/build/config/compiler/BUILD.gn
++++ b/build/config/compiler/BUILD.gn
+@@ -988,7 +988,13 @@ config("compiler") {
+     # sequences, ignoring the platform, when stderr is not a terminal.
+     rustflags += [ "--color=always" ]
+   }
+-  if (rust_abi_target != "") {
++  if (defined(rust_abi_target_spec)) {
++    # A target rustc does not know, described by a JSON file named after it.
++    rustflags += [
++      "--target=" + rebase_path(rust_abi_target_spec, root_build_dir),
++      "-Zunstable-options",
++    ]
++  } else if (rust_abi_target != "") {
+     rustflags += [ "--target=$rust_abi_target" ]
+   }
+   if (!use_thin_lto || !toolchain_supports_rust_thin_lto) {
+@@ -2002,7 +2008,9 @@ config("default_warnings") {
+   }
+ 
+   # TODO(crbug.com/355446806): Clean up and enable.
+-  if (is_apple) {
++  # (Xcode 15's ld64 and lld know the flag; the cctools-port ld64 a Linux
++  # host links iOS with is older.)
++  if (is_apple && (use_lld || host_os == "mac")) {
+     ldflags += [ "-Wl,-no_warn_duplicate_libraries" ]
+   }
+ 
+diff --git a/build/config/compiler/compiler.gni b/build/config/compiler/compiler.gni
+index 70d6463..543788a 100644
+--- a/build/config/compiler/compiler.gni
++++ b/build/config/compiler/compiler.gni
+@@ -99,10 +99,14 @@ declare_args() {
+   # - On zos.
+   # - When `experimental_linker_path` is set.
+   # - On iOS for arm64e (not yet supported by lld).
++  # - On iOS for 32-bit ARM: linked by Apple's ld64 (theos' cctools-port), as
++  #   Xcode linked armv7, with its branch islands for Thumb calls (which reach
++  #   16 MB) and output iOS 5's dyld reads.
+   # - When using the Apple linker.
+   use_lld =
+       is_clang && current_os != "zos" && linker_path == "" &&
+-      !(is_ios && current_cpu == "arm64e") && !use_mold && !use_apple_linker
++      !(is_ios && (current_cpu == "arm64e" || current_cpu == "arm")) &&
++      !use_mold && !use_apple_linker
+ }
+ 
+ declare_args() {
+diff --git a/build/config/ios/BUILD.gn b/build/config/ios/BUILD.gn
+index d5e80c6..312e436 100644
+--- a/build/config/ios/BUILD.gn
++++ b/build/config/ios/BUILD.gn
+@@ -83,13 +83,57 @@ config("compiler") {
+     cflags_objcc += [ "-fsanitize-coverage=func,trace-pc-guard" ]
+   }
+ 
+-  ldflags = common_flags
++  # Linked for ios_link_deployment_target, which may be older than what the
++  # code is compiled for (see ios_sdk_overrides.gni).
++  ldflags = [
++    "-target",
++    "$triplet_cpu-$triplet_os$ios_link_deployment_target$triplet_environment",
++  ]
++
++  if (ios_emulated_tls) {
++    cflags += [ "-femulated-tls" ]
++  }
++
++  if (ios_link_deployment_target != ios_deployment_target) {
++    # Below iOS 11 the system's libc++abi has no aligned operator new, so
++    # clang refuses over-aligned new. The build's own libc++ provides it (see
++    # //buildtools/third_party/libc++); say so.
++    cflags_cc = [ "-faligned-allocation" ]
++    cflags_objcc += [ "-faligned-allocation" ]
++
++    # The Objective-C runtime of the oldest iOS linked for, not of the one
++    # compiled for: otherwise clang calls what iOS 8 and later's libobjc
++    # added (objc_alloc for +alloc, the optimized property setters of 6).
++    cflags_objc = [ "-fobjc-runtime=ios-$ios_link_deployment_target" ]
++    cflags_objcc += [ "-fobjc-runtime=ios-$ios_link_deployment_target" ]
++
++    # Before iOS 6 dispatch objects are not Objective-C objects: ARC must not
++    # retain and release them (which OS_OBJECT_USE_OBJC, set by the headers
++    # from the compile target, would have it do).
++    if (ios_link_deployment_target == "5.0" ||
++        ios_link_deployment_target == "5.1") {
++      defines += [ "OS_OBJECT_USE_OBJC=0" ]
++    }
++  }
++
++  if (current_cpu == "arm") {
++    # Thumb-2, as Xcode built armv7: a quarter smaller than ARM code, which
++    # matters in a binary this size. The compiler's default CPU for armv7 is
++    # the Cortex-A8 of the iPhone 3GS and 4 (VFPv3, NEON; no integer divide).
++    cflags += [ "-mthumb" ]
++    asmflags += [ "-mthumb" ]
++  }
+ 
+   # This is on by default in ld64 for our deployment target, but not yet
+-  # in ld64.lld. Force it on.
+-  if (ios_deployment_target != "11.0" && ios_deployment_target != "12.0" &&
+-      ios_deployment_target != "13.0" && ios_deployment_target != "13.4" &&
+-      ios_deployment_target != "14.0") {
++  # in ld64.lld. Force it on. (Not below iOS 15 nor on 32-bit ARM: their dyld
++  # has no chained fixups.)
++  if (ios_link_deployment_target != "11.0" &&
++      ios_link_deployment_target != "12.0" &&
++      ios_link_deployment_target != "13.0" &&
++      ios_link_deployment_target != "13.4" &&
++      ios_link_deployment_target != "14.0" &&
++      ios_link_deployment_target == ios_deployment_target &&
++      current_cpu != "arm") {
+     ldflags += [ "-Wl,-fixup_chains" ]
+   }
+ 
+@@ -146,6 +190,10 @@ config("runtime_library") {
+ config("ios_executable_flags") {
+   ldflags = []
+ 
++  if (ios_crt_dir != "") {
++    lib_dirs = [ ios_crt_dir ]
++  }
++
+   # On "catalyst", the bundle structure is different (uses the same structure
+   # as a regular macOS app), so an additional -rpath is required.
+   if (target_environment == "catalyst") {
+diff --git a/build/config/ios/ios_sdk.gni b/build/config/ios/ios_sdk.gni
+index bf71f6f..45966c2 100644
+--- a/build/config/ios/ios_sdk.gni
++++ b/build/config/ios/ios_sdk.gni
+@@ -28,6 +28,16 @@ declare_args() {
+   xcode_build = ""
+   machine_os_build = ""
+ 
++  # With ios_sdk_path given (an SDK outside Xcode, as on a Linux host), the
++  # SDK's build number for Info.plist files; sdk_info.py finds it otherwise.
++  ios_sdk_build = ""
++
++  # A directory with crt1.3.1.o, the start-up object an executable for iOS
++  # before 6 is linked with (iOS 6 and later start at LC_MAIN instead). SDKs
++  # since iOS 10's no longer have it; without it ld64 quietly raises the
++  # executable's oldest iOS to 7.0.
++  ios_crt_dir = ""
++
+   # Set DEVELOPER_DIR while running sdk_info.py.
+   ios_sdk_developer_dir = ""
+ 
+@@ -138,6 +148,8 @@ if (ios_sdk_path == "") {
+   } else {
+     ios_platform_build = ios_sdk_build
+   }
++} else {
++  ios_platform_build = ios_sdk_build
+ }
+ 
+ _sdk_root = rebase_path(ios_sdk_path, root_build_dir)
+diff --git a/build/config/ios/ios_sdk_overrides.gni b/build/config/ios/ios_sdk_overrides.gni
+index 2b5229a..cc5a615 100644
+--- a/build/config/ios/ios_sdk_overrides.gni
++++ b/build/config/ios/ios_sdk_overrides.gni
+@@ -15,10 +15,29 @@ declare_args() {
+   } else {
+     ios_deployment_target = "18.0"
+   }
++
++  # The oldest iOS the binaries are linked for (their LC_VERSION_MIN_IPHONEOS),
++  # when it is older than the compiler can target: clang refuses thread_local
++  # below iOS 9 on 32-bit ARM, so Venetium for iOS compiles for 9.0 with
++  # emulated TLS (ios_emulated_tls) and links for 5.0. Empty: the same as
++  # ios_deployment_target.
++  ios_link_deployment_target = ""
++
++  # thread_local through __emutls_get_address (pthread keys) instead of dyld's
++  # thread-local variables, which iOS has only since 8 (64-bit) and 9.
++  ios_emulated_tls = false
++}
++
++if (ios_link_deployment_target == "") {
++  ios_link_deployment_target = ios_deployment_target
+ }
+ 
+ # Always assert that ios_deployment_target is used on non-iOS platforms to
+ # prevent unused args warnings.
+ if (!is_ios) {
+-  not_needed([ "ios_deployment_target" ])
++  not_needed([
++    "ios_deployment_target",
++    "ios_link_deployment_target",
++    "ios_emulated_tls",
++  ])
+ }
+diff --git a/build/config/rust.gni b/build/config/rust.gni
+index 7256586..ca01ba7 100644
+--- a/build/config/rust.gni
++++ b/build/config/rust.gni
+@@ -311,7 +311,11 @@ if (is_linux || is_chromeos) {
+       assert(false, "unsupported target_platform=$target_platform")
+     }
+   } else if (current_cpu == "arm") {
+-    rust_abi_target = "armv7s-apple-ios"
++    # Not rustc's armv7s-apple-ios, which is for the A6 (hardware division,
++    # VFPv4): the A4 and A5 of iOS 5's devices have neither. The target is
++    # described in //build/rust/targets/armv7-apple-ios.json.
++    rust_abi_target = "armv7-apple-ios"
++    rust_abi_target_spec = "//build/rust/targets/armv7-apple-ios.json"
+   } else if (current_cpu == "x64") {
+     if (target_platform == "iphoneos") {
+       if (target_environment == "simulator") {
+diff --git a/build/rust/gni_impl/BUILD.gn b/build/rust/gni_impl/BUILD.gn
+index 6daa92e..de26f65 100644
+--- a/build/rust/gni_impl/BUILD.gn
++++ b/build/rust/gni_impl/BUILD.gn
+@@ -44,7 +44,13 @@ action("rustc_print_cfg") {
+     "--rust-prefix",
+     rebase_path("${rust_sysroot}/bin", root_build_dir),
+     "--target",
+-    rust_abi_target,
++  ]
++  if (defined(rust_abi_target_spec)) {
++    args += [ rebase_path(rust_abi_target_spec, root_build_dir) ]
++  } else {
++    args += [ rust_abi_target ]
++  }
++  args += [
+     "--output-path",
+     rebase_path(rustc_print_cfg_path, root_build_dir),
+   ]
+diff --git a/build/rust/gni_impl/rustc_print_cfg.py b/build/rust/gni_impl/rustc_print_cfg.py
+index 01bd752..6b4b914 100755
+--- a/build/rust/gni_impl/rustc_print_cfg.py
++++ b/build/rust/gni_impl/rustc_print_cfg.py
+@@ -37,6 +37,9 @@ def capture_rustc_cfg(rust_prefix, target, output_path):
+   # output of `--print-cfg`.  If so, then consider also passing extra `args`
+   # (derived from `rustflags` maybe?).
+   args = [rustc_path, "--print=cfg", f"--target={target}"]
++  if target.endswith('.json'):
++    # A target described by a JSON file (see rust_abi_target_spec).
++    args.append('-Zunstable-options')
+ 
+   os.makedirs(os.path.dirname(output_path), exist_ok=True)
+   with open(output_path, 'w') as output_file:
+diff --git a/build/rust/known-target-triples.txt b/build/rust/known-target-triples.txt
+index fc4780b..b5d85cc 100644
+--- a/build/rust/known-target-triples.txt
++++ b/build/rust/known-target-triples.txt
+@@ -23,6 +23,7 @@ arm-unknown-linux-gnueabihf
+ armv7-linux-androideabi
+ armv7-unknown-linux-gnueabi
+ armv7-unknown-linux-gnueabihf
++armv7-apple-ios
+ armv7s-apple-ios
+ i386-apple-ios
+ i686-linux-android
+diff --git a/build/rust/targets/armv7-apple-ios.json b/build/rust/targets/armv7-apple-ios.json
+new file mode 100644
+index 0000000..bfd3838
+--- /dev/null
++++ b/build/rust/targets/armv7-apple-ios.json
+@@ -0,0 +1,50 @@
++{
++  "abi-return-struct-as-int": true,
++  "arch": "arm",
++  "archive-format": "darwin",
++  "binary-format": "mach-o",
++  "cpu": "cortex-a8",
++  "crt-objects-fallback": "false",
++  "data-layout": "e-m:o-p:32:32-Fi8-f64:32:64-v64:32:64-v128:32:128-a:0:32-n32-S32",
++  "debuginfo-kind": "dwarf-dsym",
++  "dll-suffix": ".dylib",
++  "dynamic-linking": true,
++  "eh-frame-header": false,
++  "emit-debug-gdb-scripts": false,
++  "features": "+v7,+vfp3,+neon",
++  "frame-pointer": "always",
++  "function-sections": false,
++  "has-rpath": true,
++  "has-thread-local": false,
++  "is-like-darwin": true,
++  "link-env": [
++    "ZERO_AR_DATE=1"
++  ],
++  "link-env-remove": [
++    "MACOSX_DEPLOYMENT_TARGET"
++  ],
++  "linker-flavor": "darwin-cc",
++  "linker-is-gnu": false,
++  "lld-flavor": "darwin",
++  "llvm-floatabi": "hard",
++  "llvm-target": "armv7-apple-ios",
++  "max-atomic-width": 64,
++  "metadata": {
++    "description": "ARMv7-A (Cortex-A8) Apple iOS 5 and later: Venetium for iOS",
++    "host_tools": false,
++    "std": true,
++    "tier": 3
++  },
++  "os": "ios",
++  "split-debuginfo": "packed",
++  "supported-split-debuginfo": [
++    "packed",
++    "unpacked",
++    "off"
++  ],
++  "target-family": [
++    "unix"
++  ],
++  "target-pointer-width": 32,
++  "vendor": "apple"
++}
+diff --git a/build/toolchain/apple/linker_driver.py b/build/toolchain/apple/linker_driver.py
+index e5163d9..f3a5f4b 100755
+--- a/build/toolchain/apple/linker_driver.py
++++ b/build/toolchain/apple/linker_driver.py
+@@ -7,6 +7,7 @@
+ import os
+ import os.path
+ import re
++import shlex
+ import shutil
+ import subprocess
+ import sys
+@@ -180,6 +181,8 @@ class LinkerDriver(object):
+         # `-LinkWrapper,add-whole-archive`.
+         self._compiler_driver_args = whole_archive.wrap_with_whole_archive(
+             self._compiler_driver_args, is_apple=True)
++        self._compiler_driver_args = _drop_empty_archives(
++            self._compiler_driver_args)
+ 
+         linker_driver_outputs = [self._get_linker_output()]
+ 
+@@ -540,6 +543,35 @@ def _find_tools_paths(full_args):
+     return paths
+ 
+ 
++def _is_empty_archive(path):
++    """Whether |path| is an archive with no members: the 8 bytes "!<arch>\\n"
++    the alink tool writes for a target with nothing to archive."""
++    return (path.endswith('.a') and os.path.isfile(path)
++            and os.path.getsize(path) == 8)
++
++
++def _drop_empty_archives(args):
++    """Leaves empty archives out of the link, from the arguments and from the
++    response files among them. lld and Xcode's ld64 skip them, but the
++    cctools-port ld64 iOS is linked with on a Linux host refuses them ("file
++    too small")."""
++    result = []
++    for arg in args:
++        if _is_empty_archive(arg):
++            continue
++        if arg.startswith('@') and os.path.isfile(arg[1:]):
++            with open(arg[1:]) as f:
++                tokens = shlex.split(f.read())
++            kept = [t for t in tokens if not _is_empty_archive(t)]
++            if len(kept) != len(tokens):
++                filtered = arg[1:] + '.nonempty'
++                with open(filtered, 'w') as f:
++                    f.write(' '.join(shlex.quote(t) for t in kept))
++                arg = '@' + filtered
++        result.append(arg)
++    return result
++
++
+ def _remove_path(path):
+     """Removes the file or directory at |path| if it exists."""
+     if os.path.exists(path):
+diff --git a/build/toolchain/ios/BUILD.gn b/build/toolchain/ios/BUILD.gn
+index 6a4ad03..4da1b98 100644
+--- a/build/toolchain/ios/BUILD.gn
++++ b/build/toolchain/ios/BUILD.gn
+@@ -62,6 +62,12 @@ template("ios_all_toolchains") {
+   }
+ }
+ 
++ios_all_toolchains("ios_clang_arm") {
++  toolchain_args = {
++    current_cpu = "arm"
++  }
++}
++
+ ios_all_toolchains("ios_clang_arm64") {
+   toolchain_args = {
+     current_cpu = "arm64"
+diff --git a/build_overrides/build.gni b/build_overrides/build.gni
+index ea33019..3c5e459 100644
+--- a/build_overrides/build.gni
++++ b/build_overrides/build.gni
+@@ -100,5 +100,9 @@ if (host_os == "mac" || is_apple) {
+   }
+ 
+   assert(current_os != "ios" || use_system_xcode)
+-  assert(host_os == "mac" || !use_system_xcode)
++
++  # iOS from a Linux host (Venetium for iOS): "the system's Xcode" is then the
++  # SDK and tools the build's arguments name (ios_sdk_path, ios_bin_path),
++  # never asked of xcrun.
++  assert(host_os == "mac" || !use_system_xcode || is_ios)
+ }

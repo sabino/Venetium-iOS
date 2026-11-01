@@ -1,0 +1,68 @@
+diff --git a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+index 709586a..727ff5a 100644
+--- a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
++++ b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+@@ -344,15 +344,25 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+   NSDictionary* userInfo = notification.userInfo;
+   CGRect keyboardFrame = [userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
+ 
+-  id<UICoordinateSpace> fromCoordinateSpace =
+-      ((UIScreen*)notification.object).coordinateSpace;
++  CGFloat visibleHeight;
++  if ([UIScreen instancesRespondToSelector:@selector(coordinateSpace)]) {
++    id<UICoordinateSpace> fromCoordinateSpace =
++        ((UIScreen*)notification.object).coordinateSpace;
+ 
+-  CGRect keyboardFrameInWindow =
+-      [fromCoordinateSpace convertRect:keyboardFrame
+-                     toCoordinateSpace:window.coordinateSpace];
++    CGRect keyboardFrameInWindow =
++        [fromCoordinateSpace convertRect:keyboardFrame
++                       toCoordinateSpace:window.coordinateSpace];
+ 
+-  CGFloat visibleHeight =
+-      CGRectIntersection(keyboardFrameInWindow, window.bounds).size.height;
++    visibleHeight =
++        CGRectIntersection(keyboardFrameInWindow, window.bounds).size.height;
++  } else {
++    // Before iOS 8 the frame is the screen's, in portrait, and the window is
++    // too: the root view is what turns, so the frame is measured in it.
++    UIView* root = window.rootViewController.view ?: self;
++    CGRect keyboardFrameInRoot = [root convertRect:keyboardFrame fromView:nil];
++    visibleHeight =
++        CGRectIntersection(keyboardFrameInRoot, root.bounds).size.height;
++  }
+   CGFloat accessoryHeight = _inputAccessoryContainerView.frame.size.height;
+   _keyboardHeight = std::max<CGFloat>(visibleHeight - accessoryHeight, 0.0);
+   _view->OnKeyboardVisibilityChanged();
+diff --git a/net/base/apple/url_conversions.mm b/net/base/apple/url_conversions.mm
+index 746f7be..d949cfb 100644
+--- a/net/base/apple/url_conversions.mm
++++ b/net/base/apple/url_conversions.mm
+@@ -58,7 +58,8 @@ GURL GURLWithNSURL(NSURL* url) {
+   // to avoid encoding issues.
+   if (base::FeatureList::IsEnabled(features::kUseNSURLDataForGURLConversion)) {
+     NSString* scheme = url.scheme;
+-    if (scheme && [scheme caseInsensitiveCompare:@"about"] == NSOrderedSame) {
++    if (scheme && [scheme caseInsensitiveCompare:@"about"] == NSOrderedSame &&
++        [url respondsToSelector:@selector(dataRepresentation)]) {
+       NSData* data = [url dataRepresentation];
+       if (data && data.length > 0) {
+         return GURL(std::string_view(reinterpret_cast<const char*>(data.bytes),
+diff --git a/services/device/public/cpp/geolocation/system_geolocation_source_apple.mm b/services/device/public/cpp/geolocation/system_geolocation_source_apple.mm
+index 1b71f49..857e6a5 100644
+--- a/services/device/public/cpp/geolocation/system_geolocation_source_apple.mm
++++ b/services/device/public/cpp/geolocation/system_geolocation_source_apple.mm
+@@ -209,7 +209,11 @@ void SystemGeolocationSourceApple::OpenSystemPermissionSetting() {
+ }
+ 
+ void SystemGeolocationSourceApple::RequestPermission() {
+-  [location_manager_ requestWhenInUseAuthorization];
++  // (Before iOS 8 there is no asking apart: starting the updates asks.)
++  if ([location_manager_
++          respondsToSelector:@selector(requestWhenInUseAuthorization)]) {
++    [location_manager_ requestWhenInUseAuthorization];
++  }
+ }
+ 
+ void SystemGeolocationSourceApple::AddPositionUpdateObserver(

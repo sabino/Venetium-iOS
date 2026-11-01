@@ -1,0 +1,16 @@
+diff --git a/build/toolchain/apple/toolchain.gni b/build/toolchain/apple/toolchain.gni
+index 50d501b..151dfb5 100644
+--- a/build/toolchain/apple/toolchain.gni
++++ b/build/toolchain/apple/toolchain.gni
+@@ -632,6 +632,11 @@ template("single_apple_toolchain") {
+       # appropriate binary if there are multiple installs.
+       nm = "${prefix}llvm-nm"
+       otool = "${prefix}llvm-otool"
++      if (!toolchain_uses_lld) {
++        # (Linked by ld64 on a host other than a Mac, whose clang package has
++        # no llvm-otool: the otool beside that ld64.)
++        otool = invoker.bin_path + "otool"
++      }
+ 
+       link_command = "$linker_driver_env $linker_driver"
+       link_command += " -Wcrl,otoolpath,$otool -Wcrl,nmpath,$nm"

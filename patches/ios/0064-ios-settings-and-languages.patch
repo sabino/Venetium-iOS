@@ -1,0 +1,112 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index c8baede..3d3b7c2 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -341,10 +341,18 @@ static_library("content_shell_lib") {
+         "$content_shell_ios_ui_dir/vi_browser_parts.h",
+         "$content_shell_ios_ui_dir/vi_icons.h",
+         "$content_shell_ios_ui_dir/vi_icons.mm",
++        "$content_shell_ios_ui_dir/vi_settings.mm",
+         "$content_shell_ios_ui_dir/vi_store.h",
+         "$content_shell_ios_ui_dir/vi_store.mm",
+         "$content_shell_ios_ui_dir/vi_tab_grid.mm",
+ 
++        # Its languages (vi_strings.h) and what its settings let pages do
++        # (vi_site_settings.h).
++        "$content_shell_ios_ui_dir/vi_site_settings.h",
++        "$content_shell_ios_ui_dir/vi_site_settings.mm",
++        "$content_shell_ios_ui_dir/vi_strings.h",
++        "$content_shell_ios_ui_dir/vi_strings.mm",
++
+         # Its ad and tracker blocker (vi_ad_block.h): the subresource
+         # filter's parts, without Chrome's glue.
+         "$content_shell_ios_ui_dir/vi_ad_block.cc",
+diff --git a/content/shell/browser/shell_content_browser_client.cc b/content/shell/browser/shell_content_browser_client.cc
+index 64911f0..8bc8954 100644
+--- a/content/shell/browser/shell_content_browser_client.cc
++++ b/content/shell/browser/shell_content_browser_client.cc
+@@ -6,6 +6,8 @@
+ 
+ #if defined(VENETIUM_IOS_UI)
+ #include "venetium_ios/shell/vi_error_page.h"
++#include "venetium_ios/shell/vi_site_settings.h"
++#include "venetium_ios/shell/vi_strings.h"
+ #endif
+ 
+ #include <stddef.h>
+@@ -310,7 +312,13 @@ bool AreIsolatedWebAppsEnabled() {
+ }  // namespace
+ 
+ std::string GetShellLanguage() {
++#if defined(VENETIUM_IOS_UI)
++  // Venetium for iOS: the user's languages, its interface's first
++  // (vi_strings.h).
++  return venetium::AcceptLanguages();
++#else
+   return "en-us,en";
++#endif
+ }
+ 
+ blink::UserAgentMetadata GetShellUserAgentMetadata() {
+@@ -580,6 +588,10 @@ void ShellContentBrowserClient::OverrideWebPreferences(
+     prefs->in_forced_colors = false;
+     prefs->preferred_contrast = blink::mojom::PreferredContrast::kNoPreference;
+   }
++#if defined(VENETIUM_IOS_UI)
++  // Venetium for iOS: JavaScript and images as its settings have them.
++  venetium::OverrideWebPreferences(prefs);
++#endif
+ }
+ 
+ std::unique_ptr<content::DevToolsManagerDelegate>
+@@ -654,6 +666,24 @@ void ShellContentBrowserClient::OpenURL(
+ }
+ 
+ #if defined(VENETIUM_IOS_UI)
++bool ShellContentBrowserClient::CanCreateWindow(
++    RenderFrameHost* opener,
++    const GURL& opener_url,
++    const GURL& opener_top_level_frame_url,
++    const url::Origin& source_origin,
++    content::mojom::WindowContainerType container_type,
++    const GURL& target_url,
++    const Referrer& referrer,
++    const std::string& frame_name,
++    WindowOpenDisposition disposition,
++    const blink::mojom::WindowFeatures& features,
++    bool user_gesture,
++    bool opener_suppressed,
++    bool* no_javascript_access) {
++  *no_javascript_access = false;
++  return venetium::CanCreateWindow(user_gesture);
++}
++
+ void ShellContentBrowserClient::AllowCertificateError(
+     WebContents* web_contents,
+     int cert_error,
+diff --git a/content/shell/browser/shell_content_browser_client.h b/content/shell/browser/shell_content_browser_client.h
+index 4f60583..eba91f8 100644
+--- a/content/shell/browser/shell_content_browser_client.h
++++ b/content/shell/browser/shell_content_browser_client.h
+@@ -122,6 +122,21 @@ class ShellContentBrowserClient : public ContentBrowserClient {
+       bool is_primary_main_frame_request,
+       bool strict_enforcement,
+       base::OnceCallback<void(CertificateRequestResultType)> callback) override;
++  // Venetium for iOS: a pop-up a page opens without a tap is blocked, as
++  // Chrome blocks it (vi_site_settings.h).
++  bool CanCreateWindow(RenderFrameHost* opener,
++                       const GURL& opener_url,
++                       const GURL& opener_top_level_frame_url,
++                       const url::Origin& source_origin,
++                       content::mojom::WindowContainerType container_type,
++                       const GURL& target_url,
++                       const Referrer& referrer,
++                       const std::string& frame_name,
++                       WindowOpenDisposition disposition,
++                       const blink::mojom::WindowFeatures& features,
++                       bool user_gesture,
++                       bool opener_suppressed,
++                       bool* no_javascript_access) override;
+ #endif
+   std::unique_ptr<LoginDelegate> CreateLoginDelegate(
+       const net::AuthChallengeInfo& auth_info,

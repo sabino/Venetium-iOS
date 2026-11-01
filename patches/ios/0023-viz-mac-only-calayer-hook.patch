@@ -1,0 +1,14 @@
+diff --git a/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc b/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
+index d1d17eb..9905cbb 100644
+--- a/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
++++ b/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
+@@ -922,7 +922,9 @@ void RootCompositorFrameSinkImpl::DisplayDidReceiveCALayerParams(
+   if (display_client_)
+     display_client_->OnDisplayReceivedCALayerParams(std::move(ca_layer_params));
+ 
++#if BUILDFLAG(IS_MAC)
+   external_begin_frame_source()->DidReceiveNewCALayerParams();
++#endif
+ #else
+   NOTREACHED();
+ #endif

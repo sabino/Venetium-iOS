@@ -1,0 +1,56 @@
+diff --git a/components/autofill/core/browser/BUILD.gn b/components/autofill/core/browser/BUILD.gn
+index bd01929..ccda3d5 100644
+--- a/components/autofill/core/browser/BUILD.gn
++++ b/components/autofill/core/browser/BUILD.gn
+@@ -1140,7 +1140,7 @@ static_library("browser") {
+   }
+ 
+   if (is_ios) {
+-    deps += [ "//components/autofill/ios/common" ]
++    deps += [ "//components/autofill/ios/common:features" ]
+   }
+ 
+   if (is_win || is_mac || is_linux || is_chromeos) {
+@@ -1982,7 +1982,7 @@ source_set("unit_tests") {
+   }
+ 
+   if (is_ios) {
+-    deps += [ "//components/autofill/ios/common" ]
++    deps += [ "//components/autofill/ios/common:features" ]
+   }
+ 
+   if (is_win || is_mac || is_linux || is_chromeos) {
+diff --git a/components/autofill/ios/common/BUILD.gn b/components/autofill/ios/common/BUILD.gn
+index 18015fb..7d81158 100644
+--- a/components/autofill/ios/common/BUILD.gn
++++ b/components/autofill/ios/common/BUILD.gn
+@@ -2,16 +2,27 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-source_set("common") {
++# The feature list alone: all //components/autofill/core/browser needs on
++# iOS. The rest of this directory is for //ios/web (WebKit), which Blink on
++# iOS (use_blink) does not have.
++source_set("features") {
+   sources = [
+-    "constants.h",
+     "features.h",
+     "features.mm",
++  ]
++  deps = [ "//base" ]
++  configs += [ "//build/config/compiler:wexit_time_destructors" ]
++}
++
++source_set("common") {
++  sources = [
++    "constants.h",
+     "field_data_manager_factory_ios.h",
+     "field_data_manager_factory_ios.mm",
+     "javascript_feature_util.h",
+     "javascript_feature_util.mm",
+   ]
++  public_deps = [ ":features" ]
+   deps = [
+     "//base",
+     "//components/autofill/core/common",

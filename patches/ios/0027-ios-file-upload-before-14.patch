@@ -1,0 +1,149 @@
+diff --git a/ui/shell_dialogs/select_file_dialog_ios.mm b/ui/shell_dialogs/select_file_dialog_ios.mm
+index 1f2c9e4..842c003 100644
+--- a/ui/shell_dialogs/select_file_dialog_ios.mm
++++ b/ui/shell_dialogs/select_file_dialog_ios.mm
+@@ -17,7 +17,12 @@
+ #include "ui/shell_dialogs/select_file_policy.h"
+ #include "ui/shell_dialogs/selected_file_info.h"
+ 
+-@interface NativeFileDialog : NSObject <UIDocumentPickerDelegate> {
++@interface NativeFileDialog
++    : NSObject <UIDocumentPickerDelegate,
++                UIImagePickerControllerDelegate,
++                UINavigationControllerDelegate,
++                UIPopoverControllerDelegate,
++                UIPopoverPresentationControllerDelegate> {
+  @private
+   base::WeakPtr<ui::SelectFileDialogImpl> _dialog;
+   UIViewController* __weak _viewController;
+@@ -26,6 +31,11 @@
+   NSArray<UTType*>* __strong _fileUTTypeLists;
+   bool _allowsOtherFileTypes;
+   bool _isDirectory;
++
++  // Before iOS 14: the photo library's popover on an iPad of iOS 5 to 7, and
++  // whether the dialog has answered.
++  UIPopoverController* __strong _popover;
++  bool _finished;
+ }
+ 
+ - (instancetype)initWithDialog:(base::WeakPtr<ui::SelectFileDialogImpl>)dialog
+@@ -66,6 +76,12 @@
+ }
+ 
+ - (void)showFilePickerMenu {
++  if (@available(iOS 14, *)) {
++    // (A document picker for the types, below.)
++  } else {
++    [self showImagePicker];
++    return;
++  }
+   NSArray* documentTypes = _isDirectory ? @[ UTTypeFolder ] : @[ UTTypeItem ];
+   if (!_isDirectory && !_allowsOtherFileTypes) {
+     documentTypes = _fileUTTypeLists;
+@@ -106,6 +122,105 @@
+   _dialog->FileWasSelected(_allowMultipleFiles, true, paths, 0);
+ }
+ 
++#pragma mark - Before iOS 14
++
++// Without UTType, nor a document picker that takes them: a photo of the
++// library, as Safari of those days offered, written to a JPEG file.
++- (void)showImagePicker {
++  UIViewController* viewController = _viewController;
++  if (_isDirectory || !viewController ||
++      ![UIImagePickerController
++          isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) {
++    [self finishWithPath:nil];
++    return;
++  }
++  UIImagePickerController* picker = [[UIImagePickerController alloc] init];
++  picker.sourceType = UIImagePickerControllerSourceTypePhotoLibrary;
++  picker.delegate = self;
++
++  // On an iPad, the library is shown in a popover.
++  CGRect bounds = viewController.view.bounds;
++  CGRect anchor =
++      CGRectMake(CGRectGetMidX(bounds), CGRectGetMidY(bounds), 1, 1);
++  if ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad) {
++    if (![picker respondsToSelector:@selector(popoverPresentationController)]) {
++      // iOS 5 to 7.
++      _popover =
++          [[UIPopoverController alloc] initWithContentViewController:picker];
++      _popover.delegate = self;
++      [_popover presentPopoverFromRect:anchor
++                                inView:viewController.view
++              permittedArrowDirections:UIPopoverArrowDirectionAny
++                              animated:YES];
++      return;
++    }
++    picker.modalPresentationStyle = UIModalPresentationPopover;
++    picker.popoverPresentationController.sourceView = viewController.view;
++    picker.popoverPresentationController.sourceRect = anchor;
++    picker.popoverPresentationController.delegate = self;
++  }
++  [viewController presentViewController:picker animated:YES completion:nil];
++}
++
++- (void)imagePickerController:(UIImagePickerController*)picker
++    didFinishPickingMediaWithInfo:(NSDictionary*)info {
++  UIImage* image = [info objectForKey:UIImagePickerControllerOriginalImage];
++  NSData* data = image ? UIImageJPEGRepresentation(image, 0.9) : nil;
++  NSString* path = nil;
++  if (data) {
++    CFUUIDRef uuid = CFUUIDCreate(nullptr);
++    NSString* name = CFBridgingRelease(CFUUIDCreateString(nullptr, uuid));
++    CFRelease(uuid);
++    path = [NSTemporaryDirectory()
++        stringByAppendingPathComponent:[name
++                                           stringByAppendingPathExtension:@"jpg"]];
++    if (![data writeToFile:path atomically:YES]) {
++      path = nil;
++    }
++  }
++  [self dismissImagePicker:picker];
++  [self finishWithPath:path];
++}
++
++- (void)imagePickerControllerDidCancel:(UIImagePickerController*)picker {
++  [self dismissImagePicker:picker];
++  [self finishWithPath:nil];
++}
++
++// The popovers, closed by a touch outside them.
++- (void)popoverControllerDidDismissPopover:(UIPopoverController*)popover {
++  _popover = nil;
++  [self finishWithPath:nil];
++}
++
++- (void)popoverPresentationControllerDidDismissPopover:
++    (UIPopoverPresentationController*)popoverPresentationController {
++  [self finishWithPath:nil];
++}
++
++- (void)dismissImagePicker:(UIImagePickerController*)picker {
++  if (_popover) {
++    [_popover dismissPopoverAnimated:YES];
++    _popover = nil;
++    return;
++  }
++  [picker.presentingViewController dismissViewControllerAnimated:YES
++                                                      completion:nil];
++}
++
++// Answers the dialog, once: with the file, or none (canceled).
++- (void)finishWithPath:(NSString*)path {
++  if (_finished || !_dialog) {
++    return;
++  }
++  _finished = true;
++  std::vector<base::FilePath> paths;
++  if (path) {
++    paths.push_back(base::apple::NSStringToFilePath(path));
++  }
++  _dialog->FileWasSelected(_allowMultipleFiles, !path, paths, 0);
++}
++
+ @end
+ 
+ namespace ui {

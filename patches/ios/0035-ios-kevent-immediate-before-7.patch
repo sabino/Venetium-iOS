@@ -1,0 +1,17 @@
+diff --git a/base/message_loop/message_pump_kqueue.cc b/base/message_loop/message_pump_kqueue.cc
+index c1f0b2e..113c415 100644
+--- a/base/message_loop/message_pump_kqueue.cc
++++ b/base/message_loop/message_pump_kqueue.cc
+@@ -56,7 +56,11 @@ int platform_kevent64(int kq,
+ #if BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
+   return be_kevent64(kq, changelist, nchanges, eventlist, nevents, flags);
+ #else
+-  return kevent64(kq, changelist, nchanges, eventlist, nevents, flags, nullptr);
++  // A kernel of before iOS 7 does not know KEVENT_FLAG_IMMEDIATE and waits:
++  // a zero timeout says the same to every kernel.
++  const timespec kNoWait = {};
++  return kevent64(kq, changelist, nchanges, eventlist, nevents, flags,
++                  (flags & KEVENT_FLAG_IMMEDIATE) ? &kNoWait : nullptr);
+ #endif
+ }
+ 

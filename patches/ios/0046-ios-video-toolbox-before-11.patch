@@ -1,0 +1,31 @@
+diff --git a/media/gpu/mac/video_toolbox_video_decoder.cc b/media/gpu/mac/video_toolbox_video_decoder.cc
+index 639cca5..75e6ef5 100644
+--- a/media/gpu/mac/video_toolbox_video_decoder.cc
++++ b/media/gpu/mac/video_toolbox_video_decoder.cc
+@@ -41,8 +41,13 @@ namespace media {
+ 
+ namespace {
+ 
++// (VTIsHardwareDecodeSupported came in iOS 11: an older system's VideoToolbox
++// is not asked, and decodes nothing for pages here.)
+ bool SupportsH264() {
+-  return VTIsHardwareDecodeSupported(kCMVideoCodecType_H264);
++  if (__builtin_available(macOS 10.13, iOS 11.0, *)) {
++    return VTIsHardwareDecodeSupported(kCMVideoCodecType_H264);
++  }
++  return false;
+ }
+ 
+ bool InitializeVP9() {
+@@ -61,7 +66,10 @@ bool SupportsVP9() {
+ }
+ 
+ bool SupportsAV1() {
+-  return VTIsHardwareDecodeSupported(kCMVideoCodecType_AV1);
++  if (__builtin_available(macOS 10.13, iOS 11.0, *)) {
++    return VTIsHardwareDecodeSupported(kCMVideoCodecType_AV1);
++  }
++  return false;
+ }
+ 
+ #if BUILDFLAG(ENABLE_HEVC_PARSER_AND_HW_DECODER)

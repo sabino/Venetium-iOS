@@ -1,0 +1,76 @@
+# Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+export THEOS ?= $(HOME)/theos
+
+# Venetium for iOS: theos packages the engine, which GN and ninja build in
+# the Chromium tree (tools/build-all.sh): the app bundle, its signature, the
+# .deb and the .ipa. Nothing is compiled here.
+#
+#     make package ipa                 the armv7 engine of ~/vi/src/out/armv7
+#     make package ipa VI_OUT=...      another build directory
+#
+# 9.3 is the SDK theos packages with (as Troubadour's); the oldest iOS is
+# 5.0, which the engine is linked for.
+TARGET := iphone:9.3:5.0
+ARCHS := armv7
+
+# dpkg-deb refuses a tree with mode 777, which WSL gives everything on the
+# Windows disk; the package is put together on the Linux disk (Troubadour).
+export THEOS_STAGING_DIR ?= /tmp/theos-venetium/_
+
+VI_OUT ?= $(HOME)/vi/src/out/armv7
+
+include $(THEOS)/makefiles/common.mk
+include $(THEOS_MAKE_PATH)/null.mk
+
+APP_DIR = $(THEOS_STAGING_DIR)/Applications/Venetium.app
+
+# The engine and what it reads at start: its resources (content_shell.pak:
+# Blink's, the network error pages', the interface's strings) and ICU's data.
+after-stage::
+	@mkdir -p "$(APP_DIR)"
+	@cp "$(VI_OUT)/Venetium" "$(APP_DIR)/Venetium"
+	@cp "$(VI_OUT)/content_shell.pak" "$(APP_DIR)/"
+	@cp "$(VI_OUT)/icudtl.dat" "$(APP_DIR)/"
+	@for f in snapshot_blob.bin; do \
+	   [ -f "$(VI_OUT)/$$f" ] && cp "$(VI_OUT)/$$f" "$(APP_DIR)/"; true; \
+	 done
+	@cp Resources/Info.plist "$(APP_DIR)/"
+# The interface's translations (l10n, vi_strings.h): <language>.lproj.
+	@python3 ../tools/build-l10n.py compile l10n "$(APP_DIR)"
+# The ad blocker's lists (tools/build-filters.sh), when they were built.
+	@if [ -f "$(VI_OUT)/venetium_filters/filters.indexed" ]; then \
+	   mkdir -p "$(APP_DIR)/filters" && \
+	   cp "$(VI_OUT)/venetium_filters/filters.indexed" \
+	      "$(VI_OUT)/venetium_filters/version.txt" \
+	      "$(VI_OUT)/venetium_filters/LICENSE.txt" "$(APP_DIR)/filters/"; \
+	 else echo "no ad blocker lists: tools/build-filters.sh"; fi
+	@cp Resources/*.png "$(APP_DIR)/" 2>/dev/null || true
+# Rights: WSL gives everything 777, which LaunchServices refuses to register
+# from iOS 7 on, silently (Troubadour's Makefile has the whole story).
+	@find "$(THEOS_STAGING_DIR)" -type d -exec chmod 755 {} +
+	@find "$(THEOS_STAGING_DIR)" -type f -exec chmod 644 {} +
+	@chmod 755 "$(APP_DIR)/Venetium"
+# The signature: both digests (SHA-1 for iOS 5 to 10, SHA-256 from 11), an
+# ad hoc one under the bundle's own name, with the entitlements a jailbroken
+# device's JIT needs (dynamic-codesigning).
+	@"$(THEOS)/toolchain/linux/iphone/bin/ldid" -Cadhoc -Iru.computershik.venetium \
+	   -Sentitlements.plist "$(APP_DIR)/Venetium"
+	@echo "Venetium.app: $$(du -sh "$(APP_DIR)" | cut -f1)"
+
+before-package::
+	@chmod 755 "$(THEOS_STAGING_DIR)/DEBIAN"
+	@for script in postinst; do \
+	   [ -f "$(THEOS_STAGING_DIR)/DEBIAN/$$script" ] && \
+	     chmod 755 "$(THEOS_STAGING_DIR)/DEBIAN/$$script"; \
+	 done; true
+	@[ -f "$(THEOS_STAGING_DIR)/DEBIAN/control" ] && \
+	   chmod 644 "$(THEOS_STAGING_DIR)/DEBIAN/control"; true
+
+# Payload/Venetium.app in a zip, named after the .deb just made.
+ipa:: package
+	@rm -rf $(THEOS_STAGING_DIR)-ipa
+	@mkdir -p $(THEOS_STAGING_DIR)-ipa/Payload
+	@cp -r "$(APP_DIR)" $(THEOS_STAGING_DIR)-ipa/Payload/
+	@stem=`ls -t packages/*.deb | head -1 | xargs -n1 basename | sed 's/_iphoneos-arm.deb$$//'`; \
+	 cd $(THEOS_STAGING_DIR)-ipa && zip -qry $(CURDIR)/packages/$$stem.ipa Payload; \
+	 echo "packages/$$stem.ipa"

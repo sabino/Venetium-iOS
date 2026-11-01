@@ -1,0 +1,104 @@
+diff --git a/components/services/storage/public/cpp/filesystem/BUILD.gn b/components/services/storage/public/cpp/filesystem/BUILD.gn
+index 8460811..c1f6e2e 100644
+--- a/components/services/storage/public/cpp/filesystem/BUILD.gn
++++ b/components/services/storage/public/cpp/filesystem/BUILD.gn
+@@ -21,6 +21,8 @@ component("filesystem") {
+     "//mojo/public/cpp/bindings",
+   ]
+ 
++  deps = [ "//build:blink_buildflags" ]
++
+   defines = [ "IS_STORAGE_SERVICE_FILESYSTEM_SUPPORT_IMPL" ]
+ }
+ 
+diff --git a/components/services/storage/public/cpp/filesystem/filesystem_impl.cc b/components/services/storage/public/cpp/filesystem/filesystem_impl.cc
+index e0b6fa1..ae39037 100644
+--- a/components/services/storage/public/cpp/filesystem/filesystem_impl.cc
++++ b/components/services/storage/public/cpp/filesystem/filesystem_impl.cc
+@@ -16,6 +16,7 @@
+ #include "base/notreached.h"
+ #include "base/synchronization/lock.h"
+ #include "base/types/expected_macros.h"
++#include "build/blink_buildflags.h"
+ #include "build/build_config.h"
+ #include "mojo/public/cpp/bindings/self_owned_receiver.h"
+ 
+@@ -265,7 +266,12 @@ base::FileErrorOr<base::File> FilesystemImpl::LockFileLocal(
+     return base::unexpected(base::File::FILE_ERROR_IN_USE);
+   }
+ 
+-#if !BUILDFLAG(IS_FUCHSIA)
++// iOS without BrowserEngineKit (Venetium's): one process, the lock table's
++// alone, as Fuchsia's. iOS stops an app suspended in the background with a
++// lock on a file outside an app's container (0xdead10cc), where an app in
++// /Applications keeps its profile.
++#if !BUILDFLAG(IS_FUCHSIA) && \
++    !(BUILDFLAG(IS_IOS) && !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT))
+   base::File::Error error = file.Lock(base::File::LockMode::kExclusive);
+   if (error != base::File::FILE_OK) {
+     UnlockFileLocal(path);
+diff --git a/sql/BUILD.gn b/sql/BUILD.gn
+index 205a4a4..e474b5b 100644
+--- a/sql/BUILD.gn
++++ b/sql/BUILD.gn
+@@ -58,6 +58,7 @@ component("sql") {
+ 
+   deps = [
+     "//base",
++    "//build:blink_buildflags",
+     "//third_party/sqlite",
+   ]
+ 
+diff --git a/sql/database.cc b/sql/database.cc
+index 2cfd555..1833eeb 100644
+--- a/sql/database.cc
++++ b/sql/database.cc
+@@ -57,6 +57,7 @@
+ #include "base/trace_event/trace_event.h"
+ #include "base/tracing/protos/chrome_track_event.pbzero.h"  // IWYU pragma: keep
+ #include "base/types/pass_key.h"
++#include "build/blink_buildflags.h"
+ #include "build/build_config.h"
+ #include "sql/database_memory_dump_provider.h"
+ #include "sql/initialization.h"
+@@ -81,6 +82,20 @@
+ 
+ namespace sql {
+ 
++namespace {
++
++// iOS without BrowserEngineKit (Venetium's): no lock outlives a transaction.
++// iOS stops an app suspended in the background with a lock on a file outside
++// an app's container (0xdead10cc), where an app in /Applications keeps its
++// profile: shared ("NORMAL") locking, and a rollback journal, not WAL.
++#if BUILDFLAG(IS_IOS) && !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
++constexpr bool kNoLongLocks = true;
++#else
++constexpr bool kNoLongLocks = false;
++#endif
++
++}  // namespace
++
+ // When enabled, don't commit or rollback transactions if they have already been
+ // rolled back by a statement error (e.g. SQLITE_FULL).
+ BASE_FEATURE(kCheckAutoCommitInCommitAndRollback,
+@@ -2273,7 +2288,7 @@ bool Database::OpenInternal(const std::string& db_file_path) {
+   static_assert(
+       SQLITE_DEFAULT_LOCKING_MODE == 1,
+       "Chrome assumes SQLite is configured to default to EXCLUSIVE locking");
+-  if (!options_.exclusive_locking_) {
++  if (!options_.exclusive_locking_ || kNoLongLocks) {
+     if (!Execute("PRAGMA locking_mode=NORMAL")) {
+       RecordOpenDatabaseFailureReason(
+           histogram_tag_, OpenDatabaseFailedReason::kLockingModeFailed);
+@@ -2789,6 +2804,10 @@ bool Database::FullIntegrityCheck(std::vector<std::string>* messages) {
+ }
+ 
+ bool Database::UseWALMode() const {
++  // (A WAL database's connection holds a lock on its -shm file while open.)
++  if (kNoLongLocks) {
++    return false;
++  }
+ #if BUILDFLAG(IS_FUCHSIA)
+   // WAL mode is only enabled on Fuchsia for databases with exclusive
+   // locking, because this case does not require shared memory support.

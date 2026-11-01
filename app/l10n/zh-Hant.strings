@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface's strings in Traditional Chinese (Taiwan) (zh-Hant). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ 未傳送任何資料。";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ 目前無法處理這項要求。";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ 將你重新導向太多次。";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ 拒絕連線。";
+
+/* vi_browser.mm */
+"%@ search" = "%@ 搜尋";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ 傳送的回應無效，或使用了 Venetium 不支援的通訊協定。";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ 傳送的回應無效。";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ 的回應時間過長。";
+
+/* vi_settings.mm */
+"About" = "關於";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "關於 Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "網址列置於底部";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "已允許這個網站顯示廣告";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Venetium 會使用 EasyList 和 EasyPrivacy 在所有網站上封鎖廣告和追蹤器，除非你已透過選單中的「封鎖廣告」為該網站關閉這項功能。自 Venetium 啟動以來已封鎖：%d。";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "已封鎖這個網站上的廣告";
+
+/* vi_error_page.mm */
+"Advanced" = "進階";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "包括最近使用的分頁";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "一律信任 %@ 及其所有子網域";
+
+/* vi_settings.mm */
+"Appearance" = "外觀";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "攻擊者可能會試圖從 %@ 竊取你的資訊 (例如密碼、訊息或信用卡資訊)。";
+
+/* vi_settings.mm */
+"Automatic" = "自動";
+
+/* vi_error_page.mm */
+"Back to safety" = "返回安全性網頁";
+
+/* vi_settings.mm */
+"Basics" = "基本設定";
+
+/* vi_settings.mm */
+"Black theme" = "黑色主題";
+
+/* vi_browser_menu.mm */
+"Block ads" = "封鎖廣告";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "封鎖廣告和追蹤器";
+
+/* vi_settings.mm */
+"Block pop-ups" = "封鎖彈出式視窗";
+
+/* vi_browser.mm */
+"Bookmark removed" = "已移除書籤";
+
+/* vi_browser.mm */
+"Bookmarked" = "已加入書籤";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "書籤";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "已清除瀏覽資料";
+
+/* vi_settings.mm */
+"Browsing history" = "瀏覽記錄";
+
+/* vi_settings.mm */
+"Cached images and files" = "快取圖片和檔案";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "取消";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "憑證例外";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "檢查網路連線 (Wi-Fi、VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "檢查 Proxy、防火牆和 DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "清除";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "清除瀏覽資料";
+
+/* vi_settings.mm */
+"Clear data" = "清除資料";
+
+/* vi_browser_lists.mm */
+"Clear history" = "清除歷史記錄";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "要清除歷史記錄嗎？";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "要清除最近使用的分頁清單嗎？";
+
+/* vi_tab_grid.mm */
+"Close all" = "全部關閉";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie 和網站資料";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "複製";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "複製連結";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "刪除";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "電腦版網站";
+
+/* vi_settings.mm */
+"Desktop site by default" = "預設使用電腦版網站";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "捐款 (目前僅限獨立國協)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "完成";
+
+/* vi_settings.mm */
+"Engine" = "引擎";
+
+/* vi_settings.mm */
+"Engine switches" = "引擎啟動參數";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "在網頁中尋找";
+
+/* vi_browser.mm */
+"Go to address" = "前往這個網址";
+
+/* vi_settings.mm */
+"Hardware graphics" = "硬體圖形加速";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "捲動時隱藏工具列";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "歷史記錄";
+
+/* vi_settings.mm */
+"Home page" = "首頁";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "網頁的顯示大小，包括文字、圖片和版面配置。";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP ERROR %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "如果問題持續發生，請與網站擁有者聯絡。";
+
+/* vi_settings.mm */
+"Images" = "圖片";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "這個檔案可能已遭到移動、編輯或刪除。";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "語言";
+
+/* vi_browser.mm */
+"Link copied" = "已複製連結";
+
+/* vi_settings.mm */
+"Log" = "記錄檔";
+
+/* vi_settings.mm */
+"Log copied" = "已複製記錄檔";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "新分頁";
+
+/* vi_settings.mm */
+"New tab page" = "新分頁";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "尚無書籤";
+
+/* vi_error_page.mm */
+"No internet" = "沒有網際網路連線";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "尚未造訪任何網頁";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "最近沒有關閉的分頁";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "找不到以下網址的網頁：%@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "無。在憑證錯誤頁面上依序輕觸「進階」和「一律信任」即可新增。";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "每行一個參數，例如 --enable-features=Name。Venetium 會在下次啟動時讀取這些參數。";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "開啟";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "在新分頁中開啟";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "已在新分頁中開啟";
+
+/* vi_settings.mm */
+"Page zoom" = "頁面縮放";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "下次載入網頁時速度會變慢";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "已封鎖彈出式視窗";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "由 Computershik 移植到 iOS";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "移植、建置及在裝置上偵錯。身在獨立國協以外的地區並想提供協助嗎？歡迎在 Telegram 頻道留言。";
+
+/* vi_settings.mm */
+"Privacy" = "隱私權";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "繼續前往 %@ (不安全)，直到 Venetium 重新啟動為止";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "4pda 個人檔案";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "最近使用的分頁";
+
+/* vi_error_page.mm */
+"Reload" = "重新載入";
+
+/* vi_settings.mm */
+"Save" = "儲存";
+
+/* vi_settings.mm */
+"Search engine" = "搜尋引擎";
+
+/* vi_browser.mm */
+"Search or type web address" = "搜尋或輸入網址";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "設定";
+
+/* vi_settings.mm */
+"Share" = "分享";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "會將你從大多數網站登出";
+
+/* vi_settings.mm */
+"Site settings" = "網站設定";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "分頁：%lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram 頻道 @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "致謝";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "與 %@ 的連線中斷。";
+
+/* vi_error_page.mm */
+"The connection was reset." = "連線已重設。";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "裝置未連上網際網路。";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "裝置的時鐘可能有誤：目前顯示為 %@。";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "引擎版本即 Chromium 的版本；移植版本則是 Venetium 本身的版本。";
+
+/* vi_settings.mm */
+"The Home button opens it." = "輕觸首頁按鈕即可開啟這個網頁。";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "無法載入位於 %@ 的網頁。";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "找不到 %@ 的伺服器 IP 位址。";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "系統語言 (如果 Venetium 支援該語言)。";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "不會顯示這些網站及其所有子網域的憑證錯誤。滑動任一項目即可移除。";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "這些設定會在 Venetium 重新啟動後生效。";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "這可能是因為設定錯誤，或是有攻擊者攔截了你的連線。";
+
+/* vi_settings.mm */
+"This page" = "目前的網頁";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "找不到這個網頁";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "這個網頁已遭封鎖";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "這個網頁無法正常運作";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "這個伺服器無法證明它是 %@；其安全性憑證已遭撤銷。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "這個伺服器無法證明它是 %@；其安全性憑證含有錯誤。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "這個伺服器無法證明它是 %@；其安全性憑證已過期或尚未生效。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "這個伺服器無法證明它是 %@；其安全性憑證來自其他網域。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "這個伺服器無法證明它是 %@；這部裝置不信任其安全性憑證。舊版 iOS 可能無法辨識簽署該憑證的憑證授權單位。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "這個伺服器無法證明它是 %@；其安全性憑證採用強度較弱的簽署演算法。";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "無法連上這個網站";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "這個網站無法提供安全連線";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "請嘗試清除這個網站的 Cookie：開啟選單，選取「清除瀏覽資料」。";
+
+/* vi_error_page.mm */
+"Try:" = "請嘗試以下方法：";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "GitHub 上的 Windows 10 Mobile 版 Venetium";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium 是適用於 32 位元 ARM 版 Windows 10 (Surface RT、Surface 2) 的 Chromium 150：該引擎的整個 ARM32 移植工作皆由 hamed7ir 完成。Windows 10 Mobile 版 Venetium 應 hamed7ir 的要求以此為基礎建置，iOS 版 Venetium 則沿用其名稱和介面。";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium 是在 iOS 5 以上版本執行的 Chromium (Chrome 的引擎)。";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "GitHub 上的 Venetium";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Venetium 介面所用的語言，也是向網站要求的語言。";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Venetium 的廣告封鎖器封鎖了 %@。你可以透過選單中的「封鎖廣告」為個別網站關閉這項功能。";
+
+/* vi_settings.mm */
+"Version" = "版本";
+
+/* vi_settings.mm */
+"Web address" = "網址";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "你的連線不是私人連線";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "連線中斷";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "無法存取你的檔案";

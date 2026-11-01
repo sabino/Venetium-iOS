@@ -1,0 +1,105 @@
+# Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+#
+# The Venetium engine for iOS 5 and later: Chromium's content layer in one
+# process, for 32-bit (armv7) and 64-bit (arm64) devices; see
+# docs/PORTING-IOS.md.
+#
+# This directory is Venetium-iOS/engine/venetium_ios, linked into the Chromium
+# tree as //venetium_ios. tools/gen.sh roots the build here (--root-target),
+# so only the engine and what it needs is in the graph.
+
+group("venetium_ios") {
+  deps = [ ":probes" ]
+}
+
+# Tools for packaging, built for the build machine: the ad blocker's list,
+# EasyList and EasyPrivacy converted by Chromium's ruleset_converter and
+# indexed by its indexing tool, as the browser reads it
+# (tools/build-filters.sh).
+group("vi_host_tools") {
+  testonly = true
+  deps = [
+    "//components/subresource_filter/tools:ruleset_converter($host_toolchain)",
+    "//components/subresource_filter/tools:subresource_indexing_tool($host_toolchain)",
+  ]
+}
+
+# Programs for a jailbroken device's shell, each the first test of one part:
+# base (vi_probe) and V8 (its own shell, d8).
+group("probes") {
+  deps = [
+    ":vi_probe",
+    "//v8:d8",
+  ]
+}
+
+# What iOS 5 lacks and the engine's code expects, defined in the engine
+# itself so that every reference binds here (two-level namespace) instead of
+# to a system library that does not have it. Linked whole: its pieces are
+# found by dyld or the Objective-C runtime, not by a reference.
+source_set("compat") {
+  sources = [
+    "compat/compat.h",
+    "compat/compiler.c",
+    "compat/corefoundation.c",
+    "compat/frameworks.m",
+    "compat/iosurface.c",
+    "compat/libsystem.c",
+    "compat/objc_subscripting.m",
+    "compat/tlv_atexit.c",
+  ]
+  frameworks = [
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreText.framework",
+    "Foundation.framework",
+    "Security.framework",
+    "UIKit.framework",
+  ]
+  deps = [ ":compat_mrr" ]
+}
+
+# The methods of Foundation and UIKit classes iOS 5 lacks: without ARC, which
+# does not let an init method's function return another object.
+source_set("compat_mrr") {
+  sources = [ "compat/foundation_uikit.m" ]
+  configs -= [ "//build/config/compiler:enable_arc" ]
+  frameworks = [
+    "Foundation.framework",
+    "UIKit.framework",
+  ]
+}
+
+# The browser: content_shell (Chromium's own minimal browser on the content
+# layer) in one process, with an interface for iOS 5 (shell/, put in place of
+# content_shell's iOS files by content_shell_ios_ui_dir in the args). tools/
+# then packages it with theos.
+executable("venetium") {
+  # content_shell's libraries are marked as test code; this is what runs them.
+  testonly = true
+  output_name = "Venetium"
+  sources = [
+    "//content/shell/app/shell_main.cc",
+    "shell/vi_main.cc",
+  ]
+  deps = [
+    ":compat",
+    "//content/public/app",
+    "//content/public/common",
+    "//content/shell:content_shell_app",
+    "//content/shell:content_shell_lib",
+    "//content/shell:pak",
+    "//third_party/icu:icudata",
+  ]
+}
+
+# A command-line program for a jailbroken device's shell: base's start-up,
+# threads and tasks, thread_local (emulated) and Rust (base's JSON reader).
+# The first thing to run on an iOS 5 device, before any of the browser.
+executable("vi_probe") {
+  sources = [ "probe/vi_probe.cc" ]
+  deps = [
+    ":compat",
+    "//base",
+  ]
+}

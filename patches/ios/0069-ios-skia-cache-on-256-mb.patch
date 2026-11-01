@@ -1,0 +1,18 @@
+diff --git a/gpu/config/skia_limits.cc b/gpu/config/skia_limits.cc
+index 19e76a6..3a00222 100644
+--- a/gpu/config/skia_limits.cc
++++ b/gpu/config/skia_limits.cc
+@@ -64,6 +64,13 @@ void DetermineGrCacheLimitsFromAvailableMemory(
+   if (base::SysInfo::IsLowEndDevice()) {
+     *max_resource_cache_bytes = kMaxLowEndGaneshResourceCacheBytes;
+     *max_glyph_cache_texture_bytes = kMaxLowEndGlyphCacheTextureBytes;
++    // A device of 256 MB (an iPad 1), whose GPU's memory is the system's,
++    // wired: a third as much.
++    constexpr int64_t kLittleMemoryThresholdInMB = 384;
++    if (base::SysInfo::AmountOfTotalPhysicalMemory().InMiB() <=
++        kLittleMemoryThresholdInMB) {
++      *max_resource_cache_bytes = kMaxLowEndGaneshResourceCacheBytes / 3;
++    }
+   } else if (base::SysInfo::AmountOfTotalPhysicalMemory().InMiB() >=
+              kHighEndMemoryThresholdInMB) {
+     *max_resource_cache_bytes = kMaxHighEndGaneshResourceCacheBytes;

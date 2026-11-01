@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface in Indonesian (id), from app/l10n/en.strings. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ tidak mengirim data apa pun.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ saat ini tidak dapat menangani permintaan ini.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ terlalu sering mengalihkan Anda.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ menolak untuk terhubung.";
+
+/* vi_browser.mm */
+"%@ search" = "Penelusuran %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ mengirim respons yang tidak valid, atau menggunakan protokol yang tidak didukung Venetium.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ mengirim respons yang tidak valid.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ terlalu lama merespons.";
+
+/* vi_settings.mm */
+"About" = "Tentang";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Tentang Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Bilah alamat di bawah";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Iklan diizinkan di situs ini";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Iklan dan pelacak diblokir dengan EasyList dan EasyPrivacy di setiap situs, kecuali “Blokir iklan” di menu dinonaktifkan untuk situs tersebut. Diblokir sejak Venetium dimulai: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Iklan diblokir di situs ini";
+
+/* vi_error_page.mm */
+"Advanced" = "Lanjutan";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Termasuk tab terbaru";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Selalu percayai %@ dan semua subdomainnya";
+
+/* vi_settings.mm */
+"Appearance" = "Tampilan";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Penyerang mungkin mencoba mencuri informasi Anda dari %@ (misalnya, sandi, pesan, atau kartu kredit).";
+
+/* vi_settings.mm */
+"Automatic" = "Otomatis";
+
+/* vi_error_page.mm */
+"Back to safety" = "Kembali ke keamanan";
+
+/* vi_settings.mm */
+"Basics" = "Dasar";
+
+/* vi_settings.mm */
+"Black theme" = "Tema hitam";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Blokir iklan";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Blokir iklan dan pelacak";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Blokir pop-up";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Bookmark dihapus";
+
+/* vi_browser.mm */
+"Bookmarked" = "Bookmark ditambahkan";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Bookmark";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Data penjelajahan dihapus";
+
+/* vi_settings.mm */
+"Browsing history" = "Histori penjelajahan";
+
+/* vi_settings.mm */
+"Cached images and files" = "Gambar dan file dalam cache";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Batal";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Pengecualian sertifikat";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Memeriksa koneksi (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Memeriksa proxy, firewall, dan DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "Hapus";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Hapus data penjelajahan";
+
+/* vi_settings.mm */
+"Clear data" = "Hapus data";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Hapus histori";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Hapus histori?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Hapus daftar tab terbaru?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Tutup semua";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie dan data situs";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Salin";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Salin link";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Hapus";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Situs desktop";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Situs desktop secara default";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Donasi (untuk saat ini hanya di CIS)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Selesai";
+
+/* vi_settings.mm */
+"Engine" = "Mesin";
+
+/* vi_settings.mm */
+"Engine switches" = "Parameter mesin";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Cari di halaman";
+
+/* vi_browser.mm */
+"Go to address" = "Buka alamat";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Grafis perangkat keras";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Sembunyikan bilah alat saat menggulir";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Histori";
+
+/* vi_settings.mm */
+"Home page" = "Halaman beranda";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Seberapa besar halaman ditampilkan: teks, gambar, dan tata letaknya.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "KESALAHAN HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Jika masalah berlanjut, hubungi pemilik situs.";
+
+/* vi_settings.mm */
+"Images" = "Gambar";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "File mungkin telah dipindahkan, diedit, atau dihapus.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Bahasa";
+
+/* vi_browser.mm */
+"Link copied" = "Link disalin";
+
+/* vi_settings.mm */
+"Log" = "Log";
+
+/* vi_settings.mm */
+"Log copied" = "Log disalin";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Tab baru";
+
+/* vi_settings.mm */
+"New tab page" = "Halaman tab baru";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Belum ada bookmark";
+
+/* vi_error_page.mm */
+"No internet" = "Tidak ada internet";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Belum ada halaman yang dikunjungi";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Tidak ada tab yang baru ditutup";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Tidak ditemukan halaman web untuk alamat web: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Tidak ada. Halaman error sertifikat dapat menambahkannya: Lanjutan, lalu “Selalu percayai”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Satu parameter per baris, misalnya --enable-features=Name. Venetium membacanya saat dimulai ulang.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Buka";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Buka di tab baru";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Dibuka di tab baru";
+
+/* vi_settings.mm */
+"Page zoom" = "Zoom halaman";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Halaman dimuat lebih lambat saat dibuka lagi";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Pop-up diblokir";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Di-port ke iOS oleh Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Porting, build, dan debugging di perangkat. Berada di luar CIS dan ingin membantu? Kirim pesan ke channel Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Privasi";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Lanjutkan ke %@ (tidak aman) hingga Venetium dimulai ulang";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profil di 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Tab terbaru";
+
+/* vi_error_page.mm */
+"Reload" = "Muat ulang";
+
+/* vi_settings.mm */
+"Save" = "Simpan";
+
+/* vi_settings.mm */
+"Search engine" = "Mesin telusur";
+
+/* vi_browser.mm */
+"Search or type web address" = "Telusuri atau ketik alamat web";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Setelan";
+
+/* vi_settings.mm */
+"Share" = "Bagikan";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Membuat Anda logout dari sebagian besar situs";
+
+/* vi_settings.mm */
+"Site settings" = "Setelan situs";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Tab: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Channel Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Terima kasih";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Koneksi ke %@ terputus.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Koneksi direset.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Perangkat tidak terhubung ke internet.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Jam perangkat mungkin salah: menunjukkan %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Versi mesin adalah versi Chromium; versi port adalah milik Venetium sendiri.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Tombol Beranda membuka halaman ini.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Halaman di %@ tidak dapat dimuat.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Alamat IP server %@ tidak dapat ditemukan.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Bahasa sistem, jika tersedia di Venetium.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Error sertifikat situs ini tidak ditampilkan: situs beserta semua subdomainnya. Geser salah satunya untuk menghapus.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Perubahan ini berlaku saat Venetium dimulai ulang.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Hal ini mungkin disebabkan oleh kesalahan konfigurasi atau penyerang yang menyadap koneksi Anda.";
+
+/* vi_settings.mm */
+"This page" = "Halaman ini";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Halaman ini tidak dapat ditemukan";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Halaman ini telah diblokir";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Halaman ini tidak berfungsi";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya telah dicabut.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya mengandung kesalahan.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya sudah kedaluwarsa atau belum berlaku.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya berasal dari domain lain.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya tidak dipercaya oleh perangkat ini. iOS versi lama mungkin tidak mengenali otoritas yang menandatanganinya.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Server ini tidak dapat membuktikan bahwa server ini adalah %@: sertifikat keamanannya ditandatangani dengan algoritme yang lemah.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Situs ini tidak dapat dijangkau";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Situs ini tidak dapat memberikan koneksi aman";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Coba hapus cookie situs ini: menu, lalu “Hapus data penjelajahan”.";
+
+/* vi_error_page.mm */
+"Try:" = "Coba:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium untuk Windows 10 Mobile di GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium adalah Chromium 150 untuk Windows 10 pada ARM 32-bit (Surface RT, Surface 2): seluruh port ARM32 mesinnya adalah karya hamed7ir. Venetium untuk Windows 10 Mobile dibangun di atasnya atas permintaan hamed7ir, dan Venetium untuk iOS membawa nama serta antarmukanya.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium adalah Chromium — mesin Chrome — yang berjalan di iOS 5 dan versi lebih baru.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium di GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Bahasa antarmuka Venetium, dan bahasa yang diminta dari situs web.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Pemblokir iklan Venetium memblokir %@. “Blokir iklan” di menu dapat menonaktifkannya untuk suatu situs.";
+
+/* vi_settings.mm */
+"Version" = "Versi";
+
+/* vi_settings.mm */
+"Web address" = "Alamat web";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Koneksi Anda tidak pribadi";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Koneksi Anda terputus";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "File Anda tidak dapat diakses";

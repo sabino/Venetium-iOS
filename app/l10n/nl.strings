@@ -1,0 +1,419 @@
+/* Venetium for iOS: Nederlands (nl). The keys are app/l10n/en.strings' English;
+   the values, the translation. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ heeft geen gegevens verzonden.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ kan dit verzoek momenteel niet verwerken.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ heeft je te vaak omgeleid.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ heeft geweigerd verbinding te maken.";
+
+/* vi_browser.mm */
+"%@ search" = "Zoeken met %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ heeft een ongeldig antwoord verzonden of gebruikt een protocol dat Venetium niet ondersteunt.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ heeft een ongeldig antwoord verzonden.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ deed er te lang over om te reageren.";
+
+/* vi_settings.mm */
+"About" = "Over";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Over Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Adresbalk onderaan";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Advertenties toegestaan op deze site";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Advertenties en trackers worden met EasyList en EasyPrivacy op elke site geblokkeerd, tenzij ‘Advertenties blokkeren’ in het menu voor die site uit staat. Geblokkeerd sinds Venetium is gestart: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Advertenties geblokkeerd op deze site";
+
+/* vi_error_page.mm */
+"Advanced" = "Geavanceerd";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Ook de recente tabbladen";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "%@ en alle subdomeinen altijd vertrouwen";
+
+/* vi_settings.mm */
+"Appearance" = "Uiterlijk";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Aanvallers proberen mogelijk je gegevens van %@ te stelen (bijvoorbeeld wachtwoorden, berichten of creditcardgegevens).";
+
+/* vi_settings.mm */
+"Automatic" = "Automatisch";
+
+/* vi_error_page.mm */
+"Back to safety" = "Terug naar veiligheid";
+
+/* vi_settings.mm */
+"Basics" = "Basis";
+
+/* vi_settings.mm */
+"Black theme" = "Zwart thema";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Advertenties blokkeren";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Advertenties en trackers blokkeren";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Pop-ups blokkeren";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Bladwijzer verwijderd";
+
+/* vi_browser.mm */
+"Bookmarked" = "Bladwijzer toegevoegd";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Bladwijzers";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Browsegegevens gewist";
+
+/* vi_settings.mm */
+"Browsing history" = "Browsegeschiedenis";
+
+/* vi_settings.mm */
+"Cached images and files" = "Gecachte afbeeldingen en bestanden";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Annuleren";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Certificaatuitzonderingen";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "De verbinding controleren (Wi-Fi, een VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "De proxy, de firewall en de DNS controleren";
+
+/* vi_browser_lists.mm */
+"Clear" = "Wissen";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Browsegegevens wissen";
+
+/* vi_settings.mm */
+"Clear data" = "Gegevens wissen";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Geschiedenis wissen";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Geschiedenis wissen?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Lijst met recente tabbladen wissen?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Alles sluiten";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookies en sitegegevens";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Kopiëren";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Link kopiëren";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Verwijderen";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Desktopsite";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Standaard desktopsite";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Doneren (voorlopig binnen het GOS)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Gereed";
+
+/* vi_settings.mm */
+"Engine" = "Engine";
+
+/* vi_settings.mm */
+"Engine switches" = "Engine-opties";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Zoeken op pagina";
+
+/* vi_browser.mm */
+"Go to address" = "Naar adres gaan";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Hardwareversnelling";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Werkbalk verbergen bij scrollen";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Geschiedenis";
+
+/* vi_settings.mm */
+"Home page" = "Startpagina";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Hoe groot pagina's worden weergegeven: tekst, afbeeldingen en opmaak.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP-FOUT %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Neem contact op met de eigenaar van de site als het probleem blijft bestaan.";
+
+/* vi_settings.mm */
+"Images" = "Afbeeldingen";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Het bestand is mogelijk verplaatst, bewerkt of verwijderd.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Taal";
+
+/* vi_browser.mm */
+"Link copied" = "Link gekopieerd";
+
+/* vi_settings.mm */
+"Log" = "Logboek";
+
+/* vi_settings.mm */
+"Log copied" = "Logboek gekopieerd";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Nieuw tabblad";
+
+/* vi_settings.mm */
+"New tab page" = "Nieuwe-tabbladpagina";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Nog geen bladwijzers";
+
+/* vi_error_page.mm */
+"No internet" = "Geen internet";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Nog geen pagina's bezocht";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Geen recent gesloten tabbladen";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Er is geen webpagina gevonden voor het webadres: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Geen. De pagina van een certificaatfout voegt er een toe: ‘Geavanceerd’, dan ‘… altijd vertrouwen’.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Eén optie per regel, zoals --enable-features=Naam. Venetium leest ze bij de volgende start.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Openen";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Openen in nieuw tabblad";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Geopend in een nieuw tabblad";
+
+/* vi_settings.mm */
+"Page zoom" = "Paginazoom";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Pagina's laden de volgende keer langzamer";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Pop-up geblokkeerd";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Geport naar iOS door Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Porten, bouwen en debuggen op het apparaat. Woon je buiten het GOS en wil je helpen? Stuur een bericht naar het Telegram-kanaal.";
+
+/* vi_settings.mm */
+"Privacy" = "Privacy";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Doorgaan naar %@ (onveilig), totdat Venetium opnieuw start";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profiel op 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Recente tabbladen";
+
+/* vi_error_page.mm */
+"Reload" = "Opnieuw laden";
+
+/* vi_settings.mm */
+"Save" = "Opslaan";
+
+/* vi_settings.mm */
+"Search engine" = "Zoekmachine";
+
+/* vi_browser.mm */
+"Search or type web address" = "Zoek of typ een webadres";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Instellingen";
+
+/* vi_settings.mm */
+"Share" = "Delen";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Logt je uit op de meeste sites";
+
+/* vi_settings.mm */
+"Site settings" = "Site-instellingen";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Tabbladen: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram-kanaal @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Met dank aan";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "De verbinding met %@ is onderbroken.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "De verbinding is opnieuw ingesteld.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Het apparaat is niet verbonden met internet.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "De klok van het apparaat staat mogelijk verkeerd: deze geeft %@ aan.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "De versie van de engine is die van Chromium; die van de port is van Venetium zelf.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "De Home-knop opent deze pagina.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "De pagina op %@ kan niet worden geladen.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Het IP-adres van de server van %@ is niet gevonden.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "De taal van het systeem, als Venetium die heeft.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Voor deze sites en al hun subdomeinen worden geen certificaatfouten getoond. Veeg over een item om het te verwijderen.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Deze instellingen worden van kracht wanneer Venetium opnieuw start.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Dit kan worden veroorzaakt door een onjuiste configuratie of door een aanvaller die je verbinding onderschept.";
+
+/* vi_settings.mm */
+"This page" = "Deze pagina";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Kan deze pagina niet vinden";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Deze pagina is geblokkeerd";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Deze pagina werkt niet";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat is ingetrokken.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat bevat fouten.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat is verlopen of nog niet geldig.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat is van een ander domein.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat wordt niet vertrouwd door dit apparaat. Een ouder iOS kent de instantie die het heeft ondertekend mogelijk niet.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Deze server kan niet bewijzen dat dit %@ is: het beveiligingscertificaat is ondertekend met een zwak algoritme.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Kan deze site niet bereiken";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Deze site kan geen beveiligde verbinding leveren";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Probeer de cookies van de site te wissen: in het menu, ‘Browsegegevens wissen’.";
+
+/* vi_error_page.mm */
+"Try:" = "Probeer het volgende:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium voor Windows 10 Mobile op GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium is Chromium 150 voor Windows 10 op 32-bit ARM (Surface RT, Surface 2): de volledige ARM32-port van de engine is het werk van hamed7ir. Venetium voor Windows 10 Mobile is erop gebouwd, op verzoek van hamed7ir, en Venetium voor iOS draagt de naam en de interface ervan.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium is Chromium – de engine van Chrome – en draait op iOS 5 en hoger.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium op GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "De taal van Venetium, en de taal die aan websites wordt gevraagd.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "De advertentieblokkering van Venetium heeft %@ geblokkeerd. Met ‘Advertenties blokkeren’ in het menu zet je deze uit voor een site.";
+
+/* vi_settings.mm */
+"Version" = "Versie";
+
+/* vi_settings.mm */
+"Web address" = "Webadres";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Je verbinding is niet privé";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Je verbinding is onderbroken";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Je bestand kan niet worden geopend";

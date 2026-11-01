@@ -1,0 +1,37 @@
+diff --git a/net/cert/ev_root_ca_metadata.h b/net/cert/ev_root_ca_metadata.h
+index 9c02928..9ff83a6 100644
+--- a/net/cert/ev_root_ca_metadata.h
++++ b/net/cert/ev_root_ca_metadata.h
+@@ -16,8 +16,10 @@
+ #include "net/base/net_export.h"
+ #include "net/cert/x509_certificate.h"
+ 
++// (Venetium for iOS too: its certificates are Chromium's to verify, with the
++// Chrome Root Store, and the placeholder logged a warning at every one.)
+ #if BUILDFLAG(USE_NSS_CERTS) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || \
+-    BUILDFLAG(IS_FUCHSIA)
++    BUILDFLAG(IS_FUCHSIA) || BUILDFLAG(IS_IOS)
+ // When not defined, the EVRootCAMetadata singleton is a dumb placeholder
+ // implementation that will fail all EV lookup operations.
+ #define PLATFORM_USES_CHROMIUM_EV_METADATA
+diff --git a/net/cert/internal/system_trust_store.cc b/net/cert/internal/system_trust_store.cc
+index b90bd18..c180cc7 100644
+--- a/net/cert/internal/system_trust_store.cc
++++ b/net/cert/internal/system_trust_store.cc
+@@ -408,6 +408,16 @@ void InitializeTrustStoreAndroid() {}
+ 
+ #endif  // CHROME_ROOT_STORE_SUPPORTED
+ 
++#elif BUILDFLAG(IS_IOS) && BUILDFLAG(CHROME_ROOT_STORE_SUPPORTED)
++
++// Venetium for iOS: the Chrome Root Store alone. iOS 5 to 8 know none of
++// today's roots (iOS's verifier failed github.com's and Let's Encrypt's
++// sites), and a user's own roots are left out, as with Chrome on ChromeOS.
++std::unique_ptr<SystemTrustStore> CreateSslSystemTrustStoreChromeRoot(
++    std::unique_ptr<TrustStoreChrome> chrome_root) {
++  return CreateChromeOnlySystemTrustStore(std::move(chrome_root));
++}
++
+ #endif
+ 
+ }  // namespace net

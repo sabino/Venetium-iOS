@@ -1,0 +1,29 @@
+#!/bin/sh
+# Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+# After unpacking, on the device (as Troubadour's postinst): the bundle's
+# owner and rights again, in case it was copied by hand (iOS 7 and later do
+# not register a bundle with mode 777), and the home screen told of it.
+set -e
+
+APP=/Applications/Venetium.app
+
+if [ -d "$APP" ]; then
+	chown -R root:wheel "$APP" 2>/dev/null || true
+	find "$APP" -type d -exec chmod 755 {} + 2>/dev/null || true
+	find "$APP" -type f -exec chmod 644 {} + 2>/dev/null || true
+	chmod 755 "$APP/Venetium" 2>/dev/null || true
+fi
+
+if command -v uicache >/dev/null 2>&1; then
+	# (As the user whose home screen it is: on iOS 6 root's uicache does not
+	# reach SpringBoard's, which then neither shows the app nor opens its
+	# venetium:// URLs. dpkg runs this as root; iOS 5's jailbreaks may have
+	# no id.)
+	if command -v su >/dev/null 2>&1; then
+		su mobile -c uicache 2>/dev/null || uicache 2>/dev/null || true
+	else
+		uicache 2>/dev/null || uicache -a 2>/dev/null || true
+	fi
+fi
+
+exit 0

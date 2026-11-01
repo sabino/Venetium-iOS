@@ -1,0 +1,35 @@
+diff --git a/gpu/command_buffer/service/shared_image/iosurface_image_backing.h b/gpu/command_buffer/service/shared_image/iosurface_image_backing.h
+index 166f980..e583abd 100644
+--- a/gpu/command_buffer/service/shared_image/iosurface_image_backing.h
++++ b/gpu/command_buffer/service/shared_image/iosurface_image_backing.h
+@@ -274,6 +274,8 @@ class GPU_GLES2_EXPORT IOSurfaceImageBacking
+   const gfx::Size io_surface_size_;
+   const uint32_t io_surface_format_;
+ 
++  // (None without Dawn, which a build without it has no cache of: Venetium
++  // for iOS before Metal.)
+   // DawnSharedTextureCache that keeps an internal cache of per-device
+   // SharedTextureData that vends WebGPU textures for the underlying IOSurface.
+   scoped_refptr<DawnSharedTextureCache> dawn_texture_cache_ GUARDED_BY(lock_);
+diff --git a/gpu/command_buffer/service/shared_image/iosurface_image_backing.mm b/gpu/command_buffer/service/shared_image/iosurface_image_backing.mm
+index 9ddfc7e..4c2a9eb 100644
+--- a/gpu/command_buffer/service/shared_image/iosurface_image_backing.mm
++++ b/gpu/command_buffer/service/shared_image/iosurface_image_backing.mm
+@@ -38,6 +38,7 @@
+ #include "gpu/command_buffer/service/shared_image/skia_graphite_dawn_image_representation.h"
+ #include "gpu/command_buffer/service/skia_utils.h"
+ #include "gpu/config/gpu_finch_features.h"
++#include "skia/buildflags.h"
+ #include "third_party/angle/include/EGL/eglext_angle.h"
+ #include "third_party/skia/include/core/SkColorSpace.h"
+ #include "third_party/skia/include/gpu/ganesh/GrContextThreadSafeProxy.h"
+@@ -993,7 +994,9 @@ IOSurfaceImageBacking::IOSurfaceImageBacking(
+       io_surface_size_(IOSurfaceGetWidth(io_surface_.get()),
+                        IOSurfaceGetHeight(io_surface_.get())),
+       io_surface_format_(IOSurfaceGetPixelFormat(io_surface_.get())),
++#if BUILDFLAG(SKIA_USE_DAWN)
+       dawn_texture_cache_(base::MakeRefCounted<DawnSharedTextureCache>()),
++#endif
+       gl_target_(gl_target),
+       framebuffer_attachment_angle_(framebuffer_attachment_angle),
+       weak_factory_(this) {

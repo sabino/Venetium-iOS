@@ -1,0 +1,418 @@
+/* Venetium iOS uchun: interfeysning o‘zbekcha satrlari (kalitlar — inglizcha, en.strings’dan). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ hech qanday ma’lumot yubormadi.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ hozir bu so‘rovni bajara olmaydi.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ sizni juda ko‘p marta qayta yo‘naltirdi.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ ulanishni rad etdi.";
+
+/* vi_browser.mm */
+"%@ search" = "%@ orqali qidirish";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ yaroqsiz javob yubordi yoki Venetium qo‘llamaydigan protokoldan foydalanadi.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ yaroqsiz javob yubordi.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ juda uzoq vaqt javob bermadi.";
+
+/* vi_settings.mm */
+"About" = "Ilova haqida";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Venetium haqida";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Manzil satri pastda";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Bu saytda reklamaga ruxsat berildi";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Reklama va trekerlar EasyList va EasyPrivacy ro‘yxatlari asosida barcha saytlarda bloklanadi (menyuda «Reklamani bloklash» o‘chirilgan saytlardan tashqari). Venetium ishga tushganidan beri bloklangan: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Bu saytda reklama bloklandi";
+
+/* vi_error_page.mm */
+"Advanced" = "Qo‘shimcha";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Shuningdek, oxirgi varaqlar";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Doim ishonish: %@ va uning barcha subdomenlari";
+
+/* vi_settings.mm */
+"Appearance" = "Tashqi ko‘rinish";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Firibgarlar %@ saytidan ma’lumotlaringizni (masalan, parollar, xabarlar yoki kredit kartalari) o‘g‘irlashga urinishi mumkin.";
+
+/* vi_settings.mm */
+"Automatic" = "Avtomatik";
+
+/* vi_error_page.mm */
+"Back to safety" = "Xavfsiz sahifaga qaytish";
+
+/* vi_settings.mm */
+"Basics" = "Asosiy";
+
+/* vi_settings.mm */
+"Black theme" = "Qora mavzu";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Reklamani bloklash";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Reklama va trekerlarni bloklash";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Qalqib chiquvchi oynalarni bloklash";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Bukmark olib tashlandi";
+
+/* vi_browser.mm */
+"Bookmarked" = "Bukmarklarga qo‘shildi";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Bukmarklar";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Ma’lumotlar tozalandi";
+
+/* vi_settings.mm */
+"Browsing history" = "Brauzer tarixi";
+
+/* vi_settings.mm */
+"Cached images and files" = "Keshlangan rasm va fayllar";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Bekor qilish";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Sertifikat istisnolari";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Ulanishni tekshirish (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Proksi-server, xavfsizlik devori va DNS’ni tekshirish";
+
+/* vi_browser_lists.mm */
+"Clear" = "Tozalash";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Tarixni tozalash";
+
+/* vi_settings.mm */
+"Clear data" = "Ma’lumotlarni tozalash";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Tarixni tozalash";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Tarix tozalansinmi?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Oxirgi varaqlar ro‘yxati tozalansinmi?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Hammasini yopish";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie fayllari va sayt ma’lumotlari";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Nusxa olish";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Havoladan nusxa olish";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "O‘chirish";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Kompyuter versiyasi";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Standart: kompyuter versiyasi";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Xayriya (hozircha faqat MDH ichida)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Tayyor";
+
+/* vi_settings.mm */
+"Engine" = "Dvigatel";
+
+/* vi_settings.mm */
+"Engine switches" = "Dvigatel kalitlari";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Sahifadan topish";
+
+/* vi_browser.mm */
+"Go to address" = "Manzilga o‘tish";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Apparat grafikasi";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Aylantirganda panelni yashirish";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Tarix";
+
+/* vi_settings.mm */
+"Home page" = "Bosh sahifa";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Sahifalar qanchalik katta ko‘rsatilishi: matn, rasmlar va joylashuv.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP ERROR %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Muammo davom etsa, sayt egasiga murojaat qiling.";
+
+/* vi_settings.mm */
+"Images" = "Rasmlar";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "U ko‘chirilgan, tahrirlangan yoki o‘chirilgan bo‘lishi mumkin.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Til";
+
+/* vi_browser.mm */
+"Link copied" = "Havoladan nusxa olindi";
+
+/* vi_settings.mm */
+"Log" = "Jurnal";
+
+/* vi_settings.mm */
+"Log copied" = "Jurnaldan nusxa olindi";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Yangi varaq";
+
+/* vi_settings.mm */
+"New tab page" = "Yangi varaq sahifasi";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Hozircha bukmarklar yo‘q";
+
+/* vi_error_page.mm */
+"No internet" = "Internet aloqasi yo‘q";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Hozircha hech qaysi sahifa ochilmagan";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Yaqinda yopilgan varaqlar yo‘q";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Ushbu veb-manzil bo‘yicha veb-sahifa topilmadi: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Yo‘q. Ularni sertifikat xatosi sahifasida qo‘shish mumkin: «Qo‘shimcha», keyin «Doim ishonish».";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Har satrga bitta kalit, masalan --enable-features=Name. Venetium ularni keyingi safar ishga tushganda o‘qiydi.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Ochish";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Yangi varaqda ochish";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Yangi varaqda ochildi";
+
+/* vi_settings.mm */
+"Page zoom" = "Sahifa masshtabi";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Sahifalar keyingi safar sekinroq yuklanadi";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Qalqib chiquvchi oyna bloklandi";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "iOS versiyasini Computershik yaratgan";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Moslashtirish, yig‘ish va qurilmada nosozliklarni tuzatish. MDHdan tashqaridasiz va yordam bermoqchimisiz? Telegram kanaliga yozing.";
+
+/* vi_settings.mm */
+"Privacy" = "Maxfiylik";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "%@ saytiga o‘tish (xavfli), Venetium qayta ishga tushguncha";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "4pda’dagi profil";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Oxirgi varaqlar";
+
+/* vi_error_page.mm */
+"Reload" = "Qayta yuklash";
+
+/* vi_settings.mm */
+"Save" = "Saqlash";
+
+/* vi_settings.mm */
+"Search engine" = "Qidiruv tizimi";
+
+/* vi_browser.mm */
+"Search or type web address" = "Qidiring yoki veb-manzil kiriting";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Sozlamalar";
+
+/* vi_settings.mm */
+"Share" = "Ulashish";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Ko‘pchilik saytlardan chiqasiz";
+
+/* vi_settings.mm */
+"Site settings" = "Sayt sozlamalari";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Varaqlar: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram kanali @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Minnatdorchilik";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "%@ bilan aloqa uzildi.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Ulanish bekor qilindi.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Qurilma internetga ulanmagan.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Qurilma soati noto‘g‘ri bo‘lishi mumkin: unda %@ ko‘rsatilmoqda.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Dvigatel versiyasi — Chromium versiyasi; port versiyasi — Venetium’ning o‘z versiyasi.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Uni bosh sahifa tugmasi ochadi.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "%@ manzilidagi sahifani yuklab bo‘lmadi.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "%@ serverining IP manzili topilmadi.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Tizim tili, agar u Venetium’da bo‘lsa.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Bu saytlar va ularning barcha subdomenlari uchun sertifikat xatolari ko‘rsatilmaydi. O‘chirish uchun birini suring.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Bu o‘zgarishlar Venetium qayta ishga tushganda kuchga kiradi.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Bunga noto‘g‘ri sozlash yoki firibgarning ulanishingizni tutib olishi sabab bo‘lishi mumkin.";
+
+/* vi_settings.mm */
+"This page" = "Ushbu sahifa";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Bu sahifa topilmadi";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Bu sahifa bloklandi";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Bu sahifa ishlamayapti";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Bu server o‘zining %@ ekanini isbotlay olmadi: uning xavfsizlik sertifikati bekor qilingan.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Bu server o‘zining %@ ekanini isbotlay olmadi: uning xavfsizlik sertifikatida xatolar bor.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Bu server o‘zining %@ ekanini isbotlay olmadi: uning xavfsizlik sertifikati muddati tugagan yoki hali kuchga kirmagan.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Bu server o‘zining %@ ekanini isbotlay olmadi: uning xavfsizlik sertifikati boshqa domenga tegishli.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Bu server o‘zining %@ ekanini isbotlay olmadi: bu qurilma uning xavfsizlik sertifikatiga ishonmaydi. iOS’ning eski versiyasi uni imzolagan sertifikatlash markazini bilmasligi mumkin.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Bu server o‘zining %@ ekanini isbotlay olmadi: uning xavfsizlik sertifikati zaif algoritm bilan imzolangan.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Bu saytga kirib bo‘lmadi";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Bu sayt xavfsiz ulanishni ta’minlay olmaydi";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Uning cookie fayllarini tozalab ko‘ring: menyu, «Tarixni tozalash».";
+
+/* vi_error_page.mm */
+"Try:" = "Quyidagilarni sinab ko‘ring:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "GitHub’dagi Windows 10 Mobile uchun Venetium";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium — 32 bitli ARM’dagi Windows 10 uchun Chromium 150 (Surface RT, Surface 2): dvigatelning butun ARM32 porti hamed7ir mehnatidir. Windows 10 Mobile uchun Venetium hamed7ir iltimosiga ko‘ra shu asosda yaratilgan, iOS uchun Venetium esa uning nomi va interfeysini o‘zida saqlaydi.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium — iOS 5 va undan yangi versiyalarda ishlaydigan Chromium (Chrome dvigateli).";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "GitHub’dagi Venetium";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Venetium interfeysi tili va saytlardan so‘raladigan til.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Venetium reklama blokeri %@ manzilini blokladi. Menyudagi «Reklamani bloklash» uni sayt uchun o‘chiradi.";
+
+/* vi_settings.mm */
+"Version" = "Versiya";
+
+/* vi_settings.mm */
+"Web address" = "Veb-manzil";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Ulanishingiz himoyalanmagan";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Ulanish uzildi";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Faylingizni ochib bo‘lmadi";

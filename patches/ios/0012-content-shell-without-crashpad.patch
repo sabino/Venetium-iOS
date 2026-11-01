@@ -1,0 +1,94 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index 6bfb506..93a4078 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -56,6 +56,11 @@ declare_args() {
+   # "shell_" and "_ios", with "vi_"): Venetium for iOS's, for iOS 5 and
+   # later, where these need iOS 8 to 13.
+   content_shell_ios_ui_dir = ""
++
++  # Crashpad. Off for Venetium for iOS: on iOS its Mach messaging is generated
++  # by Apple's mig, which a Linux host does not have, and a jailbroken
++  # device keeps its own crash logs.
++  content_shell_crash_reporter = !is_fuchsia
+ }
+ 
+ config("content_shell_lib_warnings") {
+@@ -112,11 +117,16 @@ static_library("content_shell_app") {
+       "//ui/native_theme",
+     ]
+   }
+-  if (!is_fuchsia) {
++  if (content_shell_crash_reporter) {
+     deps += [
+       "//components/crash/core/app",
+       "//components/crash/core/app:test_support",
+     ]
++  } else {
++    sources -= [
++      "app/shell_crash_reporter_client.cc",
++      "app/shell_crash_reporter_client.h",
++    ]
+   }
+   if (is_apple) {
+     sources += [
+@@ -157,6 +167,9 @@ static_library("content_shell_app") {
+     "CONTENT_SHELL_VERSION=\"$content_shell_version\"",
+     "CONTENT_SHELL_MAJOR_VERSION=\"$content_shell_major_version\"",
+   ]
++  if (!content_shell_crash_reporter) {
++    defines += [ "CONTENT_SHELL_NO_CRASH_REPORTER" ]
++  }
+ }
+ 
+ inspector_protocol_generate("protocol_sources") {
+@@ -410,7 +423,7 @@ static_library("content_shell_lib") {
+       "browser/fuchsia_view_presenter.h",
+     ]
+     deps += [ "//third_party/fuchsia-sdk/sdk/fidl/fuchsia.element:fuchsia.element_hlcpp" ]
+-  } else {
++  } else if (content_shell_crash_reporter) {
+     deps += [
+       "//components/crash/content/browser",
+       "//components/crash/core/app",
+diff --git a/content/shell/app/shell_main_delegate.cc b/content/shell/app/shell_main_delegate.cc
+index 9ab0091..68a28af 100644
+--- a/content/shell/app/shell_main_delegate.cc
++++ b/content/shell/app/shell_main_delegate.cc
+@@ -32,7 +32,9 @@
+ #include "content/public/common/content_switches.h"
+ #include "content/public/common/main_function_params.h"
+ #include "content/public/common/url_constants.h"
++#if !defined(CONTENT_SHELL_NO_CRASH_REPORTER)
+ #include "content/shell/app/shell_crash_reporter_client.h"
++#endif
+ #include "content/shell/browser/shell_content_browser_client.h"
+ #include "content/shell/common/shell_content_client.h"
+ #include "content/shell/common/shell_paths.h"
+@@ -57,7 +59,7 @@
+ #include "content/shell/android/shell_descriptors.h"
+ #endif
+ 
+-#if !BUILDFLAG(IS_FUCHSIA)
++#if !BUILDFLAG(IS_FUCHSIA) && !defined(CONTENT_SHELL_NO_CRASH_REPORTER)
+ #include "components/crash/core/app/crashpad.h"  // nogncheck
+ #endif
+ 
+@@ -103,7 +105,7 @@ enum class LoggingDest {
+ #endif
+ };
+ 
+-#if !BUILDFLAG(IS_FUCHSIA)
++#if !BUILDFLAG(IS_FUCHSIA) && !defined(CONTENT_SHELL_NO_CRASH_REPORTER)
+ content::ShellCrashReporterClient& GetShellCrashReporterClient() {
+   static base::NoDestructor<content::ShellCrashReporterClient>
+       shell_crash_client;
+@@ -289,7 +291,7 @@ void ShellMainDelegate::PreSandboxStartup() {
+ // Disable platform crash handling and initialize the crash reporter, if
+ // requested.
+ // TODO(crbug.com/40188745): Implement crash reporter integration for Fuchsia.
+-#if !BUILDFLAG(IS_FUCHSIA)
++#if !BUILDFLAG(IS_FUCHSIA) && !defined(CONTENT_SHELL_NO_CRASH_REPORTER)
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+           switches::kEnableCrashReporter)) {
+     std::string process_type =

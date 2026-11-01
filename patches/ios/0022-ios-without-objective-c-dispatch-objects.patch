@@ -1,0 +1,31 @@
+diff --git a/ui/base/clipboard/clipboard_ios.h b/ui/base/clipboard/clipboard_ios.h
+index 8fed491..2ec3430 100644
+--- a/ui/base/clipboard/clipboard_ios.h
++++ b/ui/base/clipboard/clipboard_ios.h
+@@ -10,6 +10,10 @@
+ #include "base/component_export.h"
+ #include "ui/base/clipboard/clipboard.h"
+ 
++// NSInteger (which came in through <os/object.h> where dispatch objects are
++// Objective-C objects; for iOS 5 they are not, see OS_OBJECT_USE_OBJC).
++#include <objc/NSObjCRuntime.h>
++
+ @class UIPasteboard;
+ 
+ namespace ui {
+diff --git a/ui/events/devices/input_device_observer_ios.mm b/ui/events/devices/input_device_observer_ios.mm
+index 7468730..9e0985e 100644
+--- a/ui/events/devices/input_device_observer_ios.mm
++++ b/ui/events/devices/input_device_observer_ios.mm
+@@ -2,6 +2,11 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++// GameController's headers declare strong properties of dispatch types, which
++// need dispatch objects to be Objective-C objects (iOS 6 and later). Here
++// they may be: GameController is only used from iOS 14 on.
++#undef OS_OBJECT_USE_OBJC
++
+ #include "ui/events/devices/input_device_observer_ios.h"
+ 
+ #import <GameController/GameController.h>

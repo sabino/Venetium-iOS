@@ -1,0 +1,418 @@
+/* Venetium для iOS: беларускія радкі інтэрфейсу (ключы — англійскія, з en.strings). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "Сайт %@ не адправіў ніякіх даных.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "Сайт %@ зараз не можа апрацаваць гэты запыт.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "Сайт %@ перанакіроўваў вас занадта шмат разоў.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "Сайт %@ не дазволіў падключыцца.";
+
+/* vi_browser.mm */
+"%@ search" = "Пошук праз %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "Сайт %@ адправіў несапраўдны адказ або выкарыстоўвае пратакол, які Venetium не падтрымлівае.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "Сайт %@ адправіў несапраўдны адказ.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "Сайт %@ занадта доўга не адказвае.";
+
+/* vi_settings.mm */
+"About" = "Пра праграму";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Пра Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Адрасны радок унізе";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Рэклама на гэтым сайце дазволена";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Рэклама і трэкеры блакуюцца паводле спісаў EasyList і EasyPrivacy на ўсіх сайтах, акрамя тых, для якіх у меню выключана «Блакаваць рэкламу». Заблакавана з запуску Venetium: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Рэклама на гэтым сайце заблакавана";
+
+/* vi_error_page.mm */
+"Advanced" = "Дадаткова";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "А таксама нядаўнія ўкладкі";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Заўсёды давяраць сайту %@ і ўсім яго паддаменам";
+
+/* vi_settings.mm */
+"Appearance" = "Выгляд";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Зламыснікі могуць спрабаваць выкрасці вашу інфармацыю з сайта %@ (напрыклад, паролі, паведамленні або даныя крэдытных карт).";
+
+/* vi_settings.mm */
+"Automatic" = "Аўтаматычна";
+
+/* vi_error_page.mm */
+"Back to safety" = "Вярнуцца ў бяспечнае месца";
+
+/* vi_settings.mm */
+"Basics" = "Асноўныя";
+
+/* vi_settings.mm */
+"Black theme" = "Чорная тэма";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Блакаваць рэкламу";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Блакаваць рэкламу і трэкеры";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Блакаваць усплывальныя вокны";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Закладка выдалена";
+
+/* vi_browser.mm */
+"Bookmarked" = "Дададзена ў закладкі";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Закладкі";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Даныя прагляду ачышчаны";
+
+/* vi_settings.mm */
+"Browsing history" = "Гісторыя прагляду";
+
+/* vi_settings.mm */
+"Cached images and files" = "Відарысы і файлы ў кэшы";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Скасаваць";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Выключэнні для сертыфікатаў";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Праверыць падключэнне (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Праверыць проксі-сервер, брандмаўэр і DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "Ачысціць";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Ачысціць даныя прагляду";
+
+/* vi_settings.mm */
+"Clear data" = "Ачысціць даныя";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Ачысціць гісторыю";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Ачысціць гісторыю?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Ачысціць спіс нядаўніх укладак?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Закрыць усе";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Файлы cookie і даныя сайтаў";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Капіраваць";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Капіраваць спасылку";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Выдаліць";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Версія для ПК";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Версія для ПК па змаўчанні";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Ахвяраваць (пакуль толькі ў СНД)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Гатова";
+
+/* vi_settings.mm */
+"Engine" = "Рухавік";
+
+/* vi_settings.mm */
+"Engine switches" = "Ключы рухавіка";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Знайсці на старонцы";
+
+/* vi_browser.mm */
+"Go to address" = "Перайсці па адрасе";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Апаратная графіка";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Хаваць панэль пры пракручванні";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Гісторыя";
+
+/* vi_settings.mm */
+"Home page" = "Галоўная старонка";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Наколькі буйна паказваюцца старонкі: тэкст, выявы і макет.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP ERROR %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Калі праблема не знікне, звярніцеся да ўладальніка сайта.";
+
+/* vi_settings.mm */
+"Images" = "Выявы";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Магчыма, яго перамясцілі, змянілі або выдалілі.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Мова";
+
+/* vi_browser.mm */
+"Link copied" = "Спасылка скапіравана";
+
+/* vi_settings.mm */
+"Log" = "Журнал";
+
+/* vi_settings.mm */
+"Log copied" = "Журнал скапіраваны";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Новая ўкладка";
+
+/* vi_settings.mm */
+"New tab page" = "Старонка новай укладкі";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Закладак пакуль няма";
+
+/* vi_error_page.mm */
+"No internet" = "Няма падключэння да інтэрнэту";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Наведаных старонак пакуль няма";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Нядаўна закрытых укладак няма";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Не знойдзена вэб-старонка па адрасе: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Няма. Іх дадаюць на старонцы памылкі сертыфіката: «Дадаткова», потым «Заўсёды давяраць».";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Адзін ключ на радок, напрыклад --enable-features=Name. Venetium прачытае іх пры наступным запуску.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Адкрыць";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Адкрыць у новай укладцы";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Адкрыта ў новай укладцы";
+
+/* vi_settings.mm */
+"Page zoom" = "Маштаб старонкі";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Наступным разам старонкі загрузяцца даўжэй";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Усплывальнае акно заблакавана";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "На iOS партаваў Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Партаванне, зборка і адладка на прыладзе. Вы па-за СНД і хочаце дапамагчы? Напішыце ў канал Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Прыватнасць";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Перайсці на сайт %@ (небяспечна) да перазапуску Venetium";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Профіль на 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Нядаўнія ўкладкі";
+
+/* vi_error_page.mm */
+"Reload" = "Перазагрузіць";
+
+/* vi_settings.mm */
+"Save" = "Захаваць";
+
+/* vi_settings.mm */
+"Search engine" = "Пошукавая сістэма";
+
+/* vi_browser.mm */
+"Search or type web address" = "Шукайце або ўвядзіце вэб-адрас";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Налады";
+
+/* vi_settings.mm */
+"Share" = "Абагуліць";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Вы выйдзеце з большасці сайтаў";
+
+/* vi_settings.mm */
+"Site settings" = "Налады сайтаў";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Укладкі: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Канал Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Падзякі";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Падключэнне да сайта %@ перарвана.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Падключэнне скінута.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Прылада не падключана да інтэрнэту.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Магчыма, гадзіннік прылады наладжаны няправільна: ён паказвае %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Версія рухавіка — гэта версія Chromium; версія порта — уласная версія Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Яе адкрывае кнопка галоўнай старонкі.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Не ўдалося загрузіць старонку па адрасе %@.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Не ўдалося знайсці IP-адрас сервера %@.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Мова сістэмы, калі Venetium яе падтрымлівае.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Памылкі сертыфікатаў не паказваюцца для гэтых сайтаў і ўсіх іх паддаменаў. Каб выдаліць выключэнне, правядзіце па ім пальцам.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Гэтыя змены пачнуць дзейнічаць пасля перазапуску Venetium.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Прычынай можа быць няправільная канфігурацыя або перахоп вашага падключэння зламыснікам.";
+
+/* vi_settings.mm */
+"This page" = "Гэтая старонка";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Не ўдаецца знайсці гэту старонку";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Гэта старонка заблакавана";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Гэта старонка не працуе";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Серверу не ўдалося пацвердзіць, што гэта %@: яго сертыфікат бяспекі адкліканы.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Серверу не ўдалося пацвердзіць, што гэта %@: яго сертыфікат бяспекі змяшчае памылкі.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Серверу не ўдалося пацвердзіць, што гэта %@: тэрмін дзеяння яго сертыфіката бяспекі скончыўся або яшчэ не пачаўся.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Серверу не ўдалося пацвердзіць, што гэта %@: яго сертыфікат бяспекі выдадзены для іншага дамена.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Серверу не ўдалося пацвердзіць, што гэта %@: гэта прылада не лічыць яго сертыфікат бяспекі надзейным. Старая версія iOS можа не ведаць цэнтр сертыфікацыі, які яго падпісаў.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Серверу не ўдалося пацвердзіць, што гэта %@: яго сертыфікат бяспекі падпісаны слабым алгарытмам.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Не ўдаецца атрымаць доступ да сайта";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Гэты сайт не можа забяспечыць бяспечнае падключэнне";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Паспрабуйце выдаліць файлы cookie гэтага сайта: меню, «Ачысціць даныя прагляду».";
+
+/* vi_error_page.mm */
+"Try:" = "Паспрабуйце:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium для Windows 10 Mobile на GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium — гэта Chromium 150 для Windows 10 на 32-бітных ARM (Surface RT, Surface 2): увесь порт рухавіка на ARM32 — праца hamed7ir. Venetium для Windows 10 Mobile створаны на яго аснове па просьбе hamed7ir, а Venetium для iOS мае яго назву і інтэрфейс.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium — гэта Chromium (рухавік Chrome), які працуе на iOS 5 і навейшых версіях.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium на GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Мова інтэрфейсу Venetium і мова, якую браўзер запытвае ў сайтаў.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Блакавальнік рэкламы Venetium заблакаваў %@. Пункт меню «Блакаваць рэкламу» выключае яго для сайта.";
+
+/* vi_settings.mm */
+"Version" = "Версія";
+
+/* vi_settings.mm */
+"Web address" = "Вэб-адрас";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Ваша падключэнне не з’яўляецца прыватным";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Падключэнне перарвана";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Не ўдалося атрымаць доступ да файла";

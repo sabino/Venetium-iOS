@@ -1,0 +1,4 @@
+# LF everywhere: the scripts and patches run in WSL, and git apply wants
+# the patches as they were made.
+* text=auto eol=lf
+*.png binary

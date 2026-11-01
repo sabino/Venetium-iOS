@@ -1,0 +1,46 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index 1ab8f3c..6bfb506 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -49,6 +49,13 @@ declare_args() {
+   content_shell_product_name = "Content Shell"
+   content_shell_version = "999.77.34.5"
+   content_shell_major_version = "999"
++
++  # A directory with an embedder's own iOS interface for the shell, in place
++  # of app/ios/shell_application_ios.mm, browser/shell_platform_delegate_ios.mm
++  # and browser/shell_web_contents_view_delegate_ios.mm (the same names less
++  # "shell_" and "_ios", with "vi_"): Venetium for iOS's, for iOS 5 and
++  # later, where these need iOS 8 to 13.
++  content_shell_ios_ui_dir = ""
+ }
+ 
+ config("content_shell_lib_warnings") {
+@@ -130,6 +137,10 @@ static_library("content_shell_app") {
+       "app/ios/web_tests_support_ios.h",
+       "app/ios/web_tests_support_ios.mm",
+     ]
++    if (content_shell_ios_ui_dir != "") {
++      sources -= [ "app/ios/shell_application_ios.mm" ]
++      sources += [ "$content_shell_ios_ui_dir/vi_application.mm" ]
++    }
+ 
+     if (target_platform == "tvos") {
+       sources += [
+@@ -285,6 +296,16 @@ static_library("content_shell_lib") {
+       "browser/shell_platform_delegate_ios.mm",
+       "browser/shell_web_contents_view_delegate_ios.mm",
+     ]
++    if (content_shell_ios_ui_dir != "") {
++      sources -= [
++        "browser/shell_platform_delegate_ios.mm",
++        "browser/shell_web_contents_view_delegate_ios.mm",
++      ]
++      sources += [
++        "$content_shell_ios_ui_dir/vi_platform_delegate.mm",
++        "$content_shell_ios_ui_dir/vi_web_contents_view_delegate.mm",
++      ]
++    }
+   }
+ 
+   if (is_win) {

@@ -1,0 +1,419 @@
+/* Venetium for iOS: the interface's strings in Romanian (ro).
+   Keys are en.strings' English; see its header. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ nu a trimis date.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ nu poate procesa această solicitare momentan.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ te-a redirecționat de prea multe ori.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ a refuzat conexiunea.";
+
+/* vi_browser.mm */
+"%@ search" = "Căutare %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ a trimis un răspuns nevalid sau folosește un protocol pe care Venetium nu îl acceptă.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ a trimis un răspuns nevalid.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ a durat prea mult să răspundă.";
+
+/* vi_settings.mm */
+"About" = "Despre";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Despre Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Bara de adrese jos";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Anunțuri permise pe acest site";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Anunțurile și trackerele sunt blocate cu EasyList și EasyPrivacy pe toate site-urile, cu excepția celor pentru care opțiunea „Blochează anunțurile” din meniu este dezactivată. Blocate de la pornirea Venetium: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Anunțuri blocate pe acest site";
+
+/* vi_error_page.mm */
+"Advanced" = "Avansat";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Și filele recente";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Ai încredere întotdeauna în %@ și în toate subdomeniile sale";
+
+/* vi_settings.mm */
+"Appearance" = "Aspect";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Este posibil ca atacatorii să încerce să-ți fure informațiile de pe %@ (de exemplu, parole, mesaje sau carduri de credit).";
+
+/* vi_settings.mm */
+"Automatic" = "Automat";
+
+/* vi_error_page.mm */
+"Back to safety" = "Înapoi la siguranță";
+
+/* vi_settings.mm */
+"Basics" = "De bază";
+
+/* vi_settings.mm */
+"Black theme" = "Temă neagră";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Blochează anunțurile";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Blochează anunțuri și trackere";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Blochează ferestrele pop-up";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Marcaj eliminat";
+
+/* vi_browser.mm */
+"Bookmarked" = "Marcaj adăugat";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Marcaje";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Datele de navigare au fost șterse";
+
+/* vi_settings.mm */
+"Browsing history" = "Istoricul de navigare";
+
+/* vi_settings.mm */
+"Cached images and files" = "Imagini și fișiere din cache";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Anulează";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Excepții de certificat";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Să verifici conexiunea (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Să verifici proxy-ul, firewall-ul și DNS-ul";
+
+/* vi_browser_lists.mm */
+"Clear" = "Șterge";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Șterge datele de navigare";
+
+/* vi_settings.mm */
+"Clear data" = "Șterge datele";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Șterge istoricul";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Ștergi istoricul?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Ștergi lista de file recente?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Închide toate";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie-uri și date ale site-urilor";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Copiază";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Copiază linkul";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Șterge";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Site pentru computer";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Site pentru computer implicit";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Donează (deocamdată doar în CSI)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Gata";
+
+/* vi_settings.mm */
+"Engine" = "Motor";
+
+/* vi_settings.mm */
+"Engine switches" = "Opțiunile motorului";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Caută în pagină";
+
+/* vi_browser.mm */
+"Go to address" = "Accesează adresa";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Grafică hardware";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Ascunde bara la derulare";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Istoric";
+
+/* vi_settings.mm */
+"Home page" = "Pagina de pornire";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Cât de mari sunt afișate paginile: textul, imaginile și aspectul lor.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "EROARE HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Dacă problema persistă, contactează proprietarul site-ului.";
+
+/* vi_settings.mm */
+"Images" = "Imagini";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Este posibil să fi fost mutat, editat sau șters.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Limbă";
+
+/* vi_browser.mm */
+"Link copied" = "Link copiat";
+
+/* vi_settings.mm */
+"Log" = "Jurnal";
+
+/* vi_settings.mm */
+"Log copied" = "Jurnal copiat";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Filă nouă";
+
+/* vi_settings.mm */
+"New tab page" = "Pagina Filă nouă";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Încă nu există marcaje";
+
+/* vi_error_page.mm */
+"No internet" = "Fără internet";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Încă nu ai vizitat nicio pagină";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Nicio filă închisă recent";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Nu s-a găsit nicio pagină web pentru adresa web: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Niciuna. O pagină de eroare de certificat adaugă una: Avansat, apoi „Ai încredere întotdeauna”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "O opțiune pe fiecare linie, de exemplu --enable-features=Name. Venetium le citește la următoarea pornire.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Deschide";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Deschide în filă nouă";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Deschis într-o filă nouă";
+
+/* vi_settings.mm */
+"Page zoom" = "Zoom pagină";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Paginile se încarcă mai lent data viitoare";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Fereastră pop-up blocată";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Portat pe iOS de Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Portare, compilare și depanare pe dispozitiv. Ești în afara CSI și vrei să ajuți? Trimite un mesaj pe canalul Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Confidențialitate";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Accesează %@ (nesigur), până la repornirea Venetium";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profil pe 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "File recente";
+
+/* vi_error_page.mm */
+"Reload" = "Reîncarcă";
+
+/* vi_settings.mm */
+"Save" = "Salvează";
+
+/* vi_settings.mm */
+"Search engine" = "Motor de căutare";
+
+/* vi_browser.mm */
+"Search or type web address" = "Caută sau introdu adresa web";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Setări";
+
+/* vi_settings.mm */
+"Share" = "Distribuie";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Te deconectează de pe majoritatea site-urilor";
+
+/* vi_settings.mm */
+"Site settings" = "Setări pentru site-uri";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "File: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Canalul Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Mulțumiri";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Conexiunea la %@ a fost întreruptă.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Conexiunea a fost resetată.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Dispozitivul nu este conectat la internet.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Este posibil ca ceasul dispozitivului să fie greșit: indică %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Versiunea motorului este cea a Chromium; cea a portării îi aparține lui Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Se deschide cu butonul Pagina de pornire.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Pagina de la %@ nu a putut fi încărcată.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Adresa IP a serverului %@ nu a fost găsită.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Limba sistemului, dacă Venetium o are.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Erorile lor de certificat nu sunt afișate: pentru site și toate subdomeniile sale. Glisează pe unul pentru a-l elimina.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Acestea se aplică la următoarea pornire a Venetium.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Cauza poate fi o configurare greșită sau un atacator care îți interceptează conexiunea.";
+
+/* vi_settings.mm */
+"This page" = "Această pagină";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Pagina nu poate fi găsită";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Această pagină a fost blocată";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Pagina nu funcționează";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate a fost revocat.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate conține erori.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate a expirat sau nu este încă valabil.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate provine de la alt domeniu.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate nu este considerat de încredere de acest dispozitiv. Este posibil ca o versiune mai veche de iOS să nu cunoască autoritatea care l-a semnat.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Acest server nu a putut dovedi că este %@: certificatul său de securitate este semnat cu un algoritm slab.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Site-ul nu poate fi accesat";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Site-ul nu poate oferi o conexiune securizată";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Încearcă să-i ștergi cookie-urile: din meniu, „Șterge datele de navigare”.";
+
+/* vi_error_page.mm */
+"Try:" = "Încearcă:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium pentru Windows 10 Mobile pe GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium este Chromium 150 pentru Windows 10 pe ARM pe 32 de biți (Surface RT, Surface 2): întreaga portare ARM32 a motorului este opera lui hamed7ir. Venetium pentru Windows 10 Mobile este construit pe baza lui, la cererea lui hamed7ir, iar Venetium pentru iOS îi poartă numele și interfața.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium este Chromium – motorul din Chrome – care rulează pe iOS 5 și versiunile ulterioare.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium pe GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Limba textelor din Venetium și limba cerută site-urilor.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Blocarea anunțurilor din Venetium a blocat %@. Opțiunea „Blochează anunțurile” din meniu o dezactivează pentru un site.";
+
+/* vi_settings.mm */
+"Version" = "Versiune";
+
+/* vi_settings.mm */
+"Web address" = "Adresă web";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Conexiunea ta nu este privată";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Conexiunea a fost întreruptă";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Fișierul nu a putut fi accesat";

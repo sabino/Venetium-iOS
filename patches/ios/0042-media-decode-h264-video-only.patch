@@ -1,0 +1,55 @@
+diff --git a/media/BUILD.gn b/media/BUILD.gn
+index 7c7d53c..147eb98 100644
+--- a/media/BUILD.gn
++++ b/media/BUILD.gn
+@@ -34,6 +34,7 @@ buildflag_header("media_buildflags") {
+     "ENABLE_PLATFORM_AC3_EAC3_AUDIO=$enable_platform_ac3_eac3_audio",
+     "ENABLE_PLATFORM_AC4_AUDIO=$enable_platform_ac4_audio",
+     "ENABLE_DAV1D_DECODER=$enable_dav1d_decoder",
++    "DECODE_H264_VIDEO_ONLY=$media_decode_h264_video_only",
+     "ENABLE_AV1_DECODER=$enable_av1_decoder",
+     "ENABLE_PLATFORM_DOLBY_VISION=$enable_platform_dolby_vision",
+     "ENABLE_PLATFORM_ENCRYPTED_DOLBY_VISION=$enable_platform_encrypted_dolby_vision",
+diff --git a/media/base/supported_types.cc b/media/base/supported_types.cc
+index c4d25f7..8323b81 100644
+--- a/media/base/supported_types.cc
++++ b/media/base/supported_types.cc
+@@ -13,6 +13,7 @@
+ #include "media/base/media.h"
+ #include "media/base/media_client.h"
+ #include "media/base/media_switches.h"
++#include "media/media_buildflags.h"
+ #include "media/base/media_util.h"
+ #include "media/media_buildflags.h"
+ #include "media/mojo/buildflags.h"
+@@ -443,6 +444,13 @@ bool IsDefaultDecoderSupportedVideoType(const VideoType& type) {
+     return false;
+ #endif
+ 
++#if BUILDFLAG(DECODE_H264_VIDEO_ONLY)
++  // (media_decode_h264_video_only: pages choose H.264.)
++  if (type.codec != VideoCodec::kH264) {
++    return false;
++  }
++#endif
++
+   switch (type.codec) {
+     case VideoCodec::kTheora:
+       return IsDecoderBuiltInVideoCodec(type.codec);
+diff --git a/media/media_options.gni b/media/media_options.gni
+index d68f71d..3e17096 100644
+--- a/media/media_options.gni
++++ b/media/media_options.gni
+@@ -44,6 +44,12 @@ declare_args() {
+   # implementors must provide their own demuxers and decoders.
+   media_use_ffmpeg = true
+ 
++  # Decode no video but H.264: VP8, VP9, AV1 and HEVC are unsupported for
++  # pages (canPlayType, MediaSource.isTypeSupported, Media Capabilities,
++  # WebCodecs), which then choose H.264. For devices whose CPU decodes
++  # nothing else fast enough in software (Venetium for 32-bit iOS).
++  media_decode_h264_video_only = false
++
+   # Enable usage of Symphonia within the media library. Used experimentally
+   # for software decoding.
+   # TODO(crbug.com/40074653): enable on Android, Fuchsia when stabilized.

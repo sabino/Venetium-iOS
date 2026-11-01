@@ -1,0 +1,39 @@
+diff --git a/v8/src/codegen/arm/register-arm.h b/v8/src/codegen/arm/register-arm.h
+index 0a9b6d4..322632c 100644
+--- a/v8/src/codegen/arm/register-arm.h
++++ b/v8/src/codegen/arm/register-arm.h
+@@ -54,7 +54,13 @@ namespace internal {
+   V(cr0)  V(cr1)  V(cr2)  V(cr3)  V(cr4)  V(cr5)  V(cr6)  V(cr7)  \
+   V(cr8)  V(cr9)  V(cr10) V(cr11) V(cr12) V(cr15)
+ 
++#if V8_OS_DARWIN
++// Apple's ARM ABI: r9 is a scratch register (iOS 3 and later), which a C
++// function need not preserve.
++#define C_CALL_CALLEE_SAVE_REGISTERS r4, r5, r6, r7, r8, r10
++#else
+ #define C_CALL_CALLEE_SAVE_REGISTERS r4, r5, r6, r7, r8, r9, r10
++#endif
+ 
+ #define C_CALL_CALLEE_SAVE_FP_REGISTERS d8, d9, d10, d11, d12, d13, d14, d15
+ 
+diff --git a/v8/src/wasm/wasm-code-manager.cc b/v8/src/wasm/wasm-code-manager.cc
+index 5d9f88c..0fd62fb 100644
+--- a/v8/src/wasm/wasm-code-manager.cc
++++ b/v8/src/wasm/wasm-code-manager.cc
+@@ -2177,10 +2177,16 @@ v8::PageAllocator* GetPageAllocator() {
+       }
+     }
+   }
++#if V8_TARGET_ARCH_32_BIT
++  // 32-bit iOS has no CodeRange, nor MAP_JIT's one shot (a jailbroken
++  // device's code pages are mapped and protected as anywhere else).
++  return GetPlatformPageAllocator();
++#else
+   // On iOS, the CodeRange must be initialized and provide a valid page
+   // allocator. Falling through to GetPlatformPageAllocator() would fail
+   // because MAP_JIT can only be called once per process.
+   UNREACHABLE();
++#endif
+ #else
+   return GetPlatformPageAllocator();
+ #endif  // V8_OS_IOS

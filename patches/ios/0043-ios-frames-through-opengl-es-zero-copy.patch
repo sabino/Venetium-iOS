@@ -1,0 +1,579 @@
+diff --git a/components/viz/service/BUILD.gn b/components/viz/service/BUILD.gn
+index bb97e2d..0ee896d 100644
+--- a/components/viz/service/BUILD.gn
++++ b/components/viz/service/BUILD.gn
+@@ -408,6 +408,8 @@ viz_component("service") {
+     ]
+     frameworks += [
+       "CoreGraphics.framework",
++      "CoreVideo.framework",
++      "OpenGLES.framework",
+       "QuartzCore.framework",
+       "UIKit.framework",
+     ]
+diff --git a/components/viz/service/display_embedder/software_output_device_ios.h b/components/viz/service/display_embedder/software_output_device_ios.h
+old mode 100644
+new mode 100755
+index aa355d4..ebf8d66
+--- a/components/viz/service/display_embedder/software_output_device_ios.h
++++ b/components/viz/service/display_embedder/software_output_device_ios.h
+@@ -17,15 +17,19 @@
+ #include "components/viz/service/viz_service_export.h"
+ #include "gpu/ipc/common/surface_handle.h"
+ 
++class SkCanvas;
++
+ namespace viz {
+ 
+-// Software compositing on iOS without BrowserEngineKit (Venetium for iOS, on
+-// iOS 5 and later), where the display compositor runs in the browser process:
+-// each frame is drawn into memory, as SoftwareOutputDevice does, and becomes
+-// the contents of the web view's layer (the CALayerFrameSinkProvider whose
+-// handle the frames are for), set on the main thread. Mac's
+-// SoftwareOutputDeviceMac draws into IOSurfaces instead, which iOS 5 does not
+-// let a CALayer show.
++// The software compositor's frames on the screen of an iOS device without
++// GPU compositing (iOS 5 and later: no Metal, no ANGLE).
++//
++// Skia draws a frame straight into the memory of an IOSurface-backed
++// CVPixelBuffer, which OpenGL ES then samples as a texture without a copy
++// (CVOpenGLESTextureCache) and draws into the web view's CAEAGLLayer: no
++// copy of a frame on the CPU, one draw on the GPU. The buffer keeps what it
++// shows: each frame draws its damage only. Where OpenGL ES fails, frames go
++// to the layer as CGImages instead (a copy each).
+ class VIZ_SERVICE_EXPORT SoftwareOutputDeviceIOS : public SoftwareOutputDevice {
+  public:
+   SoftwareOutputDeviceIOS(scoped_refptr<base::SequencedTaskRunner> task_runner,
+@@ -35,13 +39,17 @@ class VIZ_SERVICE_EXPORT SoftwareOutputDeviceIOS : public SoftwareOutputDevice {
+   ~SoftwareOutputDeviceIOS() override;
+ 
+   // SoftwareOutputDevice implementation.
++  void Resize(const gfx::Size& pixel_size, float scale_factor) override;
++  SkCanvas* BeginPaint(const gfx::Rect& damage_rect) override;
+   void EndPaint() override;
+ 
+  private:
+-  // Memory a frame's pixels are copied into, which the layer's image then
+-  // shows. In use until Core Animation lets the image go (the layer shows the
+-  // next one): a frame takes one that is not, so that no frame costs fresh
+-  // memory (a new mapping, and the faults of its pages).
++  // OpenGL ES's state, of this device's thread (the display compositor's).
++  struct GLPresenter;
++
++  // Memory a frame's pixels are copied into for a CGImage (the fallback). In
++  // use until Core Animation lets the image go: a frame takes one that is
++  // not, so that no frame costs fresh memory.
+   struct FrameBuffer : base::RefCountedThreadSafe<FrameBuffer> {
+     explicit FrameBuffer(size_t size);
+     const size_t size;
+@@ -56,7 +64,20 @@ class VIZ_SERVICE_EXPORT SoftwareOutputDeviceIOS : public SoftwareOutputDevice {
+   // The image's data provider lets its buffer go.
+   static void ReleaseFrameBuffer(void* info, const void* data, size_t size);
+ 
++  // Whether frames go through OpenGL ES: sets it up the first time the web
++  // view's layer is there.
++  bool EnsureGL();
++
++  // The fallback from now on: the base class's surface, as a CGImage.
++  void UseFallback();
++  void PresentAsImage();
++
+   const gpu::SurfaceHandle surface_handle_;
++  std::unique_ptr<GLPresenter> gl_;
++  // Whether OpenGL ES failed once: frames go as CGImages from then on.
++  bool gl_failed_ = false;
++  // The canvas of this frame's paint into the pixel buffer.
++  std::unique_ptr<SkCanvas> gl_canvas_;
+   std::vector<scoped_refptr<FrameBuffer>> frame_buffers_;
+ };
+ 
+diff --git a/components/viz/service/display_embedder/software_output_device_ios.mm b/components/viz/service/display_embedder/software_output_device_ios.mm
+old mode 100644
+new mode 100755
+index 9b44423..4fe5873
+--- a/components/viz/service/display_embedder/software_output_device_ios.mm
++++ b/components/viz/service/display_embedder/software_output_device_ios.mm
+@@ -5,20 +5,247 @@
+ #include "components/viz/service/display_embedder/software_output_device_ios.h"
+ 
+ #import <CoreGraphics/CoreGraphics.h>
++#import <CoreVideo/CoreVideo.h>
++#import <OpenGLES/EAGL.h>
++#import <OpenGLES/ES2/gl.h>
++#import <OpenGLES/ES2/glext.h>
+ #import <QuartzCore/QuartzCore.h>
+ #import <UIKit/UIKit.h>
+-
+ #include <string.h>
+ 
+ #include <utility>
+ 
++#include "base/logging.h"
+ #include "base/trace_event/trace_event.h"
++#include "third_party/skia/include/core/SkCanvas.h"
+ #include "third_party/skia/include/core/SkPixmap.h"
+ #include "third_party/skia/include/core/SkSurface.h"
+ #import "ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h"
+ 
+ namespace viz {
+ 
++namespace {
++
++// The frame, as a texture over the whole drawable: a triangle strip, and the
++// texture's rows top down (a pixel buffer's first row is the frame's top).
++constexpr GLfloat kQuad[] = {-1, -1, 1, -1, -1, 1, 1, 1};
++
++constexpr char kVertexShader[] =
++    "attribute vec2 position;\n"
++    "varying vec2 uv;\n"
++    "void main() {\n"
++    "  uv = vec2(position.x * 0.5 + 0.5, 0.5 - position.y * 0.5);\n"
++    "  gl_Position = vec4(position, 0.0, 1.0);\n"
++    "}\n";
++
++constexpr char kFragmentShader[] =
++    "precision mediump float;\n"
++    "varying vec2 uv;\n"
++    "uniform sampler2D frame;\n"
++    "void main() {\n"
++    "  gl_FragColor = texture2D(frame, uv);\n"
++    "}\n";
++
++GLuint CompileShader(GLenum type, const char* source) {
++  GLuint shader = glCreateShader(type);
++  glShaderSource(shader, 1, &source, nullptr);
++  glCompileShader(shader);
++  GLint compiled = 0;
++  glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
++  if (!compiled) {
++    char log[512] = "";
++    glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
++    LOG(ERROR) << "SoftwareOutputDeviceIOS: shader: " << log;
++    glDeleteShader(shader);
++    return 0;
++  }
++  return shader;
++}
++
++}  // namespace
++
++// --- OpenGL ES ---------------------------------------------------------------
++
++struct SoftwareOutputDeviceIOS::GLPresenter {
++  ~GLPresenter() {
++    if (context) {
++      [EAGLContext setCurrentContext:context];
++      if (framebuffer) {
++        glDeleteFramebuffers(1, &framebuffer);
++      }
++      if (renderbuffer) {
++        glDeleteRenderbuffers(1, &renderbuffer);
++      }
++      if (program) {
++        glDeleteProgram(program);
++      }
++      [EAGLContext setCurrentContext:nil];
++    }
++    if (pixel_buffer) {
++      CVPixelBufferRelease(pixel_buffer);
++    }
++    if (texture_cache) {
++      CFRelease(texture_cache);
++    }
++  }
++
++  // The context (of this thread), the texture cache and the program: false
++  // where OpenGL ES fails.
++  bool Initialize() {
++    context = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
++    if (!context || ![EAGLContext setCurrentContext:context]) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: no OpenGL ES 2 context";
++      return false;
++    }
++    if (CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, nullptr, context,
++                                     nullptr, &texture_cache) !=
++        kCVReturnSuccess) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: no texture cache";
++      return false;
++    }
++    GLuint vertex = CompileShader(GL_VERTEX_SHADER, kVertexShader);
++    GLuint fragment = CompileShader(GL_FRAGMENT_SHADER, kFragmentShader);
++    if (!vertex || !fragment) {
++      return false;
++    }
++    program = glCreateProgram();
++    glAttachShader(program, vertex);
++    glAttachShader(program, fragment);
++    glBindAttribLocation(program, 0, "position");
++    glLinkProgram(program);
++    glDeleteShader(vertex);
++    glDeleteShader(fragment);
++    GLint linked = 0;
++    glGetProgramiv(program, GL_LINK_STATUS, &linked);
++    if (!linked) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: program not linked";
++      return false;
++    }
++    frame_location = glGetUniformLocation(program, "frame");
++    glGenFramebuffers(1, &framebuffer);
++    glGenRenderbuffers(1, &renderbuffer);
++    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
++    glBindRenderbuffer(GL_RENDERBUFFER, renderbuffer);
++    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
++                              GL_RENDERBUFFER, renderbuffer);
++    glDisable(GL_DEPTH_TEST);
++    glDisable(GL_BLEND);
++    return true;
++  }
++
++  // The pixel buffer Skia draws into: IOSurface-backed, so that a texture of
++  // the cache is its memory (no upload).
++  bool EnsurePixelBuffer(const gfx::Size& size) {
++    if (pixel_buffer && buffer_size == size) {
++      return true;
++    }
++    if (pixel_buffer) {
++      CVPixelBufferRelease(pixel_buffer);
++      pixel_buffer = nullptr;
++    }
++    buffer_size = size;
++    NSDictionary* attributes =
++        @{(__bridge NSString*)kCVPixelBufferIOSurfacePropertiesKey : @{}};
++    if (CVPixelBufferCreate(kCFAllocatorDefault, size.width(), size.height(),
++                            kCVPixelFormatType_32BGRA,
++                            (__bridge CFDictionaryRef)attributes,
++                            &pixel_buffer) != kCVReturnSuccess) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: no pixel buffer of "
++                 << size.ToString();
++      pixel_buffer = nullptr;
++      return false;
++    }
++    return true;
++  }
++
++  // The layer's drawable as the framebuffer's color: again whenever its size
++  // is not the frame's (the layer may be resized after the frame, on the
++  // main thread).
++  bool EnsureRenderbuffer() {
++    if (renderbuffer_size == buffer_size) {
++      return true;
++    }
++    glBindRenderbuffer(GL_RENDERBUFFER, renderbuffer);
++    if (![context renderbufferStorage:GL_RENDERBUFFER fromDrawable:layer]) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: no drawable";
++      return false;
++    }
++    GLint width = 0;
++    GLint height = 0;
++    glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_WIDTH,
++                                 &width);
++    glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_HEIGHT,
++                                 &height);
++    renderbuffer_size = gfx::Size(width, height);
++    return width > 0 && height > 0;
++  }
++
++  // The frame drawn into the layer's drawable, and shown.
++  bool Present() {
++    TRACE_EVENT0("viz", "SoftwareOutputDeviceIOS::Present");
++    [EAGLContext setCurrentContext:context];
++    if (!EnsureRenderbuffer()) {
++      return false;
++    }
++    CVOpenGLESTextureRef texture = nullptr;
++    if (CVOpenGLESTextureCacheCreateTextureFromImage(
++            kCFAllocatorDefault, texture_cache, pixel_buffer, nullptr,
++            GL_TEXTURE_2D, GL_RGBA, buffer_size.width(), buffer_size.height(),
++            GL_BGRA_EXT, GL_UNSIGNED_BYTE, 0, &texture) != kCVReturnSuccess) {
++      LOG(ERROR) << "SoftwareOutputDeviceIOS: no texture of the frame";
++      return false;
++    }
++    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
++    glViewport(0, 0, renderbuffer_size.width(), renderbuffer_size.height());
++    glUseProgram(program);
++    glActiveTexture(GL_TEXTURE0);
++    glBindTexture(CVOpenGLESTextureGetTarget(texture),
++                  CVOpenGLESTextureGetName(texture));
++    // (A frame's size is no power of two: no mipmaps, no repeat.)
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++    glUniform1i(frame_location, 0);
++    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, kQuad);
++    glEnableVertexAttribArray(0);
++    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++    glBindRenderbuffer(GL_RENDERBUFFER, renderbuffer);
++    BOOL presented = [context presentRenderbuffer:GL_RENDERBUFFER];
++    glBindTexture(GL_TEXTURE_2D, 0);
++    CFRelease(texture);
++    CVOpenGLESTextureCacheFlush(texture_cache, 0);
++    drawn = true;
++    return presented;
++  }
++
++  // Waits for the GPU to be done with the pixel buffer (one draw), before
++  // Skia draws into it again.
++  void FinishDrawing() {
++    if (!drawn) {
++      return;
++    }
++    [EAGLContext setCurrentContext:context];
++    glFinish();
++    drawn = false;
++  }
++
++  EAGLContext* __strong context;
++  CAEAGLLayer* __strong layer;
++  CVOpenGLESTextureCacheRef texture_cache = nullptr;
++  CVPixelBufferRef pixel_buffer = nullptr;
++  gfx::Size buffer_size;
++  gfx::Size renderbuffer_size;
++  GLuint program = 0;
++  GLuint framebuffer = 0;
++  GLuint renderbuffer = 0;
++  GLint frame_location = -1;
++  bool drawn = false;
++  bool locked = false;
++};
++
++// --- the device --------------------------------------------------------------
++
+ SoftwareOutputDeviceIOS::SoftwareOutputDeviceIOS(
+     scoped_refptr<base::SequencedTaskRunner> task_runner,
+     gpu::SurfaceHandle surface_handle)
+@@ -41,8 +268,116 @@ void SoftwareOutputDeviceIOS::ReleaseFrameBuffer(void* info,
+   buffer->Release();
+ }
+ 
++bool SoftwareOutputDeviceIOS::EnsureGL() {
++  if (gl_failed_) {
++    return false;
++  }
++  if (!gl_) {
++    // (The web view may not be there yet: then later.)
++    CALayer* layer = [CALayerFrameSinkProvider
++        layerForHandle:static_cast<uint64_t>(surface_handle_)];
++    if (!layer) {
++      return false;
++    }
++    auto gl = std::make_unique<GLPresenter>();
++    if (![layer isKindOfClass:[CAEAGLLayer class]] || !gl->Initialize()) {
++      gl_failed_ = true;
++      return false;
++    }
++    gl->layer = static_cast<CAEAGLLayer*>(layer);
++    gl_ = std::move(gl);
++  }
++  if (!viewport_pixel_size_.IsEmpty() &&
++      !gl_->EnsurePixelBuffer(viewport_pixel_size_)) {
++    gl_failed_ = true;
++    return false;
++  }
++  if (surface_) {
++    // From the fallback to OpenGL ES: the buffer starts as the last frame
++    // (the renderer draws only damage), and the fallback's memory goes.
++    SkPixmap pixmap;
++    CVPixelBufferRef buffer = gl_->pixel_buffer;
++    if (buffer && surface_->peekPixels(&pixmap) &&
++        pixmap.width() == static_cast<int>(CVPixelBufferGetWidth(buffer)) &&
++        pixmap.height() == static_cast<int>(CVPixelBufferGetHeight(buffer)) &&
++        CVPixelBufferLockBaseAddress(buffer, 0) == kCVReturnSuccess) {
++      uint8_t* to = static_cast<uint8_t*>(CVPixelBufferGetBaseAddress(buffer));
++      const size_t to_stride = CVPixelBufferGetBytesPerRow(buffer);
++      const size_t row = static_cast<size_t>(pixmap.width()) * 4;
++      for (int y = 0; y < pixmap.height(); ++y) {
++        memcpy(to + y * to_stride, pixmap.addr32(0, y), row);
++      }
++      CVPixelBufferUnlockBaseAddress(buffer, 0);
++    }
++    surface_.reset();
++  }
++  return true;
++}
++
++void SoftwareOutputDeviceIOS::Resize(const gfx::Size& pixel_size,
++                                     float scale_factor) {
++  if (viewport_pixel_size_ == pixel_size && (surface_ || gl_)) {
++    return;
++  }
++  viewport_pixel_size_ = pixel_size;
++  if (EnsureGL()) {
++    return;
++  }
++  // The fallback: the base class's surface, of this size.
++  viewport_pixel_size_ = gfx::Size();
++  SoftwareOutputDevice::Resize(pixel_size, scale_factor);
++}
++
++SkCanvas* SoftwareOutputDeviceIOS::BeginPaint(const gfx::Rect& damage_rect) {
++  if (EnsureGL()) {
++    damage_rect_ = damage_rect;
++    gl_->FinishDrawing();
++    CVPixelBufferRef buffer = gl_->pixel_buffer;
++    if (CVPixelBufferLockBaseAddress(buffer, 0) == kCVReturnSuccess) {
++      gl_->locked = true;
++      gl_canvas_ = SkCanvas::MakeRasterDirectN32(
++          static_cast<int>(CVPixelBufferGetWidth(buffer)),
++          static_cast<int>(CVPixelBufferGetHeight(buffer)),
++          static_cast<SkPMColor*>(CVPixelBufferGetBaseAddress(buffer)),
++          CVPixelBufferGetBytesPerRow(buffer));
++      if (gl_canvas_) {
++        return gl_canvas_.get();
++      }
++      CVPixelBufferUnlockBaseAddress(buffer, 0);
++      gl_->locked = false;
++    }
++    LOG(ERROR) << "SoftwareOutputDeviceIOS: no canvas on the pixel buffer";
++    gl_failed_ = true;
++    UseFallback();
++  }
++  return SoftwareOutputDevice::BeginPaint(damage_rect);
++}
++
+ void SoftwareOutputDeviceIOS::EndPaint() {
+   SoftwareOutputDevice::EndPaint();
++  if (gl_ && gl_->locked) {
++    gl_canvas_.reset();
++    CVPixelBufferUnlockBaseAddress(gl_->pixel_buffer, 0);
++    gl_->locked = false;
++    if (gl_->Present()) {
++      return;
++    }
++    // (This frame is lost; the next ones go as images.)
++    gl_failed_ = true;
++    UseFallback();
++    return;
++  }
++  PresentAsImage();
++}
++
++void SoftwareOutputDeviceIOS::UseFallback() {
++  LOG(ERROR) << "SoftwareOutputDeviceIOS: frames as images from now on";
++  gfx::Size size = viewport_pixel_size_;
++  viewport_pixel_size_ = gfx::Size();
++  SoftwareOutputDevice::Resize(size, 1);
++}
++
++void SoftwareOutputDeviceIOS::PresentAsImage() {
+   if (!surface_) {
+     return;
+   }
+@@ -50,7 +385,7 @@ void SoftwareOutputDeviceIOS::EndPaint() {
+   if (!surface_->peekPixels(&pixmap)) {
+     return;
+   }
+-  TRACE_EVENT0("viz", "SoftwareOutputDeviceIOS::EndPaint");
++  TRACE_EVENT0("viz", "SoftwareOutputDeviceIOS::PresentAsImage");
+ 
+   // The layer keeps the image until the next one; the image keeps its own
+   // copy of the pixels, which the next frame draws over meanwhile: in a
+diff --git a/ui/accelerated_widget_mac/BUILD.gn b/ui/accelerated_widget_mac/BUILD.gn
+index d59da8a..17050ba 100644
+--- a/ui/accelerated_widget_mac/BUILD.gn
++++ b/ui/accelerated_widget_mac/BUILD.gn
+@@ -40,6 +40,9 @@ component("accelerated_widget_mac") {
+ 
+     if (target_platform == "iphoneos" && ios_use_browser_engine_kit) {
+       frameworks += [ "BrowserEngineKit.framework" ]
++    } else {
++      # The web view's CAEAGLLayer (ca_layer_frame_sink_provider.mm).
++      frameworks += [ "OpenGLES.framework" ]
+     }
+ 
+     # TODO(crbug.com/40031409): Fix code that adds exit-time destructors and
+diff --git a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h
+index abc9395..7df9220 100644
+--- a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h
++++ b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h
+@@ -33,6 +33,9 @@ class CALayerFrameSink;
+ - (ui::CALayerFrameSink*)frameSink;
+ - (gfx::AcceleratedWidget)viewHandle;
+ + (CALayerFrameSinkProvider*)lookupByHandle:(uint64_t)viewHandle;
++// The layer of the view of |viewHandle|, or nil: from any thread (the
++// display compositor's draws into it).
+++ (CALayer*)layerForHandle:(uint64_t)viewHandle;
+ @end
+ 
+ #endif  // UI_ACCELERATED_WIDGET_MAC_CA_LAYER_FRAME_SINK_PROVIDER_H_
+diff --git a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
+index 432e907..2e1d926 100644
+--- a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
++++ b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
+@@ -5,6 +5,12 @@
+ #import "ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h"
+ 
+ #include <map>
++#include <mutex>
++
++#if !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
++#import <OpenGLES/EAGL.h>
++#import <QuartzCore/QuartzCore.h>
++#endif
+ 
+ namespace {
+ 
+@@ -14,6 +20,13 @@ WidgetToSinkProviderMap() {
+   return map;
+ }
+ 
++// (The map is the main thread's, and looked into from the display
++// compositor's: layerForHandle.)
++std::mutex& WidgetToSinkProviderLock() {
++  static std::mutex lock;
++  return lock;
++}
++
+ }  // namespace
+ 
+ @implementation CALayerFrameSinkProvider {
+@@ -28,21 +41,49 @@ WidgetToSinkProviderMap() {
+   return _view_handle;
+ }
+ 
++#if !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
++// Without BrowserEngineKit the display compositor is in this process and
++// draws its frames into this view's layer with OpenGL ES
++// (viz::SoftwareOutputDeviceIOS).
+++ (Class)layerClass {
++  return [CAEAGLLayer class];
++}
++#endif
++
+ - (id)init {
+   self = [super init];
+   if (self) {
++#if !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
++    CAEAGLLayer* layer = static_cast<CAEAGLLayer*>(self.layer);
++    layer.opaque = YES;
++    layer.drawableProperties = @{
++      kEAGLDrawablePropertyRetainedBacking : @NO,
++      kEAGLDrawablePropertyColorFormat : kEAGLColorFormatRGBA8,
++    };
++    // (A GL layer's drawable is a point a pixel unless told otherwise.)
++    self.contentScaleFactor = [UIScreen mainScreen].scale;
++#endif
+     static uint64_t last_sequence_number = 0;
+     _view_handle = ++last_sequence_number;
++    std::lock_guard<std::mutex> hold(WidgetToSinkProviderLock());
+     WidgetToSinkProviderMap().insert(std::make_pair(_view_handle, self));
+   }
+   return self;
+ }
+ 
+ - (void)dealloc {
++  std::lock_guard<std::mutex> hold(WidgetToSinkProviderLock());
+   WidgetToSinkProviderMap().erase(_view_handle);
+ }
+ 
+++ (CALayer*)layerForHandle:(uint64_t)viewHandle {
++  std::lock_guard<std::mutex> hold(WidgetToSinkProviderLock());
++  auto found = WidgetToSinkProviderMap().find(viewHandle);
++  return found == WidgetToSinkProviderMap().end() ? nil : found->second.layer;
++}
++
+ + (CALayerFrameSinkProvider*)lookupByHandle:(uint64_t)viewHandle {
++  std::lock_guard<std::mutex> hold(WidgetToSinkProviderLock());
+   auto found = WidgetToSinkProviderMap().find(viewHandle);
+   if (found == WidgetToSinkProviderMap().end()) {
+     return nullptr;

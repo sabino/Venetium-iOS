@@ -1,0 +1,202 @@
+diff --git a/base/message_loop/message_pump_kqueue.cc b/base/message_loop/message_pump_kqueue.cc
+index c9d94f9..e3b59e3 100644
+--- a/base/message_loop/message_pump_kqueue.cc
++++ b/base/message_loop/message_pump_kqueue.cc
+@@ -64,6 +64,11 @@ int ChangeOneEvent(const ScopedFD& kqueue, kevent64_s* event) {
+   return HANDLE_EINTR(platform_kevent64(kqueue.get(), event, 1, nullptr, 0, 0));
+ }
+ 
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++// The user event that wakes the pump where the kqueue watches no Mach port.
++constexpr uint64_t kWakeupUserEvent = 1;
++#endif
++
+ }  // namespace
+ 
+ MessagePumpKqueue::FdWatchController::FdWatchController(
+@@ -158,6 +163,17 @@ MessagePumpKqueue::MessagePumpKqueue()
+   event.ext[1] = sizeof(wakeup_buffer_);
+ 
+   int rv = ChangeOneEvent(kqueue_, &event);
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (rv != 0) {
++    // A kernel of before iOS 9 (see port_sets_only_).
++    port_sets_only_ = true;
++    kevent64_s user_event{};
++    user_event.ident = kWakeupUserEvent;
++    user_event.filter = EVFILT_USER;
++    user_event.flags = EV_ADD | EV_CLEAR;
++    rv = ChangeOneEvent(kqueue_, &user_event);
++  }
++#endif
+   PCHECK(rv == 0) << "kevent64";
+ }
+ 
+@@ -203,6 +219,17 @@ void MessagePumpKqueue::Quit() {
+ }
+ 
+ void MessagePumpKqueue::ScheduleWork() {
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (port_sets_only_) {
++    kevent64_s event{};
++    event.ident = kWakeupUserEvent;
++    event.filter = EVFILT_USER;
++    event.fflags = NOTE_TRIGGER;
++    int rv = ChangeOneEvent(kqueue_, &event);
++    DPCHECK(rv == 0) << "kevent64";
++    return;
++  }
++#endif
+   mach_msg_empty_send_t message{};
+   message.header.msgh_size = sizeof(message);
+   message.header.msgh_bits =
+@@ -242,14 +269,44 @@ bool MessagePumpKqueue::WatchMachReceivePort(
+ 
+   kevent64_s event{};
+   event.ident = port;
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  mach_port_t set = MACH_PORT_NULL;
++  if (port_sets_only_) {
++    kern_return_t kr = mach_port_allocate(mach_task_self(),
++                                          MACH_PORT_RIGHT_PORT_SET, &set);
++    if (kr != KERN_SUCCESS) {
++      MACH_DLOG(ERROR, kr) << "mach_port_allocate";
++      return false;
++    }
++    kr = mach_port_move_member(mach_task_self(), port, set);
++    if (kr != KERN_SUCCESS) {
++      MACH_DLOG(ERROR, kr) << "mach_port_move_member";
++      mach_port_mod_refs(mach_task_self(), set, MACH_PORT_RIGHT_PORT_SET, -1);
++      return false;
++    }
++    event.ident = set;
++  }
++#endif
+   event.filter = EVFILT_MACHPORT;
+   event.flags = EV_ADD;
+   int rv = ChangeOneEvent(kqueue_, &event);
+   if (rv < 0) {
+     DPLOG(ERROR) << "kevent64";
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++    if (set != MACH_PORT_NULL) {
++      mach_port_move_member(mach_task_self(), port, MACH_PORT_NULL);
++      mach_port_mod_refs(mach_task_self(), set, MACH_PORT_RIGHT_PORT_SET, -1);
++    }
++#endif
+     return false;
+   }
+   ++event_count_;
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (set != MACH_PORT_NULL) {
++    port_sets_[port] = set;
++    set_ports_[set] = port;
++  }
++#endif
+ 
+   controller->Init(weak_factory_.GetWeakPtr(), port, delegate);
+   port_controllers_.AddWithID(controller, port);
+@@ -357,10 +414,26 @@ bool MessagePumpKqueue::StopWatchingMachPort(
+ 
+   kevent64_s event{};
+   event.ident = port;
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  mach_port_t set = MACH_PORT_NULL;
++  if (auto it = port_sets_.find(port); it != port_sets_.end()) {
++    set = it->second;
++    port_sets_.erase(it);
++    set_ports_.erase(set);
++    event.ident = set;
++  }
++#endif
+   event.filter = EVFILT_MACHPORT;
+   event.flags = EV_DELETE;
+   --event_count_;
+   int rv = ChangeOneEvent(kqueue_, &event);
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (set != MACH_PORT_NULL) {
++    // (The port may be gone already: then it left the set with it.)
++    mach_port_move_member(mach_task_self(), port, MACH_PORT_NULL);
++    mach_port_mod_refs(mach_task_self(), set, MACH_PORT_RIGHT_PORT_SET, -1);
++  }
++#endif
+   if (rv < 0) {
+     DPLOG(ERROR) << "kevent64";
+     return false;
+@@ -481,6 +554,19 @@ bool MessagePumpKqueue::ProcessEvents(Delegate* delegate, size_t count) {
+     } else if (event->filter == EVFILT_MACHPORT) {
+       // WatchMachReceivePort() originally sets event->ident from a mach_port_t.
+       mach_port_t port = static_cast<mach_port_t>(event->ident);
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++      mach_port_t set = MACH_PORT_NULL;
++      if (port_sets_only_) {
++        auto it = set_ports_.find(port);
++        if (it == set_ports_.end()) {
++          continue;  // (Stopped watching by some other work callout.)
++        }
++        set = port;
++        port = it->second;
++        // Out of its set while its watcher receives.
++        mach_port_move_member(mach_task_self(), port, MACH_PORT_NULL);
++      }
++#endif
+       if (port == wakeup_.get()) {
+         // The wakeup event has been received, do not treat this as "doing
+         // work", this just wakes up the pump.
+@@ -496,6 +582,17 @@ bool MessagePumpKqueue::ProcessEvents(Delegate* delegate, size_t count) {
+         auto scoped_do_work_item = delegate->BeginWorkItem();
+         controller->watcher()->OnMachMessageReceived(port);
+       }
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++      // Back in its set, if still watched (and there).
++      if (set != MACH_PORT_NULL && set_ports_.count(set)) {
++        mach_port_move_member(mach_task_self(), port, set);
++      }
++#endif
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++    } else if (event->filter == EVFILT_USER) {
++      // The wakeup (see port_sets_only_): not work.
++      continue;
++#endif
+     } else if (event->filter == EVFILT_TIMER) {
+       // The wakeup timer fired.
+ #if DCHECK_IS_ON()
+diff --git a/base/message_loop/message_pump_kqueue.h b/base/message_loop/message_pump_kqueue.h
+index 5417ede..02d383f 100644
+--- a/base/message_loop/message_pump_kqueue.h
++++ b/base/message_loop/message_pump_kqueue.h
+@@ -9,6 +9,7 @@
+ #include <stdint.h>
+ #include <sys/event.h>
+ 
++#include <map>
+ #include <vector>
+ 
+ #include "base/apple/scoped_mach_port.h"
+@@ -19,6 +20,7 @@
+ #include "base/memory/weak_ptr.h"
+ #include "base/message_loop/message_pump.h"
+ #include "base/message_loop/watchable_io_message_pump_posix.h"
++#include "build/blink_buildflags.h"
+ 
+ namespace base {
+ 
+@@ -193,6 +195,19 @@ class BASE_EXPORT MessagePumpKqueue : public MessagePump,
+   // is always at least |event_count_|-sized.
+   std::vector<kevent64_s> events_{event_count_};
+ 
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  // Before iOS 9 a kqueue watches Mach port sets only, not ports
++  // (EVFILT_MACHPORT; the kernel answers ENOTSUP). Where that is so, the pump
++  // is woken by a user event (EVFILT_USER) instead of a message to |wakeup_|,
++  // and each watched port is in a port set of its own, which the kqueue
++  // watches; the port is out of its set while its watcher receives (a port
++  // in a set cannot be received from).
++  bool port_sets_only_ = false;
++  // Each watched port's set, and each set's port.
++  std::map<mach_port_t, mach_port_t> port_sets_;
++  std::map<mach_port_t, mach_port_t> set_ports_;
++#endif
++
+   WeakPtrFactory<MessagePumpKqueue> weak_factory_;
+ };
+ 

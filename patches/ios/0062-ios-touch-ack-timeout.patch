@@ -1,0 +1,18 @@
+diff --git a/components/input/input_router_config_helper.cc b/components/input/input_router_config_helper.cc
+index 4dd9ab1..1c48dd2 100644
+--- a/components/input/input_router_config_helper.cc
++++ b/components/input/input_router_config_helper.cc
+@@ -17,8 +17,11 @@ PassthroughTouchEventQueue::Config CreateTouchEventQueueConfig(
+     scoped_refptr<base::SingleThreadTaskRunner> task_runner) {
+   PassthroughTouchEventQueue::Config config;
+ 
+-#if BUILDFLAG(IS_ANDROID)
+-  // For historical reasons only Android enables the touch ack timeout.
++#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
++  // For historical reasons only Android enables the touch ack timeout. iOS
++  // too (Venetium's, on devices whose pages' main thread is busy for
++  // seconds): a touch its page does not answer in time scrolls anyway, as on
++  // Android.
+   config.touch_ack_timeout_supported = true;
+ #else
+   config.touch_ack_timeout_supported = false;

@@ -1,0 +1,88 @@
+diff --git a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+index 5465cc4..67478fa 100644
+--- a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
++++ b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+@@ -128,8 +128,12 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+   if (self) {
+     _view = view;
+     _extendedTextInputTraits = [[IOSExtendedTextInputTraits alloc] init];
+-    text_interaction_ = [[BETextInteraction alloc] init];
+-    [self addInteraction:text_interaction_];
++    // BrowserEngineKit's text interaction (iOS 17.4); before it, text input
++    // comes through UITextInput, which this view also is.
++    if (@available(iOS 17.4, *)) {
++      text_interaction_ = [[BETextInteraction alloc] init];
++      [self addInteraction:text_interaction_];
++    }
+     self.multipleTouchEnabled = YES;
+     self.autoresizingMask =
+         UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+@@ -157,23 +161,41 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+   return _inputAccessoryContainerView;
+ }
+ 
++// The keyboard's accessory buttons: SF Symbols from iOS 13, titles before.
++- (UIBarButtonItem*)accessoryButton:(NSString*)symbol
++                              title:(NSString*)title
++                             action:(SEL)action {
++  if (@available(iOS 13, *)) {
++    return [[UIBarButtonItem alloc]
++        initWithImage:[UIImage systemImageNamed:symbol]
++                style:UIBarButtonItemStylePlain
++               target:self
++               action:action];
++  }
++  return [[UIBarButtonItem alloc] initWithTitle:title
++                                          style:UIBarButtonItemStyleBordered
++                                         target:self
++                                         action:action];
++}
++
+ - (void)initializeInputAccessory {
+-  _previousAccessoryButton = [[UIBarButtonItem alloc]
+-      initWithImage:[UIImage systemImageNamed:kPreviousAccessoryImageName]
+-              style:UIBarButtonItemStylePlain
+-             target:self
+-             action:@selector(handlePreviousAccessoryAction)];
++  _previousAccessoryButton =
++      [self accessoryButton:kPreviousAccessoryImageName
++                      title:@"\u2039"
++                     action:@selector(handlePreviousAccessoryAction)];
+   _previousAccessoryButton.accessibilityLabel =
+       l10n_util::GetNSString(IDS_ACCNAME_PREVIOUS);
+-  _nextAccessoryButton = [[UIBarButtonItem alloc]
+-      initWithImage:[UIImage systemImageNamed:kNextAccessoryImageName]
+-              style:UIBarButtonItemStylePlain
+-             target:self
+-             action:@selector(handleNextAccessoryAction)];
++  _nextAccessoryButton =
++      [self accessoryButton:kNextAccessoryImageName
++                      title:@"\u203A"
++                     action:@selector(handleNextAccessoryAction)];
+   _nextAccessoryButton.accessibilityLabel =
+       l10n_util::GetNSString(IDS_ACCNAME_NEXT);
+ 
+-  if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
++  // (The iPad's shortcut bar is iOS 9's; before it the iPad gets the
++  // toolbar, as the iPhone does.)
++  if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad &&
++      [self respondsToSelector:@selector(inputAssistantItem)]) {
+     UIBarButtonItemGroup* navigationGroup =
+         [[UIBarButtonItemGroup alloc] initWithBarButtonItems:@[
+           _previousAccessoryButton, _nextAccessoryButton
+@@ -199,11 +221,10 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+       initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace
+                            target:nil
+                            action:nil];
+-  UIBarButtonItem* doneButton = [[UIBarButtonItem alloc]
+-      initWithImage:[UIImage systemImageNamed:kDoneAccessoryImageName]
+-              style:UIBarButtonItemStylePlain
+-             target:self
+-             action:@selector(hideKeyboard)];
++  UIBarButtonItem* doneButton =
++      [self accessoryButton:kDoneAccessoryImageName
++                      title:@"Done"
++                     action:@selector(hideKeyboard)];
+   doneButton.accessibilityLabel = l10n_util::GetNSString(IDS_DONE);
+ 
+   toolbar.items = @[

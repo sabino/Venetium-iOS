@@ -1,0 +1,152 @@
+diff --git a/content/gpu/BUILD.gn b/content/gpu/BUILD.gn
+index 3a31d22..10eadef 100644
+--- a/content/gpu/BUILD.gn
++++ b/content/gpu/BUILD.gn
+@@ -114,6 +114,11 @@ target(link_target_type, "gpu_sources") {
+     deps += [ "//components/metal_util" ]
+   }
+ 
++  if (is_ios) {
++    sources += [ "in_process_gpu_thread_ios.mm" ]
++    frameworks = [ "UIKit.framework" ]
++  }
++
+   if (use_ozone) {
+     deps += [ "//ui/ozone" ]
+   }
+diff --git a/content/gpu/in_process_gpu_thread.cc b/content/gpu/in_process_gpu_thread.cc
+index 884a8a4..a984c0a 100644
+--- a/content/gpu/in_process_gpu_thread.cc
++++ b/content/gpu/in_process_gpu_thread.cc
+@@ -121,6 +121,10 @@ void InProcessGpuThread::Init() {
+   child_thread->Init(base::TimeTicks::Now());
+ 
+   gpu_process_->set_main_thread(child_thread);
++
++#if BUILDFLAG(IS_IOS)
++  PauseInBackground();
++#endif
+ }
+ 
+ void InProcessGpuThread::CleanUp() {
+diff --git a/content/gpu/in_process_gpu_thread.h b/content/gpu/in_process_gpu_thread.h
+index a97445d..c9ce4f8 100644
+--- a/content/gpu/in_process_gpu_thread.h
++++ b/content/gpu/in_process_gpu_thread.h
+@@ -47,6 +47,13 @@ class InProcessGpuThread : public base::Thread {
+ #endif
+ };
+ 
++#if BUILDFLAG(IS_IOS)
++// Has the calling thread (the GPU thread) parked, its work finished, while the
++// app is in the background, where iOS stops an app that gives OpenGL ES work
++// (in_process_gpu_thread_ios.mm).
++void PauseInBackground();
++#endif
++
+ CONTENT_EXPORT base::Thread* CreateInProcessGpuThread(
+     const InProcessChildThreadParams& params,
+     const gpu::GpuPreferences& gpu_preferences);
+diff --git a/content/gpu/in_process_gpu_thread_ios.mm b/content/gpu/in_process_gpu_thread_ios.mm
+new file mode 100644
+index 0000000..7217945
+--- /dev/null
++++ b/content/gpu/in_process_gpu_thread_ios.mm
+@@ -0,0 +1,97 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "content/gpu/in_process_gpu_thread.h"
++
++#import <UIKit/UIKit.h>
++
++#include <chrono>
++#include <condition_variable>
++#include <mutex>
++
++#include "base/functional/bind.h"
++#include "base/logging.h"
++#include "base/no_destructor.h"
++#include "base/task/single_thread_task_runner.h"
++#include "ui/gl/gl_bindings.h"
++#include "ui/gl/gl_context.h"
++#include "ui/gl/gl_implementation.h"
++
++namespace content {
++
++namespace {
++
++// How long the main thread waits, as the app enters the background, for the
++// GPU thread to end the task it is in and park.
++constexpr auto kParkTimeout = std::chrono::seconds(2);
++
++struct BackgroundGate {
++  std::mutex lock;
++  std::condition_variable changed;
++  bool background = false;
++  bool parked = false;
++};
++
++BackgroundGate& Gate() {
++  static base::NoDestructor<BackgroundGate> gate;
++  return *gate;
++}
++
++// On the GPU thread: its work so far done by the GPU, it waits for the app to
++// be in the foreground again.
++void Park() {
++  if (gl::GLContext::GetCurrent()) {
++    glFinish();
++  }
++  BackgroundGate& gate = Gate();
++  std::unique_lock<std::mutex> hold(gate.lock);
++  gate.parked = true;
++  gate.changed.notify_all();
++  gate.changed.wait(hold, [&gate] { return !gate.background; });
++  gate.parked = false;
++}
++
++}  // namespace
++
++void PauseInBackground() {
++  // OpenGL ES's driver kills an app that gives it work in the background
++  // (gpus_ReturnNotPermittedKillClient); Metal refuses the work itself.
++  if (gl::GetGLImplementation() != gl::kGLImplementationEGLANGLE ||
++      gl::GetANGLEImplementation() != gl::ANGLEImplementation::kOpenGLES) {
++    return;
++  }
++  scoped_refptr<base::SingleThreadTaskRunner> gpu_thread =
++      base::SingleThreadTaskRunner::GetCurrentDefault();
++  NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
++  // (Both are posted on the main thread, where these then run.)
++  [center addObserverForName:UIApplicationDidEnterBackgroundNotification
++                      object:nil
++                       queue:nil
++                  usingBlock:^(NSNotification*) {
++                    BackgroundGate& gate = Gate();
++                    std::unique_lock<std::mutex> hold(gate.lock);
++                    if (gate.background) {
++                      return;
++                    }
++                    gate.background = true;
++                    gpu_thread->PostTask(FROM_HERE, base::BindOnce(&Park));
++                    // The app has the GPU until this returns.
++                    if (!gate.changed.wait_for(hold, kParkTimeout, [&gate] {
++                          return gate.parked;
++                        })) {
++                      LOG(WARNING) << "The GPU thread is not parked yet.";
++                    }
++                  }];
++  [center addObserverForName:UIApplicationWillEnterForegroundNotification
++                      object:nil
++                       queue:nil
++                  usingBlock:^(NSNotification*) {
++                    BackgroundGate& gate = Gate();
++                    std::lock_guard<std::mutex> hold(gate.lock);
++                    gate.background = false;
++                    gate.changed.notify_all();
++                  }];
++}
++
++}  // namespace content

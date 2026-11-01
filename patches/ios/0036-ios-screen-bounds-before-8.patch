@@ -1,0 +1,37 @@
+diff --git a/ui/display/ios/screen_ios.mm b/ui/display/ios/screen_ios.mm
+index f6ccc96..c22e0b9 100644
+--- a/ui/display/ios/screen_ios.mm
++++ b/ui/display/ios/screen_ios.mm
+@@ -46,6 +46,13 @@ class ScreenNotification {
+                       selector:@selector(mainScreenChanged)
+                           name:UIWindowDidBecomeKeyNotification
+                         object:nil];
++#if !BUILDFLAG(IS_IOS_TVOS)
++    // (The interface turned: what the screen's bounds follow before iOS 8.)
++    [defaultCenter addObserver:self
++                      selector:@selector(mainScreenChanged)
++                          name:UIApplicationDidChangeStatusBarOrientationNotification
++                        object:nil];
++#endif
+   }
+ 
+   return self;
+@@ -107,7 +114,17 @@ class ScreenIos : public ScreenBase, public ScreenNotification {
+     }
+ 
+     const int64_t display_id = 0;
+-    Display display(display_id, gfx::Rect(screen.bounds));
++    CGRect bounds = screen.bounds;
++#if !BUILDFLAG(IS_IOS_TVOS)
++    // Before iOS 8 a screen's bounds are portrait's, whatever the interface's
++    // orientation: turned here, as iOS 8 and later turn them.
++    if (![screen respondsToSelector:@selector(coordinateSpace)] &&
++        UIInterfaceOrientationIsLandscape(
++            [UIApplication sharedApplication].statusBarOrientation)) {
++      bounds = CGRectMake(0, 0, bounds.size.height, bounds.size.width);
++    }
++#endif
++    Display display(display_id, gfx::Rect(bounds));
+     CGFloat scale = [screen scale];
+ 
+     if (Display::HasForceDeviceScaleFactor()) {

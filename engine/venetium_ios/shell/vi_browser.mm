@@ -1,0 +1,2286 @@
+// Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+
+#import "venetium_ios/shell/vi_browser.h"
+
+#import <QuartzCore/QuartzCore.h>
+
+#include <algorithm>
+#include <memory>
+#include <set>
+
+#include "base/apple/scoped_cftyperef.h"
+#include "base/functional/bind.h"
+#include "base/strings/sys_string_conversions.h"
+#include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
+#include "components/viz/common/frame_sinks/copy_output_result.h"
+#include "content/public/browser/browser_context.h"
+#include "content/public/browser/browsing_data_remover.h"
+#include "content/public/browser/host_zoom_map.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
+#include "content/public/browser/navigation_handle.h"
+#include "content/public/browser/reload_type.h"
+#include "content/public/browser/render_widget_host_view.h"
+#include "content/public/browser/ssl_status.h"
+#include "content/public/browser/storage_partition.h"
+#include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_observer.h"
+#include "content/public/common/page_type.h"
+#include "content/public/common/stop_find_action.h"
+#include "content/shell/browser/shell.h"
+#include "venetium_ios/shell/vi_ad_block.h"
+#include "venetium_ios/shell/vi_error_page.h"
+#include "net/cert/cert_status_flags.h"
+#include "services/network/public/mojom/network_context.mojom.h"
+#include "skia/ext/skia_utils_ios.h"
+#include "third_party/blink/public/common/page/page_zoom.h"
+#include "third_party/blink/public/common/renderer_preferences/renderer_preferences.h"
+#include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
+#include "third_party/blink/public/mojom/frame/find_in_page.mojom.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/size.h"
+#include "url/gurl.h"
+#import "venetium_ios/shell/vi_browser_parts.h"
+#import "venetium_ios/shell/vi_icons.h"
+#import "venetium_ios/shell/vi_store.h"
+#import "venetium_ios/shell/vi_strings.h"
+
+namespace {
+
+// Chrome for Android's toolbar is 56 dp; a phone of 320 points has less
+// room, as iOS's bars of 44 have.
+constexpr CGFloat kToolbarHeight = 48;
+constexpr CGFloat kFieldHeight = 36;
+constexpr CGFloat kProgressHeight = 2.5;
+constexpr CGFloat kIconSize = 24;
+
+// "Hide the toolbar when scrolling": how far a page scrolls one way before
+// the toolbar goes or comes back, and how long after it moved the page's
+// offset is not heeded (the page's view changed its size, and a page at its
+// end scrolls back by as much).
+constexpr CGFloat kToolbarSlideDistance = 32;
+constexpr NSTimeInterval kToolbarSlideSettle = 0.4;
+
+// Pages kept open at once, the selected tab's among them (the others close
+// theirs, oldest first: vi_browser.h): one on a device of 256 MB (an iPad
+// 1's), two on one of 512 MB (an iPad 2's, an iPhone 4's), three on one of
+// more.
+NSUInteger MaxLiveTabs() {
+  static const NSUInteger max_live_tabs = [] {
+    unsigned long long memory = [NSProcessInfo processInfo].physicalMemory;
+    return memory <= 384ull * 1024 * 1024   ? 1u
+           : memory <= 768ull * 1024 * 1024 ? 2u
+                                            : 3u;
+  }();
+  return max_live_tabs;
+}
+
+// "Desktop site": Chrome's on a Mac.
+constexpr char kDesktopUserAgent[] =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
+
+// An iPad's width, or a phone's on its side past 600 points: room for
+// Forward, Reload and a new tab button too.
+BOOL IsWide(CGFloat width) {
+  return width >= 600;
+}
+
+CGFloat ButtonWidth(CGFloat width) {
+  return IsWide(width) ? 48 : 44;
+}
+
+NSString* SpecOf(const GURL& url) {
+  return base::SysUTF8ToNSString(url.spec());
+}
+
+// A site of a URL, as "Desktop site" remembers it.
+NSString* SiteOf(const GURL& url) {
+  std::string host(url.host());
+  if (host.rfind("www.", 0) == 0) {
+    host = host.substr(4);
+  }
+  return base::SysUTF8ToNSString(host);
+}
+
+// What one reads in the address bar: no scheme, no "www.", no lone slash.
+NSString* DisplayURL(NSString* url) {
+  NSString* text = url;
+  if ([text isEqualToString:@"about:blank"]) {
+    return @"";
+  }
+  for (NSString* scheme in @[ @"https://", @"http://" ]) {
+    if ([text hasPrefix:scheme]) {
+      text = [text substringFromIndex:scheme.length];
+      break;
+    }
+  }
+  if ([text hasPrefix:@"www."]) {
+    text = [text substringFromIndex:4];
+  }
+  NSRange slash = [text rangeOfString:@"/"];
+  if (slash.location != NSNotFound && slash.location == text.length - 1) {
+    text = [text substringToIndex:text.length - 1];
+  }
+  // (A Russian Wikipedia's path in its letters, not %D0%97...)
+  return [text stringByReplacingPercentEscapesUsingEncoding:
+                   NSUTF8StringEncoding]
+             ?: text;
+}
+
+// The address bar's text: an address (with a scheme, or a word with a dot
+// and no space), else a search of the chosen engine.
+BOOL LooksLikeAddress(NSString* text) {
+  if ([text rangeOfString:@" "].location != NSNotFound) {
+    return NO;
+  }
+  GURL url(base::SysNSStringToUTF8(text));
+  if (url.is_valid() && url.has_scheme() &&
+      [text rangeOfString:@":"].location != NSNotFound &&
+      (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile() ||
+       url.SchemeIs("about") || url.SchemeIs("data"))) {
+    return YES;
+  }
+  return [text rangeOfString:@"."].location != NSNotFound ||
+         [text hasPrefix:@"localhost"];
+}
+
+GURL URLForText(NSString* text) {
+  text = [text stringByTrimmingCharactersInSet:
+                   [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (LooksLikeAddress(text)) {
+    GURL url(base::SysNSStringToUTF8(text));
+    if (url.is_valid() && url.has_scheme() &&
+        [text rangeOfString:@"://"].location != NSNotFound) {
+      return url;
+    }
+    if (url.is_valid() && (url.SchemeIs("about") || url.SchemeIs("data"))) {
+      return url;
+    }
+    GURL http(base::SysNSStringToUTF8([@"http://" stringByAppendingString:text]));
+    if (http.is_valid()) {
+      return http;
+    }
+  }
+  return GURL(base::SysNSStringToUTF8(
+      [[VIStore sharedStore] searchURLForQuery:text]));
+}
+
+UIView* PageView(content::Shell* shell) {
+  return shell->web_contents()->GetNativeView().Get();
+}
+
+}  // namespace
+
+// What the tabs' observers tell the browser.
+@interface VIBrowserController (Tabs)
+- (void)tabChanged:(VITab*)tab;
+- (void)tabStartedNavigation:(VITab*)tab;
+@end
+
+namespace {
+
+// A tab's page: its progress, navigations (into the history), title and
+// security; and which pages ask for a site's desktop pages.
+class TabObserver : public content::WebContentsObserver {
+ public:
+  TabObserver(content::WebContents* contents, VITab* tab)
+      : content::WebContentsObserver(contents), tab_(tab) {}
+
+  void LoadProgressChanged(double progress) override {
+    tab_.progress = progress;
+    Changed();
+  }
+
+  void DidStartNavigation(content::NavigationHandle* handle) override {
+    if (!handle->IsInPrimaryMainFrame() || handle->IsSameDocument()) {
+      return;
+    }
+    handle->SetIsOverridingUserAgent(
+        [[VIStore sharedStore] desktopForHost:SiteOf(handle->GetURL())]);
+    if (VITab* tab = tab_) {
+      [[VIBrowserController sharedController] tabStartedNavigation:tab];
+    }
+  }
+
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame() && handle->HasCommitted() &&
+        !handle->IsErrorPage() && handle->GetURL().SchemeIsHTTPOrHTTPS()) {
+      [[VIStore sharedStore]
+          addVisit:SpecOf(handle->GetURL())
+             title:base::SysUTF16ToNSString(web_contents()->GetTitle())];
+    }
+    Changed();
+  }
+
+  void TitleWasSet(content::NavigationEntry* entry) override {
+    if (entry &&
+        entry == web_contents()->GetController().GetLastCommittedEntry()) {
+      [[VIStore sharedStore] setTitle:base::SysUTF16ToNSString(entry->GetTitle())
+                               forURL:SpecOf(entry->GetURL())];
+    }
+    Changed();
+  }
+
+  void DidChangeVisibleSecurityState() override { Changed(); }
+
+  // An error page's buttons (vi_error_page.h): only an error page of the
+  // tab's main frame is listened to, and a certificate's exception is only
+  // ever for the address that page failed to load.
+  void OnDidAddMessageToConsole(
+      content::RenderFrameHost* frame,
+      blink::mojom::ConsoleMessageLevel level,
+      const std::u16string& message,
+      int32_t line,
+      const std::u16string& source,
+      const std::optional<std::u16string>& stack) override {
+    if (!frame->IsErrorDocument() || !frame->IsInPrimaryMainFrame()) {
+      return;
+    }
+    std::string text = base::UTF16ToUTF8(message);
+    if (text.rfind(venetium::kErrorPageMessagePrefix, 0) != 0) {
+      return;
+    }
+    std::string what =
+        text.substr(strlen(venetium::kErrorPageMessagePrefix));
+    GURL url = frame->GetLastCommittedURL();
+    if ((what == "cert-proceed" || what == "cert-always") &&
+        url.SchemeIs(url::kHttpsScheme)) {
+      venetium::AllowCertificateErrorsFor(url, what == "cert-always");
+      web_contents()->GetController().Reload(content::ReloadType::NORMAL,
+                                             false);
+    } else if (what == "back") {
+      if (VITab* tab = tab_) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+          VIBrowserController* browser =
+              [VIBrowserController sharedController];
+          // (Back to the page before, else to the new tab page.)
+          if (browser.selectedTab == tab) {
+            if (tab.canGoBack) {
+              [browser goBack];
+            } else {
+              [browser goHome];
+            }
+          }
+        });
+      }
+    }
+  }
+  void DidStartLoading() override { Changed(); }
+  void DidStopLoading() override { Changed(); }
+
+ private:
+  void Changed() {
+    if (VITab* tab = tab_) {
+      [[VIBrowserController sharedController] tabChanged:tab];
+    }
+  }
+
+  __weak VITab* tab_;
+};
+
+}  // namespace
+
+@implementation VITab {
+  std::unique_ptr<TabObserver> _observer;
+}
+
+@synthesize shell = _shell;
+@synthesize url = _url;
+@synthesize title = _title;
+@synthesize thumbnail = _thumbnail;
+@synthesize ntp = _ntp;
+@synthesize fromNTP = _fromNTP;
+@synthesize loading = _loading;
+@synthesize canGoBack = _canGoBack;
+@synthesize canGoForward = _canGoForward;
+@synthesize secure = _secure;
+@synthesize progress = _progress;
+@synthesize lastShown = _lastShown;
+
+- (instancetype)init {
+  if ((self = [super init])) {
+    _url = @"";
+    _title = @"";
+  }
+  return self;
+}
+
+- (NSString*)displayTitle {
+  if (_ntp || !_url.length || [_url isEqualToString:@"about:blank"]) {
+    return L(@"New tab");
+  }
+  return _title.length ? _title : DisplayURL(_url);
+}
+
+- (void)observe {
+  _observer = _shell ? std::make_unique<TabObserver>(_shell->web_contents(),
+                                                     self)
+                     : nullptr;
+}
+
+- (void)stopObserving {
+  _observer.reset();
+}
+
+@end
+
+// --- The tab count button ---------------------------------------------------
+
+// The number of tabs in a rounded square, as Chrome for Android's tab
+// switcher button (":D" for a hundred and more, as its).
+@interface VITabCountButton : UIButton
+@property(nonatomic, assign) NSUInteger count;
+@property(nonatomic, strong) UIColor* color;
+@end
+
+@implementation VITabCountButton {
+  UIView* _box;
+  UILabel* _number;
+}
+
+@synthesize count = _count;
+@synthesize color = _color;
+
+- (instancetype)initWithFrame:(CGRect)frame {
+  if ((self = [super initWithFrame:frame])) {
+    _box = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 19, 19)];
+    _box.layer.borderWidth = 2;
+    _box.layer.cornerRadius = 4;
+    _box.userInteractionEnabled = NO;
+    [self addSubview:_box];
+    _number = [[UILabel alloc] initWithFrame:_box.bounds];
+    _number.backgroundColor = [UIColor clearColor];
+    _number.textAlignment = NSTextAlignmentCenter;
+    _number.adjustsFontSizeToFitWidth = YES;
+    [_box addSubview:_number];
+  }
+  return self;
+}
+
+- (void)setCount:(NSUInteger)count {
+  _count = count;
+  _number.text = count >= 100
+                     ? @":D"
+                     : [NSString stringWithFormat:@"%lu",
+                                                  (unsigned long)count];
+  _number.font = [UIFont boldSystemFontOfSize:count >= 10 ? 10 : 12];
+}
+
+- (void)setColor:(UIColor*)color {
+  _color = color;
+  _box.layer.borderColor = color.CGColor;
+  _number.textColor = color;
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  _box.center = CGPointMake(floor(self.bounds.size.width / 2),
+                            floor(self.bounds.size.height / 2));
+}
+
+@end
+
+// --- The new tab page -------------------------------------------------------
+
+// Venetium's name, a search box (the address bar's, focused) and the sites
+// visited most, as Chrome for Android's new tab page has Google's.
+@interface VINewTabPage : UIScrollView
+- (instancetype)initWithBrowser:(VIBrowserController*)browser;
+- (void)reload;
+@end
+
+@interface VIBrowserController (NewTabPage)
+- (void)focusAddressBar;
+@end
+
+@implementation VINewTabPage {
+  __weak VIBrowserController* _browser;
+  UILabel* _logo;
+  UIButton* _search;
+  UIImageView* _searchIcon;
+  UILabel* _searchText;
+  NSMutableArray* _tiles;
+  NSArray* _pages;
+}
+
+- (instancetype)initWithBrowser:(VIBrowserController*)browser {
+  if ((self = [super initWithFrame:CGRectZero])) {
+    _browser = browser;
+    self.alwaysBounceVertical = YES;
+    _logo = [[UILabel alloc] init];
+    _logo.text = @"Venetium";
+    _logo.font = [UIFont fontWithName:@"HelveticaNeue-Light" size:44]
+                     ?: [UIFont systemFontOfSize:44];
+    _logo.textAlignment = NSTextAlignmentCenter;
+    _logo.backgroundColor = [UIColor clearColor];
+    [self addSubview:_logo];
+    _search = [UIButton buttonWithType:UIButtonTypeCustom];
+    _search.layer.cornerRadius = 23;
+    [_search addTarget:self
+                  action:@selector(searchTapped)
+        forControlEvents:UIControlEventTouchUpInside];
+    _searchIcon = [[UIImageView alloc] init];
+    [_search addSubview:_searchIcon];
+    _searchText = [[UILabel alloc] init];
+    _searchText.font = [UIFont systemFontOfSize:16];
+    _searchText.backgroundColor = [UIColor clearColor];
+    [_search addSubview:_searchText];
+    [self addSubview:_search];
+    _tiles = [NSMutableArray array];
+  }
+  return self;
+}
+
+- (void)searchTapped {
+  [_browser focusAddressBar];
+}
+
+// A tile's tag is its page's index; its labels' tags are these (not 1 and
+// 2: viewWithTag: finds the tile itself first, the tiles of pages 1 and 2
+// then took their labels' frames).
+constexpr NSInteger kTileLetterTag = 1001;
+constexpr NSInteger kTileNameTag = 1002;
+
+- (void)tileTapped:(UIButton*)tile {
+  VIPage* page = [_pages objectAtIndex:tile.tag];
+  [_browser navigateToText:page.url];
+}
+
+- (void)reload {
+  VIPalette* palette = [VIPalette current];
+  self.backgroundColor = palette.toolbar;
+  _logo.textColor = palette.text;
+  _search.backgroundColor = palette.field;
+  _searchIcon.image = VIIconImage(VIIconSearch, 20, palette.icon);
+  _searchText.text = L(@"Search or type web address");
+  _searchText.textColor = palette.secondaryText;
+  for (UIView* tile in _tiles) {
+    [tile removeFromSuperview];
+  }
+  [_tiles removeAllObjects];
+  _pages = [[VIStore sharedStore] mostVisited:8];
+  for (NSUInteger i = 0; i < _pages.count; ++i) {
+    VIPage* page = [_pages objectAtIndex:i];
+    // (The site's letter: not www.'s or a mobile site's m.)
+    NSString* host = [[NSURL URLWithString:page.url] host] ?: page.url;
+    for (NSString* prefix in @[ @"www.", @"m." ]) {
+      if ([host hasPrefix:prefix]) {
+        host = [host substringFromIndex:prefix.length];
+      }
+    }
+    UIButton* tile = [UIButton buttonWithType:UIButtonTypeCustom];
+    tile.tag = i;
+    [tile addTarget:self
+                  action:@selector(tileTapped:)
+        forControlEvents:UIControlEventTouchUpInside];
+    UILabel* letter = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 48, 48)];
+    letter.tag = kTileLetterTag;
+    letter.text = host.length ? [[host substringToIndex:1] uppercaseString]
+                              : @"?";
+    letter.font = [UIFont boldSystemFontOfSize:20];
+    letter.textAlignment = NSTextAlignmentCenter;
+    letter.textColor = palette.accent;
+    letter.backgroundColor = palette.field;
+    letter.layer.cornerRadius = 24;
+    letter.clipsToBounds = YES;
+    letter.userInteractionEnabled = NO;
+    [tile addSubview:letter];
+    UILabel* name = [[UILabel alloc] init];
+    name.tag = kTileNameTag;
+    name.text = page.title.length ? page.title : host;
+    name.font = [UIFont systemFontOfSize:12];
+    name.textAlignment = NSTextAlignmentCenter;
+    name.textColor = palette.text;
+    name.backgroundColor = [UIColor clearColor];
+    name.userInteractionEnabled = NO;
+    [tile addSubview:name];
+    [self addSubview:tile];
+    [_tiles addObject:tile];
+  }
+  [self setNeedsLayout];
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  CGFloat width = self.bounds.size.width;
+  CGFloat column = MIN(width - 32, 560);
+  CGFloat left = floor((width - column) / 2);
+  CGFloat y = IsWide(width) ? 96 : 48;
+  _logo.frame = CGRectMake(left, y, column, 56);
+  y += 56 + 28;
+  _search.frame = CGRectMake(left, y, column, 46);
+  _searchIcon.frame = CGRectMake(16, 13, 20, 20);
+  _searchText.frame = CGRectMake(48, 0, column - 60, 46);
+  y += 46 + 32;
+  const NSUInteger perRow = 4;
+  CGFloat tileWidth = floor(column / perRow);
+  for (NSUInteger i = 0; i < _tiles.count; ++i) {
+    UIButton* tile = [_tiles objectAtIndex:i];
+    tile.frame = CGRectMake(left + (i % perRow) * tileWidth,
+                            y + (i / perRow) * 96, tileWidth, 88);
+    [tile viewWithTag:kTileLetterTag].frame =
+        CGRectMake(floor((tileWidth - 48) / 2), 4, 48, 48);
+    [tile viewWithTag:kTileNameTag].frame =
+        CGRectMake(4, 58, tileWidth - 8, 20);
+  }
+  NSUInteger rows = (_tiles.count + perRow - 1) / perRow;
+  self.contentSize = CGSizeMake(width, y + rows * 96 + 24);
+}
+
+@end
+
+// --- The browser ------------------------------------------------------------
+
+// The status bar over |view|: none before iOS 7, nor on iOS 7 for an app of
+// an older SDK (Venetium is linked for iOS 5, and iOS 7 then keeps the bar
+// out of its window, black, as iOS 6 did); 20 points for an app iOS 7 runs
+// under the bar. Where the bar is, then, not which iOS this is.
+CGFloat VIStatusBarInset(UIView* view) {
+  UIApplication* application = [UIApplication sharedApplication];
+  if (!view.window || application.statusBarHidden) {
+    return 0;
+  }
+  CGRect bar = [view convertRect:application.statusBarFrame fromView:nil];
+  CGRect over = CGRectIntersection(bar, view.bounds);
+  if (CGRectIsNull(over) || over.size.width <= 0 || over.size.height <= 0) {
+    return 0;
+  }
+  return MIN(over.size.width, over.size.height);
+}
+
+@interface VIBrowserController () <UITextFieldDelegate,
+                                   UITableViewDataSource,
+                                   UITableViewDelegate> {
+  UIWindow* _window;
+  NSMutableArray* _tabs;
+  VITab* _selected;
+  // content_shell's window of start (vi_main.cc gives it about:blank), never
+  // shown: while it is there, closing a tab never quits.
+  content::Shell* _blank;
+  // The tab whose window is being made.
+  __weak VITab* _adopting;
+  // Windows the browser closes (not their pages).
+  std::set<content::Shell*> _closing;
+  BOOL _restored;
+  GURL _pendingURL;
+  BOOL _saveScheduled;
+
+  UIView* _toolbar;
+  UIView* _divider;
+  UIView* _progress;
+  UIButton* _back;
+  UIButton* _forward;
+  UIButton* _reload;
+  UIButton* _home;
+  UIButton* _newTab;
+  UIButton* _menu;
+  UIButton* _cancel;
+  VITabCountButton* _tabsButton;
+  UIView* _field;
+  UIImageView* _fieldIcon;
+  UITextField* _address;
+  UIView* _content;
+  VINewTabPage* _ntp;
+  UITableView* _suggestions;
+  NSArray* _suggestionItems;
+  UIView* _findBar;
+  UITextField* _findText;
+  UILabel* _findCount;
+  int _findRequest;
+  VITabGrid* _grid;
+  UIView* _notice;
+  UILabel* _noticeText;
+
+  BOOL _editing;
+  BOOL _finding;
+  BOOL _fullscreen;
+  CGFloat _keyboardHeight;
+
+  // "Hide the toolbar when scrolling": the toolbar slid away; the user
+  // scrolls the selected page (from its gesture's start to its fling's
+  // end), how far one way, from where, and when the toolbar last moved.
+  BOOL _toolbarHidden;
+  BOOL _pageDragging;
+  CGFloat _scrollTravel;
+  CGFloat _lastScrollY;
+  NSTimeInterval _toolbarMovedAt;
+}
+@end
+
+@implementation VIBrowserController
+
+@synthesize window = _window;
+
++ (VIBrowserController*)sharedController {
+  static VIBrowserController* controller = [[VIBrowserController alloc] init];
+  return controller;
+}
+
+- (instancetype)init {
+  if ((self = [super initWithNibName:nil bundle:nil])) {
+    _tabs = [NSMutableArray array];
+    _window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+    _window.backgroundColor = [UIColor blackColor];
+    _window.rootViewController = self;
+    [_window makeKeyAndVisible];
+    NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
+    [center addObserver:self
+               selector:@selector(keyboardWillShow:)
+                   name:UIKeyboardWillShowNotification
+                 object:nil];
+    [center addObserver:self
+               selector:@selector(keyboardWillHide:)
+                   name:UIKeyboardWillHideNotification
+                 object:nil];
+    [center addObserver:self
+               selector:@selector(discardBackgroundTabs)
+                   name:UIApplicationDidReceiveMemoryWarningNotification
+                 object:nil];
+    [self applyAdBlockSettings];
+  }
+  return self;
+}
+
+- (NSArray*)tabs {
+  return [_tabs copy];
+}
+
+- (VITab*)selectedTab {
+  return _selected;
+}
+
+// --- Views ------------------------------------------------------------------
+
+- (UIButton*)iconButton:(VIIcon)icon action:(SEL)action {
+  UIButton* button = [UIButton buttonWithType:UIButtonTypeCustom];
+  button.tag = icon;
+  button.showsTouchWhenHighlighted = YES;
+  [button addTarget:self
+                action:action
+      forControlEvents:UIControlEventTouchUpInside];
+  return button;
+}
+
+- (void)paintButton:(UIButton*)button {
+  VIPalette* palette = [VIPalette current];
+  VIIcon icon = static_cast<VIIcon>(button.tag);
+  [button setImage:VIIconImage(icon, kIconSize, palette.icon)
+          forState:UIControlStateNormal];
+  [button setImage:VIIconImage(icon, kIconSize, palette.disabledIcon)
+          forState:UIControlStateDisabled];
+}
+
+- (void)loadView {
+  UIView* root =
+      [[UIView alloc] initWithFrame:[[UIScreen mainScreen] applicationFrame]];
+  root.autoresizingMask =
+      UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  root.clipsToBounds = YES;
+
+  _content = [[UIView alloc] init];
+  _content.clipsToBounds = YES;
+  [root addSubview:_content];
+  _ntp = [[VINewTabPage alloc] initWithBrowser:self];
+  _ntp.hidden = YES;
+  [_content addSubview:_ntp];
+
+  _toolbar = [[UIView alloc] init];
+  [root addSubview:_toolbar];
+  _back = [self iconButton:VIIconBack action:@selector(goBack)];
+  _forward = [self iconButton:VIIconForward action:@selector(goForward)];
+  _reload = [self iconButton:VIIconReload action:@selector(reloadOrStop)];
+  _home = [self iconButton:VIIconHome action:@selector(goHome)];
+  _newTab = [self iconButton:VIIconPlus action:@selector(newTab)];
+  _menu = [self iconButton:VIIconMenu action:@selector(showMenu)];
+  _cancel = [self iconButton:VIIconBack action:@selector(cancelEditing)];
+  _tabsButton = [[VITabCountButton alloc] initWithFrame:CGRectZero];
+  _tabsButton.showsTouchWhenHighlighted = YES;
+  _tabsButton.backgroundColor = [UIColor clearColor];
+  [_tabsButton addTarget:self
+                  action:@selector(showTabSwitcher)
+        forControlEvents:UIControlEventTouchUpInside];
+  for (UIView* button in @[ _back, _forward, _reload, _home, _newTab,
+                            _tabsButton, _menu, _cancel ]) {
+    [_toolbar addSubview:button];
+  }
+
+  _field = [[UIView alloc] init];
+  _fieldIcon = [[UIImageView alloc] init];
+  [_field addSubview:_fieldIcon];
+  _address = [[UITextField alloc] init];
+  _address.font = [UIFont systemFontOfSize:16];
+  _address.keyboardType = UIKeyboardTypeURL;
+  _address.returnKeyType = UIReturnKeyGo;
+  _address.autocapitalizationType = UITextAutocapitalizationTypeNone;
+  _address.autocorrectionType = UITextAutocorrectionTypeNo;
+  _address.clearButtonMode = UITextFieldViewModeWhileEditing;
+  _address.contentVerticalAlignment =
+      UIControlContentVerticalAlignmentCenter;
+  _address.delegate = self;
+  [_address addTarget:self
+                action:@selector(addressChanged)
+      forControlEvents:UIControlEventEditingChanged];
+  [_field addSubview:_address];
+  [_toolbar addSubview:_field];
+
+  _progress = [[UIView alloc] init];
+  [_toolbar addSubview:_progress];
+  _divider = [[UIView alloc] init];
+  [_toolbar addSubview:_divider];
+
+  _suggestions = [[UITableView alloc] initWithFrame:CGRectZero
+                                              style:UITableViewStylePlain];
+  _suggestions.dataSource = self;
+  _suggestions.delegate = self;
+  _suggestions.rowHeight = 56;
+  // (No separators under the last suggestion.)
+  _suggestions.tableFooterView = [[UIView alloc] init];
+  _suggestions.hidden = YES;
+  [root addSubview:_suggestions];
+
+  [self buildFindBar];
+  [root addSubview:_findBar];
+
+  _notice = [[UIView alloc] init];
+  _notice.layer.cornerRadius = 6;
+  _notice.alpha = 0;
+  _notice.userInteractionEnabled = NO;
+  _noticeText = [[UILabel alloc] init];
+  _noticeText.font = [UIFont systemFontOfSize:15];
+  _noticeText.backgroundColor = [UIColor clearColor];
+  _noticeText.textColor = [UIColor whiteColor];
+  _noticeText.numberOfLines = 2;
+  [_notice addSubview:_noticeText];
+  [root addSubview:_notice];
+
+  self.view = root;
+  [self applyTheme];
+}
+
+- (void)buildFindBar {
+  _findBar = [[UIView alloc] init];
+  _findBar.hidden = YES;
+  _findText = [[UITextField alloc] init];
+  _findText.font = [UIFont systemFontOfSize:16];
+  _findText.autocapitalizationType = UITextAutocapitalizationTypeNone;
+  _findText.autocorrectionType = UITextAutocorrectionTypeNo;
+  _findText.returnKeyType = UIReturnKeySearch;
+  _findText.contentVerticalAlignment =
+      UIControlContentVerticalAlignmentCenter;
+  _findText.delegate = self;
+  [_findText addTarget:self
+                action:@selector(findChanged)
+      forControlEvents:UIControlEventEditingChanged];
+  [_findBar addSubview:_findText];
+  _findCount = [[UILabel alloc] init];
+  _findCount.font = [UIFont systemFontOfSize:14];
+  _findCount.textAlignment = NSTextAlignmentRight;
+  _findCount.backgroundColor = [UIColor clearColor];
+  [_findBar addSubview:_findCount];
+  [_findBar addSubview:[self iconButton:VIIconUp action:@selector(findPrevious)]];
+  [_findBar addSubview:[self iconButton:VIIconDown action:@selector(findNext)]];
+  [_findBar addSubview:[self iconButton:VIIconClose action:@selector(hideFindBar)]];
+}
+
+- (void)applyTheme {
+  if (!self.isViewLoaded) {
+    return;
+  }
+  VIPalette* palette = [VIPalette current];
+  self.view.backgroundColor = palette.toolbar;
+  _toolbar.backgroundColor = palette.toolbar;
+  _divider.backgroundColor = palette.divider;
+  _progress.backgroundColor = palette.accent;
+  for (UIButton* button in @[ _back, _forward, _reload, _home, _newTab, _menu,
+                              _cancel ]) {
+    [self paintButton:button];
+  }
+  _tabsButton.color = palette.icon;
+  _field.backgroundColor = palette.field;
+  // (The words too: the language may have changed.)
+  _address.placeholder = L(@"Search or type web address");
+  _findText.placeholder = L(@"Find in page");
+  _address.textColor = palette.text;
+  _address.keyboardAppearance =
+      palette.dark ? UIKeyboardAppearanceAlert : UIKeyboardAppearanceDefault;
+  _content.backgroundColor = palette.toolbar;
+  _suggestions.backgroundColor = palette.menu;
+  _suggestions.separatorColor = palette.divider;
+  [_suggestions reloadData];
+  _findBar.backgroundColor = palette.toolbar;
+  _findText.textColor = palette.text;
+  _findText.keyboardAppearance = _address.keyboardAppearance;
+  _findCount.textColor = palette.secondaryText;
+  for (UIView* view in _findBar.subviews) {
+    if ([view isKindOfClass:[UIButton class]]) {
+      [self paintButton:static_cast<UIButton*>(view)];
+    }
+  }
+  _notice.backgroundColor =
+      palette.dark ? [UIColor colorWithWhite:0.22 alpha:0.96]
+                   : [UIColor colorWithWhite:0.2 alpha:0.94];
+  [_ntp reload];
+  [_grid reload];
+  if ([self respondsToSelector:@selector(setNeedsStatusBarAppearanceUpdate)]) {
+    [self setNeedsStatusBarAppearanceUpdate];
+  } else {
+    [[UIApplication sharedApplication]
+        setStatusBarStyle:palette.dark ? UIStatusBarStyleBlackOpaque
+                                       : UIStatusBarStyleDefault];
+  }
+  [self refreshChrome];
+}
+
+- (UIStatusBarStyle)preferredStatusBarStyle {
+  // (UIStatusBarStyleLightContent, iOS 7's: 1.)
+  return [VIPalette current].dark ? static_cast<UIStatusBarStyle>(1)
+                                  : UIStatusBarStyleDefault;
+}
+
+- (BOOL)prefersStatusBarHidden {
+  return _fullscreen;
+}
+
+- (void)viewWillLayoutSubviews {
+  [super viewWillLayoutSubviews];
+  [self layout];
+}
+
+// The toolbar at the top (under the status bar from iOS 7 on) or at the
+// bottom ("Address bar at the bottom"), where it rises over the keyboard
+// while one types in it; slid away while a page scrolls ("Hide the toolbar
+// when scrolling") or in fullscreen. The page takes the room left.
+- (void)layout {
+  CGRect bounds = self.view.bounds;
+  CGFloat width = bounds.size.width;
+  CGFloat height = bounds.size.height;
+  CGFloat inset = _fullscreen ? 0 : VIStatusBarInset(self.view);
+  BOOL bottom = [VIStore sharedStore].toolbarAtBottom;
+  BOOL typing = _editing || _finding;
+  BOOL slid = !typing && _toolbarHidden;
+  CGFloat hairline = 1 / [UIScreen mainScreen].scale;
+  CGFloat top;
+  CGFloat end;
+  _toolbar.hidden = _fullscreen;
+  if (!bottom) {
+    // (Slid up, it still colours the status bar's strip.)
+    _toolbar.frame = CGRectMake(0, slid ? -kToolbarHeight : 0, width,
+                                inset + kToolbarHeight);
+    [self layoutToolbarWidth:width top:inset];
+    _divider.frame =
+        CGRectMake(0, inset + kToolbarHeight - hairline, width, hairline);
+    top = _fullscreen ? 0 : slid ? inset : inset + kToolbarHeight;
+    end = height;
+    _suggestions.frame = CGRectMake(0, inset + kToolbarHeight, width,
+                                    MAX(0, height - inset - kToolbarHeight -
+                                               _keyboardHeight));
+    _findBar.frame = CGRectMake(0, inset, width, kToolbarHeight);
+  } else {
+    CGFloat toolbarTop = typing ? height - _keyboardHeight - kToolbarHeight
+                         : slid ? height
+                                : height - kToolbarHeight;
+    _toolbar.frame = CGRectMake(0, toolbarTop, width, kToolbarHeight);
+    [self layoutToolbarWidth:width top:0];
+    _divider.frame = CGRectMake(0, 0, width, hairline);
+    top = inset;
+    end = _fullscreen || slid ? height : height - kToolbarHeight;
+    _suggestions.frame =
+        CGRectMake(0, inset, width, MAX(0, toolbarTop - inset));
+    _findBar.frame = CGRectMake(0, height - _keyboardHeight - kToolbarHeight,
+                                width, kToolbarHeight);
+  }
+  [self layoutProgress];
+  _content.frame = CGRectMake(0, top, width, MAX(0, end - top));
+  _ntp.frame = _content.bounds;
+  for (UIView* page in _content.subviews) {
+    if (page != _ntp) {
+      page.frame = _content.bounds;
+    }
+  }
+  [self layoutFindBar];
+  _grid.frame = bounds;
+  CGFloat noticeWidth = MIN(width - 24, 480);
+  CGFloat noticeBottom = height - _keyboardHeight;
+  if (bottom && !slid && !_fullscreen) {
+    noticeBottom = MIN(noticeBottom, height - kToolbarHeight);
+  }
+  _notice.frame = CGRectMake(floor((width - noticeWidth) / 2),
+                             noticeBottom - 64, noticeWidth, 48);
+  _noticeText.frame = CGRectInset(_notice.bounds, 16, 4);
+}
+
+- (void)layoutToolbarWidth:(CGFloat)width top:(CGFloat)top {
+  CGFloat buttonWidth = ButtonWidth(width);
+  NSArray* left;
+  NSArray* right;
+  if (_editing) {
+    left = @[ _cancel ];
+    right = @[];
+  } else if (IsWide(width)) {
+    left = @[ _back, _forward, _reload, _home ];
+    right = @[ _newTab, _tabsButton, _menu ];
+  } else {
+    left = @[ _back, _home ];
+    right = @[ _tabsButton, _menu ];
+  }
+  for (UIView* button in @[ _back, _forward, _reload, _home, _newTab,
+                            _tabsButton, _menu, _cancel ]) {
+    button.hidden =
+        ![left containsObject:button] && ![right containsObject:button];
+  }
+  CGFloat x = 2;
+  for (UIView* button in left) {
+    button.frame = CGRectMake(x, top, buttonWidth, kToolbarHeight);
+    x += buttonWidth;
+  }
+  CGFloat end = width - 2;
+  for (UIView* button in [right reverseObjectEnumerator]) {
+    end -= buttonWidth;
+    button.frame = CGRectMake(end, top, buttonWidth, kToolbarHeight);
+  }
+  _field.frame = CGRectMake(x + 4, top + (kToolbarHeight - kFieldHeight) / 2,
+                            MAX(0, end - x - 8 - (_editing ? 6 : 0)),
+                            kFieldHeight);
+  _field.layer.cornerRadius = kFieldHeight / 2;
+  _fieldIcon.frame = CGRectMake(12, (kFieldHeight - 18) / 2, 18, 18);
+  _address.frame =
+      CGRectMake(38, 0, _field.bounds.size.width - 38 - 8, kFieldHeight);
+}
+
+- (void)layoutProgress {
+  CGFloat width = self.view.bounds.size.width;
+  BOOL shown = _selected.loading && !_selected.ntp && !_editing;
+  _progress.hidden = !shown;
+  // (On the toolbar's edge by the page: its top when it is at the bottom.)
+  CGFloat y = [VIStore sharedStore].toolbarAtBottom
+                  ? 0
+                  : _toolbar.bounds.size.height - kProgressHeight;
+  _progress.frame =
+      CGRectMake(0, y, width * MAX(0.05, MIN(1.0, _selected.progress)),
+                 kProgressHeight);
+}
+
+- (void)layoutFindBar {
+  CGFloat width = _findBar.bounds.size.width;
+  CGFloat buttonWidth = ButtonWidth(width);
+  NSMutableArray* buttons = [NSMutableArray array];
+  for (UIView* view in _findBar.subviews) {
+    if ([view isKindOfClass:[UIButton class]]) {
+      [buttons addObject:view];
+    }
+  }
+  CGFloat end = width - 2;
+  for (UIView* button in [buttons reverseObjectEnumerator]) {
+    end -= buttonWidth;
+    button.frame = CGRectMake(end, 0, buttonWidth, kToolbarHeight);
+  }
+  _findCount.frame = CGRectMake(end - 64, 0, 60, kToolbarHeight);
+  _findText.frame = CGRectMake(16, 0, end - 64 - 20, kToolbarHeight);
+}
+
+- (BOOL)shouldAutorotateToInterfaceOrientation:
+    (UIInterfaceOrientation)orientation {
+  return YES;
+}
+
+- (BOOL)shouldAutorotate {
+  return YES;
+}
+
+- (NSUInteger)supportedInterfaceOrientations {
+  return UIInterfaceOrientationMaskAll;
+}
+
+// --- The tabs' state in the toolbar -----------------------------------------
+
+- (void)refreshTab:(VITab*)tab {
+  if (!tab.shell) {
+    return;
+  }
+  content::WebContents* contents = tab.shell->web_contents();
+  tab.url = SpecOf(contents->GetVisibleURL());
+  tab.title = base::SysUTF16ToNSString(contents->GetTitle());
+  tab.loading = contents->IsLoading();
+  tab.canGoBack = contents->GetController().CanGoBack();
+  tab.canGoForward = contents->GetController().CanGoForward();
+  // The lock for a page loaded over a connection without a certificate's
+  // error only: not while another address loads, not for an error page.
+  content::NavigationController& controller = contents->GetController();
+  content::NavigationEntry* entry = controller.GetLastCommittedEntry();
+  tab.secure = entry && entry == controller.GetVisibleEntry() &&
+               entry->GetPageType() == content::PAGE_TYPE_NORMAL &&
+               entry->GetURL().SchemeIsCryptographic() &&
+               entry->GetSSL().certificate &&
+               !net::IsCertStatusError(entry->GetSSL().cert_status);
+}
+
+- (BOOL)canGoBackIn:(VITab*)tab {
+  if (tab.ntp) {
+    return tab.shell && tab.url.length &&
+           ![tab.url isEqualToString:@"about:blank"];
+  }
+  return tab.canGoBack || tab.fromNTP;
+}
+
+- (void)refreshChrome {
+  if (!self.isViewLoaded) {
+    return;
+  }
+  VITab* tab = _selected;
+  VIPalette* palette = [VIPalette current];
+  if (!_editing) {
+    _address.text = tab.ntp ? @"" : DisplayURL(tab.url ?: @"");
+  }
+  VIIcon icon = VIIconSearch;
+  if (!_editing && !tab.ntp && tab.url.length &&
+      ![tab.url isEqualToString:@"about:blank"]) {
+    icon = tab.secure ? VIIconLock : VIIconInfo;
+  }
+  _fieldIcon.image = VIIconImage(icon, 18, palette.icon);
+  _back.enabled = [self canGoBackIn:tab];
+  _forward.enabled = tab.ntp ? tab.shell != nullptr : tab.canGoForward;
+  _reload.tag = tab.loading && !tab.ntp ? VIIconClose : VIIconReload;
+  [self paintButton:_reload];
+  _reload.enabled = !tab.ntp;
+  _tabsButton.count = _tabs.count;
+  [self layoutProgress];
+}
+
+- (void)tabChanged:(VITab*)tab {
+  [self refreshTab:tab];
+  if (tab == _selected) {
+    [self refreshChrome];
+  }
+  [self saveTabsSoon];
+}
+
+// A new page in a tab: its toolbar shows again.
+- (void)tabStartedNavigation:(VITab*)tab {
+  if (tab == _selected) {
+    [self setToolbarHidden:NO];
+  }
+}
+
+// --- The tabs ---------------------------------------------------------------
+
+- (content::BrowserContext*)browserContext {
+  return _blank ? _blank->web_contents()->GetBrowserContext() : nullptr;
+}
+
+- (VITab*)tabForShell:(content::Shell*)shell {
+  for (VITab* tab in _tabs) {
+    if (tab.shell == shell) {
+      return tab;
+    }
+  }
+  return nil;
+}
+
+- (void)addShell:(content::Shell*)shell {
+  content::WebContents* contents = shell->web_contents();
+  contents->SetUserAgentOverride(
+      blink::UserAgentOverride::UserAgentOnly(kDesktopUserAgent), false);
+  // (navigator.languages: the interface's language first, as the requests'
+  // Accept-Language, venetium::AcceptLanguages.)
+  contents->GetMutableRendererPrefs()->accept_languages =
+      venetium::AcceptLanguages();
+  contents->SyncRendererPrefs();
+  if (!_blank) {
+    _blank = shell;
+    contents->WasHidden();
+    [self applyPageZoom];
+    // (After content_shell has made it: the tabs make windows of their own.)
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [self restoreTabs];
+    });
+    return;
+  }
+  VITab* tab = _adopting;
+  BOOL popup = !tab;
+  if (popup) {
+    tab = [[VITab alloc] init];
+    NSUInteger at = _selected ? [_tabs indexOfObject:_selected] + 1 : 0;
+    [_tabs insertObject:tab atIndex:MIN(at, _tabs.count)];
+  }
+  tab.shell = shell;
+  [tab observe];
+  [self refreshTab:tab];
+  if (popup) {
+    [self selectTab:tab];
+  } else if (tab != _selected) {
+    contents->WasHidden();
+  }
+}
+
+- (void)removeShell:(content::Shell*)shell {
+  if (shell == _blank) {
+    _blank = nullptr;
+    return;
+  }
+  VITab* tab = [self tabForShell:shell];
+  if (!tab) {
+    _closing.erase(shell);
+    return;
+  }
+  [tab stopObserving];
+  tab.shell = nullptr;
+  if (_closing.erase(shell)) {
+    return;
+  }
+  // Its page closed it (window.close()): the tab goes too, once the window
+  // is.
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if ([self->_tabs containsObject:tab]) {
+      [self closeTab:tab];
+    }
+  });
+}
+
+- (void)attachContentsOfShell:(content::Shell*)shell {
+  if (_selected && _selected.shell == shell) {
+    [self showSelected];
+  }
+}
+
+- (void)updateShell:(content::Shell*)shell {
+  if (VITab* tab = [self tabForShell:shell]) {
+    [self tabChanged:tab];
+  }
+}
+
+- (void)makeShellForTab:(VITab*)tab url:(const GURL&)url {
+  content::BrowserContext* context = [self browserContext];
+  if (!context) {
+    return;
+  }
+  _adopting = tab;
+  content::Shell::CreateNewWindow(context, url, nullptr, gfx::Size());
+  _adopting = nil;
+}
+
+// A tab's page closed by the browser: the tab keeps its place if it is
+// still in the list (its page opened again when it is chosen).
+- (void)closePageOf:(VITab*)tab {
+  content::Shell* shell = tab.shell;
+  if (!shell) {
+    return;
+  }
+  [tab stopObserving];
+  tab.shell = nullptr;
+  [PageView(shell) removeFromSuperview];
+  _closing.insert(shell);
+  shell->Close();
+}
+
+- (void)captureThumbnailOf:(VITab*)tab {
+  if (tab.ntp || !tab.shell) {
+    if (tab.ntp && _ntp.bounds.size.width > 0) {
+      CGSize size = _ntp.bounds.size;
+      UIGraphicsBeginImageContextWithOptions(size, YES, 0.4);
+      [_ntp.layer renderInContext:UIGraphicsGetCurrentContext()];
+      tab.thumbnail = UIGraphicsGetImageFromCurrentImageContext();
+      UIGraphicsEndImageContext();
+    }
+    return;
+  }
+  content::RenderWidgetHostView* view =
+      tab.shell->web_contents()->GetRenderWidgetHostView();
+  if (!view || !view->IsSurfaceAvailableForCopy()) {
+    return;
+  }
+  gfx::Size size = view->GetViewBounds().size();
+  if (size.IsEmpty()) {
+    return;
+  }
+  // (A card's picture: some 300 pixels wide.)
+  int width = 300;
+  int height = std::max(1, static_cast<int>(size.height() * 300.0 /
+                                            size.width()));
+  __weak VITab* weakTab = tab;
+  __weak VIBrowserController* weakSelf = self;
+  view->CopyFromSurface(
+      gfx::Rect(), gfx::Size(width, height), base::TimeDelta(),
+      base::BindOnce(^(const content::CopyFromSurfaceResult& result) {
+        if (!result.has_value() || result->bitmap.drawsNothing()) {
+          return;
+        }
+        base::apple::ScopedCFTypeRef<CGColorSpaceRef> space(
+            CGColorSpaceCreateDeviceRGB());
+        weakTab.thumbnail = skia::SkBitmapToUIImageWithColorSpace(
+            result->bitmap, 1, space.get());
+        [weakSelf thumbnailsChanged];
+      }));
+}
+
+- (void)thumbnailsChanged {
+  [_grid reload];
+}
+
+- (void)showSelected {
+  VITab* tab = _selected;
+  if (!tab || !self.isViewLoaded) {
+    return;
+  }
+  _ntp.hidden = !tab.ntp;
+  if (tab.ntp) {
+    [_ntp reload];
+    [_content bringSubviewToFront:_ntp];
+  }
+  if (tab.shell) {
+    UIView* page = PageView(tab.shell);
+    if (tab.ntp) {
+      [page removeFromSuperview];
+      tab.shell->web_contents()->WasHidden();
+    } else {
+      if (page.superview != _content) {
+        [page removeFromSuperview];
+        page.frame = _content.bounds;
+        page.autoresizingMask =
+            UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [_content insertSubview:page belowSubview:_ntp];
+      }
+      // (The page's scroll view, which follows its root scroller's offset,
+      // tells how the page scrolls: "Hide the toolbar when scrolling".)
+      if ([page isKindOfClass:[UIScrollView class]]) {
+        static_cast<UIScrollView*>(page).delegate = self;
+      }
+      tab.shell->web_contents()->WasShown();
+    }
+  }
+  [self refreshChrome];
+}
+
+- (void)selectTab:(VITab*)tab {
+  if (!tab) {
+    return;
+  }
+  [self hideTabSwitcher];
+  if (tab != _selected) {
+    VITab* old = _selected;
+    if (old) {
+      [self captureThumbnailOf:old];
+      if (old.shell) {
+        old.shell->web_contents()->WasHidden();
+        [PageView(old.shell) removeFromSuperview];
+      }
+    }
+    if (_finding) {
+      [self hideFindBar];
+    }
+    if (_fullscreen) {
+      _fullscreen = NO;
+      [self layout];
+    }
+    _selected = tab;
+    _pageDragging = NO;
+    [self setToolbarHidden:NO animated:NO];
+  }
+  tab.lastShown = [NSDate timeIntervalSinceReferenceDate];
+  if (!tab.shell && !tab.ntp && tab.url.length) {
+    [self makeShellForTab:tab url:GURL(base::SysNSStringToUTF8(tab.url))];
+  }
+  [self showSelected];
+  [self discardIfNeeded];
+  [self tabsChanged];
+}
+
+- (void)discardIfNeeded {
+  NSMutableArray* live = [NSMutableArray array];
+  for (VITab* tab in _tabs) {
+    if (tab.shell && tab != _selected) {
+      [live addObject:tab];
+    }
+  }
+  [live sortUsingComparator:^NSComparisonResult(VITab* a, VITab* b) {
+    return a.lastShown < b.lastShown ? NSOrderedAscending
+                                     : NSOrderedDescending;
+  }];
+  while (live.count + 1 > MaxLiveTabs()) {
+    [self closePageOf:[live objectAtIndex:0]];
+    [live removeObjectAtIndex:0];
+  }
+}
+
+- (void)discardBackgroundTabs {
+  for (VITab* tab in [_tabs copy]) {
+    if (tab != _selected && tab.shell) {
+      [self closePageOf:tab];
+    }
+  }
+}
+
+- (void)tabsChanged {
+  _tabsButton.count = _tabs.count;
+  [_grid reload];
+  [self saveTabsSoon];
+}
+
+- (void)newTab {
+  [self hideTabSwitcher];
+  VITab* tab = [[VITab alloc] init];
+  tab.ntp = YES;
+  [_tabs addObject:tab];
+  [self selectTab:tab];
+}
+
+- (void)closeTab:(VITab*)tab {
+  NSUInteger index = [_tabs indexOfObject:tab];
+  if (index == NSNotFound) {
+    return;
+  }
+  BOOL wasSelected = tab == _selected;
+  [self rememberClosedTab:tab];
+  [_tabs removeObjectAtIndex:index];
+  [self closePageOf:tab];
+  if (!_tabs.count) {
+    _selected = nil;
+    VITab* fresh = [[VITab alloc] init];
+    fresh.ntp = YES;
+    [_tabs addObject:fresh];
+    [self selectTab:fresh];
+  } else if (wasSelected) {
+    _selected = nil;
+    [self selectTab:[_tabs objectAtIndex:MIN(index, _tabs.count - 1)]];
+  }
+  [self tabsChanged];
+}
+
+// A closed tab's page for "Recent tabs".
+- (void)rememberClosedTab:(VITab*)tab {
+  if (!tab.ntp && tab.url.length) {
+    [[VIStore sharedStore] addRecentlyClosed:tab.url title:tab.title];
+  }
+}
+
+- (void)closeAllTabs {
+  for (VITab* tab in [[_tabs reverseObjectEnumerator] allObjects]) {
+    [self rememberClosedTab:tab];
+  }
+  for (VITab* tab in [_tabs copy]) {
+    [self closePageOf:tab];
+  }
+  [_tabs removeAllObjects];
+  _selected = nil;
+  [self newTab];
+}
+
+- (void)restoreTabs {
+  if (_restored) {
+    return;
+  }
+  _restored = YES;
+  VIStore* store = [VIStore sharedStore];
+  for (NSDictionary* saved in [store savedTabs]) {
+    VITab* tab = [[VITab alloc] init];
+    tab.url = [saved objectForKey:@"url"];
+    tab.title = [saved objectForKey:@"title"] ?: @"";
+    tab.ntp = !tab.url.length;
+    [_tabs addObject:tab];
+  }
+  if (!_tabs.count) {
+    VITab* tab = [[VITab alloc] init];
+    tab.ntp = YES;
+    [_tabs addObject:tab];
+  }
+  NSInteger selected = [store savedSelectedTab];
+  selected = std::max<NSInteger>(
+      0, std::min<NSInteger>(selected, _tabs.count - 1));
+  [self selectTab:[_tabs objectAtIndex:selected]];
+  if (_pendingURL.is_valid()) {
+    GURL url = _pendingURL;
+    _pendingURL = GURL();
+    [self navigateToURL:url];
+  }
+}
+
+- (void)saveTabsNow {
+  if (!_restored) {
+    return;
+  }
+  NSMutableArray* saved = [NSMutableArray array];
+  for (VITab* tab in _tabs) {
+    NSString* url = tab.ntp || [tab.url isEqualToString:@"about:blank"]
+                        ? @""
+                        : tab.url ?: @"";
+    [saved addObject:@{@"url" : url, @"title" : tab.title ?: @""}];
+  }
+  NSUInteger selected = [_tabs indexOfObject:_selected];
+  [[VIStore sharedStore] saveTabs:saved
+                         selected:selected == NSNotFound ? 0 : selected];
+}
+
+- (void)saveTabsSoon {
+  if (_saveScheduled) {
+    return;
+  }
+  _saveScheduled = YES;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
+                 dispatch_get_main_queue(), ^{
+                   self->_saveScheduled = NO;
+                   [self saveTabsNow];
+                 });
+}
+
+// --- Navigation -------------------------------------------------------------
+
+- (void)navigateToURL:(const GURL&)url {
+  VITab* tab = _selected;
+  if (!tab || !url.is_valid()) {
+    return;
+  }
+  if (tab.shell) {
+    tab.shell->LoadURL(url);
+    tab.ntp = NO;
+  } else {
+    tab.fromNTP = tab.ntp;
+    tab.ntp = NO;
+    tab.url = SpecOf(url);
+    [self makeShellForTab:tab url:url];
+  }
+  [self showSelected];
+}
+
+- (void)navigateToText:(NSString*)text {
+  if (!text.length) {
+    return;
+  }
+  [self navigateToURL:URLForText(text)];
+}
+
+- (void)openURL:(const GURL&)url {
+  if (!_restored) {
+    _pendingURL = url;
+    return;
+  }
+  [self hideTabSwitcher];
+  [self navigateToURL:url];
+}
+
+- (void)openInNewTab:(const GURL&)url {
+  VITab* tab = [[VITab alloc] init];
+  tab.url = SpecOf(url);
+  tab.title = DisplayURL(tab.url);
+  NSUInteger at = _selected ? [_tabs indexOfObject:_selected] + 1 : 0;
+  [_tabs insertObject:tab atIndex:MIN(at, _tabs.count)];
+  [self tabsChanged];
+  [self showNotice:L(@"Opened in a new tab")];
+}
+
+- (void)openInNewTabAndSelect:(NSString*)url {
+  [self hideTabSwitcher];
+  VITab* tab = [[VITab alloc] init];
+  tab.ntp = YES;
+  NSUInteger at = _selected ? [_tabs indexOfObject:_selected] + 1 : 0;
+  [_tabs insertObject:tab atIndex:MIN(at, _tabs.count)];
+  [self selectTab:tab];
+  [self navigateToText:url];
+}
+
+- (void)goBack {
+  VITab* tab = _selected;
+  if (tab.ntp) {
+    if ([self canGoBackIn:tab]) {
+      tab.ntp = NO;
+      [self showSelected];
+    }
+    return;
+  }
+  if (tab.canGoBack && tab.shell) {
+    tab.shell->GoBackOrForward(-1);
+  } else if (tab.fromNTP) {
+    [self goHome];
+  }
+}
+
+- (void)goForward {
+  VITab* tab = _selected;
+  if (tab.ntp) {
+    if (tab.shell) {
+      tab.ntp = NO;
+      [self showSelected];
+    }
+    return;
+  }
+  if (tab.canGoForward && tab.shell) {
+    tab.shell->GoBackOrForward(1);
+  }
+}
+
+- (void)reloadOrStop {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return;
+  }
+  if (tab.loading) {
+    tab.shell->Stop();
+  } else {
+    tab.shell->Reload();
+  }
+}
+
+- (void)goHome {
+  VITab* tab = _selected;
+  if (!tab) {
+    return;
+  }
+  if (_finding) {
+    [self hideFindBar];
+  }
+  // (The home page of the settings, else the new tab page.)
+  NSString* home = [VIStore sharedStore].homePage;
+  if (home.length) {
+    [self navigateToText:home];
+    return;
+  }
+  if (tab.ntp) {
+    return;
+  }
+  tab.ntp = YES;
+  [self showSelected];
+}
+
+// --- The address bar --------------------------------------------------------
+
+- (void)focusAddressBar {
+  [_address becomeFirstResponder];
+}
+
+- (void)cancelEditing {
+  [_address resignFirstResponder];
+}
+
+- (void)textFieldDidBeginEditing:(UITextField*)field {
+  if (field != _address) {
+    return;
+  }
+  _editing = YES;
+  VITab* tab = _selected;
+  _address.text = tab.ntp || [tab.url isEqualToString:@"about:blank"]
+                      ? @""
+                      : tab.url;
+  [UIView animateWithDuration:0.15
+                   animations:^{
+                     [self layout];
+                   }];
+  [self refreshChrome];
+  [self addressChanged];
+  _suggestions.hidden = NO;
+  // (Selected once the field has taken the text in.)
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self->_address selectAll:nil];
+  });
+}
+
+- (void)textFieldDidEndEditing:(UITextField*)field {
+  if (field != _address) {
+    return;
+  }
+  _editing = NO;
+  _suggestions.hidden = YES;
+  [UIView animateWithDuration:0.15
+                   animations:^{
+                     [self layout];
+                   }];
+  [self refreshChrome];
+}
+
+- (BOOL)textFieldShouldReturn:(UITextField*)field {
+  if (field == _findText) {
+    [self findNext];
+    return NO;
+  }
+  NSString* text = _address.text;
+  [_address resignFirstResponder];
+  [self navigateToText:text];
+  return NO;
+}
+
+// A suggestion: {icon, title, detail, url or query}.
+- (void)addressChanged {
+  NSString* text = [_address.text
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+  NSMutableArray* items = [NSMutableArray array];
+  if (text.length) {
+    NSString* engine = [[VIStore searchEngineNames]
+        objectAtIndex:[VIStore sharedStore].searchEngine];
+    NSString* searchDetail =
+        [NSString stringWithFormat:L(@"%@ search"), engine];
+    NSDictionary* search = @{
+      @"icon" : [NSNumber numberWithInteger:VIIconSearch],
+      @"title" : text,
+      @"detail" : searchDetail,
+      @"go" : SpecOf(URLForText(text)),
+    };
+    if (LooksLikeAddress(text)) {
+      [items addObject:@{
+        @"icon" : [NSNumber numberWithInteger:VIIconGlobe],
+        @"title" : text,
+        @"detail" : L(@"Go to address"),
+        @"go" : SpecOf(URLForText(text)),
+      }];
+      [items addObject:@{
+        @"icon" : [NSNumber numberWithInteger:VIIconSearch],
+        @"title" : text,
+        @"detail" : searchDetail,
+        @"go" : [[VIStore sharedStore] searchURLForQuery:text],
+      }];
+    } else {
+      [items addObject:search];
+    }
+    VIStore* store = [VIStore sharedStore];
+    for (VIPage* page in [store pagesMatching:text limit:6]) {
+      [items addObject:@{
+        @"icon" : [NSNumber numberWithInteger:[store isBookmarked:page.url]
+                                                  ? VIIconStar
+                                                  : VIIconClock],
+        @"title" : [page displayTitle],
+        @"detail" : DisplayURL(page.url),
+        @"go" : page.url,
+      }];
+    }
+  } else {
+    for (VIPage* page in [[VIStore sharedStore] mostVisited:6]) {
+      [items addObject:@{
+        @"icon" : [NSNumber numberWithInteger:VIIconClock],
+        @"title" : [page displayTitle],
+        @"detail" : DisplayURL(page.url),
+        @"go" : page.url,
+      }];
+    }
+  }
+  _suggestionItems = items;
+  [_suggestions reloadData];
+}
+
+- (NSInteger)tableView:(UITableView*)table
+    numberOfRowsInSection:(NSInteger)section {
+  return _suggestionItems.count;
+}
+
+- (UITableViewCell*)tableView:(UITableView*)table
+        cellForRowAtIndexPath:(NSIndexPath*)path {
+  UITableViewCell* cell =
+      [table dequeueReusableCellWithIdentifier:@"suggestion"];
+  if (!cell) {
+    cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle
+                                  reuseIdentifier:@"suggestion"];
+  }
+  VIPalette* palette = [VIPalette current];
+  NSDictionary* item = [_suggestionItems objectAtIndex:path.row];
+  cell.backgroundColor = palette.menu;
+  cell.contentView.backgroundColor = palette.menu;
+  cell.textLabel.backgroundColor = [UIColor clearColor];
+  cell.detailTextLabel.backgroundColor = [UIColor clearColor];
+  cell.textLabel.text = [item objectForKey:@"title"];
+  cell.textLabel.textColor = palette.text;
+  cell.textLabel.font = [UIFont systemFontOfSize:16];
+  cell.detailTextLabel.text = [item objectForKey:@"detail"];
+  cell.detailTextLabel.textColor = palette.secondaryText;
+  cell.imageView.image = VIIconImage(
+      static_cast<VIIcon>([[item objectForKey:@"icon"] integerValue]), 20,
+      palette.icon);
+  UIView* selection = [[UIView alloc] init];
+  selection.backgroundColor = palette.highlight;
+  cell.selectedBackgroundView = selection;
+  return cell;
+}
+
+- (void)tableView:(UITableView*)table didSelectRowAtIndexPath:(NSIndexPath*)path {
+  NSString* go = [[_suggestionItems objectAtIndex:path.row] objectForKey:@"go"];
+  [table deselectRowAtIndexPath:path animated:NO];
+  [_address resignFirstResponder];
+  [self navigateToURL:GURL(base::SysNSStringToUTF8(go))];
+}
+
+// The scroll views' delegate: the suggestions', and a page's (its
+// WebContents' view, which RenderWidgetHostViewIOS scrolls with the page's
+// root scroller and tells of the user's scrolls; it calls these four).
+- (BOOL)isSelectedPage:(UIScrollView*)scrollView {
+  return _selected.shell && !_selected.ntp &&
+         PageView(_selected.shell) == scrollView;
+}
+
+- (void)scrollViewWillBeginDragging:(UIScrollView*)scrollView {
+  if (scrollView == _suggestions) {
+    [_address resignFirstResponder];
+  } else if ([self isSelectedPage:scrollView]) {
+    _pageDragging = YES;
+    _scrollTravel = 0;
+    _lastScrollY = scrollView.contentOffset.y;
+  }
+}
+
+- (void)scrollViewDidScroll:(UIScrollView*)scrollView {
+  if (![self isSelectedPage:scrollView]) {
+    return;
+  }
+  CGFloat y = scrollView.contentOffset.y;
+  CGFloat delta = y - _lastScrollY;
+  _lastScrollY = y;
+  if (!_pageDragging || ![VIStore sharedStore].hideToolbarOnScroll ||
+      [NSDate timeIntervalSinceReferenceDate] - _toolbarMovedAt <
+          kToolbarSlideSettle) {
+    return;
+  }
+  if (y <= 0) {
+    [self setToolbarHidden:NO];
+    return;
+  }
+  if ((delta > 0) != (_scrollTravel > 0)) {
+    _scrollTravel = 0;
+  }
+  _scrollTravel += delta;
+  if (_scrollTravel > kToolbarSlideDistance) {
+    [self setToolbarHidden:YES];
+  } else if (_scrollTravel < -kToolbarSlideDistance) {
+    [self setToolbarHidden:NO];
+  }
+}
+
+- (void)scrollViewWillEndDragging:(UIScrollView*)scrollView
+                     withVelocity:(CGPoint)velocity
+              targetContentOffset:(inout CGPoint*)targetContentOffset {
+}
+
+- (void)scrollViewDidEndDragging:(UIScrollView*)scrollView
+                  willDecelerate:(BOOL)decelerate {
+  if ([self isSelectedPage:scrollView]) {
+    _pageDragging = NO;
+  }
+}
+
+- (void)setToolbarHidden:(BOOL)hidden {
+  [self setToolbarHidden:hidden animated:YES];
+}
+
+- (void)setToolbarHidden:(BOOL)hidden animated:(BOOL)animated {
+  if (hidden && ![VIStore sharedStore].hideToolbarOnScroll) {
+    hidden = NO;
+  }
+  if (hidden == _toolbarHidden) {
+    return;
+  }
+  _toolbarHidden = hidden;
+  _scrollTravel = 0;
+  _toolbarMovedAt = [NSDate timeIntervalSinceReferenceDate];
+  if (!self.isViewLoaded) {
+    return;
+  }
+  if (!animated) {
+    [self layout];
+    return;
+  }
+  [UIView animateWithDuration:0.2
+                   animations:^{
+                     [self layout];
+                   }];
+}
+
+- (void)keyboardWillShow:(NSNotification*)notification {
+  CGRect frame = [[notification.userInfo
+      objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
+  frame = [self.view convertRect:frame fromView:nil];
+  _keyboardHeight =
+      MAX(0, CGRectGetMaxY(self.view.bounds) - CGRectGetMinY(frame));
+  [self layoutWithKeyboard:notification];
+}
+
+- (void)keyboardWillHide:(NSNotification*)notification {
+  _keyboardHeight = 0;
+  [self layoutWithKeyboard:notification];
+}
+
+// (With the keyboard's own animation: a toolbar at the bottom rides on it.)
+- (void)layoutWithKeyboard:(NSNotification*)notification {
+  NSTimeInterval duration = [[notification.userInfo
+      objectForKey:UIKeyboardAnimationDurationUserInfoKey] doubleValue];
+  if (duration <= 0 || ![VIStore sharedStore].toolbarAtBottom) {
+    [self layout];
+    return;
+  }
+  [UIView animateWithDuration:duration
+                   animations:^{
+                     [self layout];
+                   }];
+}
+
+// --- Find in page -----------------------------------------------------------
+
+- (void)showFindBar {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return;
+  }
+  _finding = YES;
+  _findBar.hidden = NO;
+  _findCount.text = @"";
+  [self.view bringSubviewToFront:_findBar];
+  [_findText becomeFirstResponder];
+  [self findChanged];
+}
+
+- (void)hideFindBar {
+  _finding = NO;
+  _findBar.hidden = YES;
+  [_findText resignFirstResponder];
+  if (_selected.shell) {
+    _selected.shell->web_contents()->StopFinding(
+        content::STOP_FIND_ACTION_CLEAR_SELECTION);
+  }
+}
+
+- (void)find:(BOOL)forward newSession:(BOOL)newSession {
+  content::WebContents* contents =
+      _selected.shell ? _selected.shell->web_contents() : nullptr;
+  if (!contents) {
+    return;
+  }
+  NSString* text = _findText.text;
+  if (!text.length) {
+    contents->StopFinding(content::STOP_FIND_ACTION_CLEAR_SELECTION);
+    _findCount.text = @"";
+    return;
+  }
+  auto options = blink::mojom::FindOptions::New();
+  options->forward = forward;
+  options->new_session = newSession;
+  options->find_match = true;
+  contents->Find(++_findRequest, base::SysNSStringToUTF16(text),
+                 std::move(options), /*skip_delay=*/false);
+}
+
+- (void)findChanged {
+  [self find:YES newSession:YES];
+}
+
+- (void)findNext {
+  [self find:YES newSession:NO];
+}
+
+- (void)findPrevious {
+  [self find:NO newSession:NO];
+}
+
+- (void)findReplyForShell:(content::Shell*)shell
+                  matches:(int)matches
+                   active:(int)active {
+  if (!_finding || _selected.shell != shell) {
+    return;
+  }
+  _findCount.text = [NSString stringWithFormat:@"%d/%d", matches ? active : 0,
+                                               matches];
+}
+
+// --- The menu and what it opens ---------------------------------------------
+
+- (void)showMenu {
+  [VIMenu showInView:self.view
+              anchor:[self.view convertRect:_menu.frame fromView:_toolbar]
+             browser:self];
+}
+
+- (BOOL)isBookmarked {
+  VITab* tab = _selected;
+  return !tab.ntp && [[VIStore sharedStore] isBookmarked:tab.url];
+}
+
+- (void)toggleBookmark {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.url.length) {
+    return;
+  }
+  VIStore* store = [VIStore sharedStore];
+  if ([store isBookmarked:tab.url]) {
+    [store removeBookmark:tab.url];
+    [self showNotice:L(@"Bookmark removed")];
+  } else {
+    [store addBookmark:tab.url title:tab.title];
+    [self showNotice:L(@"Bookmarked")];
+  }
+}
+
+- (BOOL)isDesktopSite {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return [VIStore sharedStore].desktopByDefault;
+  }
+  return [[VIStore sharedStore]
+      desktopForHost:SiteOf(tab.shell->web_contents()->GetLastCommittedURL())];
+}
+
+- (void)toggleDesktopSite {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return;
+  }
+  content::WebContents* contents = tab.shell->web_contents();
+  NSString* site = SiteOf(contents->GetLastCommittedURL());
+  BOOL desktop = ![[VIStore sharedStore] desktopForHost:site];
+  [[VIStore sharedStore] setDesktop:desktop forHost:site];
+  if (content::NavigationEntry* entry =
+          contents->GetController().GetLastCommittedEntry()) {
+    entry->SetIsOverridingUserAgent(desktop);
+  }
+  contents->GetController().Reload(content::ReloadType::NORMAL,
+                                   true);
+}
+
+- (void)applyAdBlockSettings {
+  VIStore* store = [VIStore sharedStore];
+  std::set<std::string> sites;
+  for (NSString* host in [store adsAllowedHosts]) {
+    sites.insert(base::SysNSStringToUTF8(host));
+  }
+  venetium::AdBlock::Get()->SetEnabled(store.adBlock);
+  venetium::AdBlock::Get()->SetAllowedSites(std::move(sites));
+}
+
+- (BOOL)isAdBlockOn {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return [VIStore sharedStore].adBlock;
+  }
+  return [[VIStore sharedStore]
+      adBlockForHost:SiteOf(tab.shell->web_contents()->GetLastCommittedURL())];
+}
+
+- (void)toggleAdBlockForSite {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.shell) {
+    return;
+  }
+  VIStore* store = [VIStore sharedStore];
+  NSString* site = SiteOf(tab.shell->web_contents()->GetLastCommittedURL());
+  BOOL block = ![self isAdBlockOn];
+  if (block && !store.adBlock) {
+    // (Turned on for a site while off for all: on for all, the others'
+    // choices kept.)
+    store.adBlock = YES;
+  }
+  [store setAdBlock:block forHost:site];
+  [self applyAdBlockSettings];
+  [self showNotice:block ? L(@"Ads blocked on this site")
+                         : L(@"Ads allowed on this site")];
+  tab.shell->Reload();
+}
+
+- (void)share:(UIView*)from {
+  VITab* tab = _selected;
+  if (tab.ntp || !tab.url.length) {
+    return;
+  }
+  NSURL* url = [NSURL URLWithString:tab.url];
+  Class activityClass = NSClassFromString(@"UIActivityViewController");
+  if (!activityClass || !url) {
+    [UIPasteboard generalPasteboard].string = tab.url;
+    [self showNotice:L(@"Link copied")];
+    return;
+  }
+  UIViewController* activity =
+      [[activityClass alloc] initWithActivityItems:@[ url ]
+                             applicationActivities:nil];
+  CGRect anchor = [self.view convertRect:_menu.frame fromView:_toolbar];
+  if ([[UIDevice currentDevice] userInterfaceIdiom] ==
+      UIUserInterfaceIdiomPad) {
+    if ([activity respondsToSelector:@selector(popoverPresentationController)]) {
+      activity.modalPresentationStyle = UIModalPresentationPopover;
+      activity.popoverPresentationController.sourceView = self.view;
+      activity.popoverPresentationController.sourceRect = anchor;
+      [self presentViewController:activity animated:YES completion:nil];
+    } else {
+      static UIPopoverController* popover;
+      popover = [[UIPopoverController alloc]
+          initWithContentViewController:activity];
+      [popover presentPopoverFromRect:anchor
+                               inView:self.view
+             permittedArrowDirections:UIPopoverArrowDirectionAny
+                             animated:YES];
+    }
+    return;
+  }
+  [self presentViewController:activity animated:YES completion:nil];
+}
+
+- (void)present:(UIViewController*)controller {
+  if ([[UIDevice currentDevice] userInterfaceIdiom] ==
+      UIUserInterfaceIdiomPad) {
+    controller.modalPresentationStyle = UIModalPresentationFormSheet;
+  }
+  [self presentViewController:controller animated:YES completion:nil];
+}
+
+- (void)showHistory {
+  [self present:VIHistoryList(self)];
+}
+
+- (void)showBookmarks {
+  [self present:VIBookmarksList(self)];
+}
+
+- (void)showSettings {
+  [self present:VISettings(self)];
+}
+
+- (void)showRecentTabs {
+  [self present:VIRecentTabsList(self)];
+}
+
+- (void)showClearBrowsingData {
+  [self present:VIClearBrowsingData(self)];
+}
+
+- (void)showAbout {
+  [self present:VIAbout(self)];
+}
+
+- (void)showLog {
+  [self present:VILog(self)];
+}
+
+// A list's page in a new tab ("Recent tabs" reopens a tab so).
+- (void)openRecentTab:(NSString*)url {
+  [[VIStore sharedStore] removeRecentlyClosed:url];
+  [self openInNewTabAndSelect:url];
+}
+
+- (void)applyToolbarSettings {
+  if (![VIStore sharedStore].hideToolbarOnScroll) {
+    _toolbarHidden = NO;
+  }
+  if (self.isViewLoaded) {
+    [self layout];
+  }
+}
+
+// JavaScript and images (vi_site_settings.h): the pages' preferences again.
+- (void)applySiteSettings {
+  for (VITab* tab in _tabs) {
+    if (tab.shell) {
+      tab.shell->web_contents()->OnWebPreferencesChanged();
+    }
+  }
+}
+
+- (void)applyPageZoom {
+  content::BrowserContext* context = [self browserContext];
+  if (!context) {
+    return;
+  }
+  content::HostZoomMap::GetDefaultForBrowserContext(context)
+      ->SetDefaultZoomLevel(blink::ZoomFactorToZoomLevel(
+          [VIStore sharedStore].pageZoom / 100.0));
+}
+
+// The interface's language changed (vi_strings.h): its words, and what
+// pages are told of it.
+- (void)applyLanguage {
+  std::string languages = venetium::AcceptLanguages();
+  if (content::BrowserContext* context = [self browserContext]) {
+    context->GetDefaultStoragePartition()->GetNetworkContext()
+        ->SetAcceptLanguage(languages);
+  }
+  for (VITab* tab in _tabs) {
+    if (tab.shell) {
+      content::WebContents* contents = tab.shell->web_contents();
+      contents->GetMutableRendererPrefs()->accept_languages = languages;
+      contents->SyncRendererPrefs();
+    }
+  }
+  [self applyTheme];
+  [self refreshTab:_selected];
+  [self tabsChanged];
+}
+
+- (void)showTabSwitcher {
+  if (_grid) {
+    [self hideTabSwitcher];
+    return;
+  }
+  [_address resignFirstResponder];
+  [self captureThumbnailOf:_selected];
+  _grid = [[VITabGrid alloc] initWithBrowser:self];
+  _grid.frame = self.view.bounds;
+  _grid.alpha = 0;
+  [self.view addSubview:_grid];
+  [_grid reload];
+  [UIView animateWithDuration:0.2
+                   animations:^{
+                     self->_grid.alpha = 1;
+                   }];
+}
+
+- (void)hideTabSwitcher {
+  if (!_grid) {
+    return;
+  }
+  VITabGrid* grid = _grid;
+  _grid = nil;
+  [UIView animateWithDuration:0.15
+      animations:^{
+        grid.alpha = 0;
+      }
+      completion:^(BOOL) {
+        [grid removeFromSuperview];
+      }];
+}
+
+- (void)clearSiteDataAndCache {
+  [self clearHistory:NO siteData:YES cache:YES];
+}
+
+- (void)clearHistory:(BOOL)history siteData:(BOOL)siteData cache:(BOOL)cache {
+  if (history) {
+    [[VIStore sharedStore] clearHistory];
+    [[VIStore sharedStore] clearRecentlyClosed];
+    [_ntp reload];
+  }
+  content::BrowserContext* context = [self browserContext];
+  if (!context || (!siteData && !cache)) {
+    return;
+  }
+  // (Cookies and what sites keep, and the HTTP cache: the storage
+  // partition's, but its cache, and the cache.)
+  content::BrowsingDataRemover::DataType types = 0;
+  if (siteData) {
+    types |= content::BrowsingDataRemover::DATA_TYPE_ON_STORAGE_PARTITION &
+             ~content::BrowsingDataRemover::DATA_TYPE_CACHE;
+  }
+  if (cache) {
+    types |= content::BrowsingDataRemover::DATA_TYPE_CACHE;
+  }
+  context->GetBrowsingDataRemover()->Remove(
+      base::Time(), base::Time::Max(), types,
+      content::BrowsingDataRemover::ORIGIN_TYPE_UNPROTECTED_WEB);
+}
+
+- (void)showNotice:(NSString*)text {
+  _noticeText.text = text;
+  [self.view bringSubviewToFront:_notice];
+  [UIView animateWithDuration:0.2
+                   animations:^{
+                     self->_notice.alpha = 1;
+                   }];
+  static int serial = 0;
+  int mine = ++serial;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
+                 dispatch_get_main_queue(), ^{
+                   if (mine == serial) {
+                     [UIView animateWithDuration:0.3
+                                      animations:^{
+                                        self->_notice.alpha = 0;
+                                      }];
+                   }
+                 });
+}
+
+- (void)performCommand:(NSString*)name {
+  if ([name isEqualToString:@"dismiss"]) {
+    for (UIView* view in [self.view.subviews copy]) {
+      if ([view isKindOfClass:[VIMenu class]]) {
+        [view removeFromSuperview];
+      }
+    }
+    [self hideTabSwitcher];
+    [self hideFindBar];
+    [_address resignFirstResponder];
+    if (self.presentedViewController) {
+      [self dismissViewControllerAnimated:NO completion:nil];
+    }
+    return;
+  }
+  NSDictionary* commands = @{
+    @"menu" : @"showMenu",
+    @"tabs" : @"showTabSwitcher",
+    @"newtab" : @"newTab",
+    @"home" : @"goHome",
+    @"back" : @"goBack",
+    @"forward" : @"goForward",
+    @"history" : @"showHistory",
+    @"bookmarks" : @"showBookmarks",
+    @"settings" : @"showSettings",
+    @"find" : @"showFindBar",
+    @"bookmark" : @"toggleBookmark",
+    @"desktop" : @"toggleDesktopSite",
+    @"adblock" : @"toggleAdBlockForSite",
+    @"address" : @"focusAddressBar",
+    @"recent" : @"showRecentTabs",
+    @"cleardata" : @"showClearBrowsingData",
+    @"about" : @"showAbout",
+    @"log" : @"showLog",
+  };
+  if ([name isEqualToString:@"close"]) {
+    [self closeTab:_selected];
+  } else if ([name isEqualToString:@"bottom"] ||
+             [name isEqualToString:@"top"]) {
+    // (The toolbar's place, as the settings set it.)
+    [VIStore sharedStore].toolbarAtBottom = [name isEqualToString:@"bottom"];
+    [self applyToolbarSettings];
+  } else if ([name hasPrefix:@"language:"]) {
+    // ("language:" alone: the system's.)
+    VISetChosenLanguage([name substringFromIndex:9]);
+    [self applyLanguage];
+  } else if ([name hasPrefix:@"list-scroll:"] ||
+             [name hasPrefix:@"list-row:"]) {
+    // A presented list's (the settings'...): scrolled to a point, or a row
+    // of it chosen ("list-row:SECTION.ROW").
+    UIViewController* top = self.presentedViewController;
+    if ([top isKindOfClass:[UINavigationController class]]) {
+      top = static_cast<UINavigationController*>(top).topViewController;
+    }
+    if (![top isKindOfClass:[UITableViewController class]]) {
+      return;
+    }
+    UITableView* table = static_cast<UITableViewController*>(top).tableView;
+    NSString* argument =
+        [name substringFromIndex:[name rangeOfString:@":"].location + 1];
+    if ([name hasPrefix:@"list-scroll:"]) {
+      [table setContentOffset:CGPointMake(0, argument.floatValue)
+                     animated:NO];
+      return;
+    }
+    NSArray* parts = [argument componentsSeparatedByString:@"."];
+    if (parts.count == 2) {
+      NSIndexPath* path = [NSIndexPath
+          indexPathForRow:[[parts objectAtIndex:1] integerValue]
+                inSection:[[parts objectAtIndex:0] integerValue]];
+      [table.delegate tableView:table didSelectRowAtIndexPath:path];
+    }
+  } else if (NSString* selector = [commands objectForKey:name]) {
+    // (Every one of them takes no argument.)
+    SEL command = NSSelectorFromString(selector);
+    void (*send)(id, SEL) = reinterpret_cast<void (*)(id, SEL)>(
+        [self methodForSelector:command]);
+    send(self, command);
+  }
+}
+
+// --- Fullscreen and the app's life ------------------------------------------
+
+- (void)setFullscreen:(BOOL)fullscreen forShell:(content::Shell*)shell {
+  if (_selected.shell != shell || _fullscreen == fullscreen) {
+    return;
+  }
+  _fullscreen = fullscreen;
+  [[UIApplication sharedApplication]
+      setStatusBarHidden:fullscreen
+           withAnimation:UIStatusBarAnimationFade];
+  [self layout];
+}
+
+- (void)didEnterBackground {
+  [self saveTabsNow];
+  if (_selected.shell) {
+    _selected.shell->web_contents()->WasHidden();
+  }
+}
+
+- (void)didBecomeActive {
+  if (_selected.shell && !_selected.ntp) {
+    _selected.shell->web_contents()->WasShown();
+  }
+}
+
+@end

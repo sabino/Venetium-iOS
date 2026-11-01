@@ -1,0 +1,419 @@
+/* Venetium for iOS: the interface's strings in Hungarian (hu).
+   Keys are en.strings' English; see its header. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "A(z) %@ nem küldött adatot.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "A(z) %@ jelenleg nem tudja kezelni ezt a kérést.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "A(z) %@ túl sokszor irányította át.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "A(z) %@ elutasította a csatlakozást.";
+
+/* vi_browser.mm */
+"%@ search" = "%@-keresés";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "A(z) %@ érvénytelen választ küldött, vagy olyan protokollt használ, amelyet a Venetium nem támogat.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "A(z) %@ érvénytelen választ küldött.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "A(z) %@ túl hosszú ideje nem válaszol.";
+
+/* vi_settings.mm */
+"About" = "Névjegy";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "A Venetium névjegye";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Címsor alul";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Hirdetések engedélyezve ezen a webhelyen";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "A Venetium az EasyList és az EasyPrivacy alapján minden webhelyen letiltja a hirdetéseket és a követőket, kivéve ott, ahol a menü „Hirdetések letiltása” pontja ki van kapcsolva. A Venetium indítása óta letiltva: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Hirdetések letiltva ezen a webhelyen";
+
+/* vi_error_page.mm */
+"Advanced" = "Speciális";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "A legutóbbi lapokat is";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Mindig megbízható: %@ és az összes aldomainje";
+
+/* vi_settings.mm */
+"Appearance" = "Megjelenés";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Előfordulhat, hogy támadók megpróbálják ellopni adatait (például jelszavait, üzeneteit vagy bankkártyaadatait) a(z) %@ webhelyről.";
+
+/* vi_settings.mm */
+"Automatic" = "Automatikus";
+
+/* vi_error_page.mm */
+"Back to safety" = "Vissza a biztonságba";
+
+/* vi_settings.mm */
+"Basics" = "Alapok";
+
+/* vi_settings.mm */
+"Black theme" = "Fekete téma";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Hirdetések letiltása";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Hirdetések és követők letiltása";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Előugró ablakok letiltása";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Könyvjelző eltávolítva";
+
+/* vi_browser.mm */
+"Bookmarked" = "Könyvjelző hozzáadva";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Könyvjelzők";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Böngészési adatok törölve";
+
+/* vi_settings.mm */
+"Browsing history" = "Böngészési előzmények";
+
+/* vi_settings.mm */
+"Cached images and files" = "Gyorsítótárazott képek és fájlok";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Mégse";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Tanúsítványkivételek";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "A kapcsolat ellenőrzése (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "A proxy, a tűzfal és a DNS ellenőrzése";
+
+/* vi_browser_lists.mm */
+"Clear" = "Törlés";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Böngészési adatok törlése";
+
+/* vi_settings.mm */
+"Clear data" = "Adatok törlése";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Előzmények törlése";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Törli az előzményeket?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Törli a legutóbbi lapok listáját?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Összes bezárása";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie-k és webhelyadatok";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Másolás";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Link másolása";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Törlés";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Asztali webhely";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Alapból asztali webhely";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Adomány (egyelőre csak a FÁK-ban)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Kész";
+
+/* vi_settings.mm */
+"Engine" = "Motor";
+
+/* vi_settings.mm */
+"Engine switches" = "Motorkapcsolók";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Keresés az oldalon";
+
+/* vi_browser.mm */
+"Go to address" = "Ugrás a címre";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Hardveres grafika";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Eszköztár elrejtése görgetéskor";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Előzmények";
+
+/* vi_settings.mm */
+"Home page" = "Kezdőlap";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Mekkorák legyenek az oldalak: a szövegük, a képeik és az elrendezésük.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP-HIBA: %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Ha a probléma továbbra is fennáll, forduljon a webhely tulajdonosához.";
+
+/* vi_settings.mm */
+"Images" = "Képek";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Lehet, hogy áthelyezték, módosították vagy törölték.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Nyelv";
+
+/* vi_browser.mm */
+"Link copied" = "Link másolva";
+
+/* vi_settings.mm */
+"Log" = "Napló";
+
+/* vi_settings.mm */
+"Log copied" = "Napló másolva";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Új lap";
+
+/* vi_settings.mm */
+"New tab page" = "Új lap oldal";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Még nincsenek könyvjelzők";
+
+/* vi_error_page.mm */
+"No internet" = "Nincs internetkapcsolat";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Még nem látogatott meg oldalt";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Nemrég nem zárt be lapot";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Nem található weboldal a következő webcímen: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Nincs. Tanúsítványhiba oldalán adható hozzá: Speciális, majd „Mindig megbízható”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Soronként egy kapcsoló, például --enable-features=Name. A Venetium a következő indításkor olvassa be őket.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Megnyitás";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Megnyitás új lapon";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Megnyitva új lapon";
+
+/* vi_settings.mm */
+"Page zoom" = "Oldalnagyítás";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Az oldalak legközelebb lassabban töltődnek be";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Előugró ablak letiltva";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "iOS-re portolta: Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Portolás, fordítás és hibakeresés a készüléken. A FÁK-on kívül él, és segítene? Írjon a Telegram-csatornára.";
+
+/* vi_settings.mm */
+"Privacy" = "Adatvédelem";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Tovább a(z) %@ oldalra (nem biztonságos) a Venetium újraindításáig";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profil a 4pda-n";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Legutóbbi lapok";
+
+/* vi_error_page.mm */
+"Reload" = "Újratöltés";
+
+/* vi_settings.mm */
+"Save" = "Mentés";
+
+/* vi_settings.mm */
+"Search engine" = "Keresőmotor";
+
+/* vi_browser.mm */
+"Search or type web address" = "Keressen vagy írjon be webcímet";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Beállítások";
+
+/* vi_settings.mm */
+"Share" = "Megosztás";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "A legtöbb webhelyről kijelentkeztet";
+
+/* vi_settings.mm */
+"Site settings" = "Webhelybeállítások";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Lapok: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram-csatorna: @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Köszönet";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "A kapcsolat a(z) %@ webhellyel megszakadt.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "A kapcsolat alaphelyzetbe állt.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Az eszköz nem csatlakozik az internethez.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Lehet, hogy rosszul jár az eszköz órája, amely szerint most %@ van.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "A motor verziója a Chromiumé, a port verziója a Venetium sajátja.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "A Kezdőlap gomb nyitja meg.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Nem sikerült betölteni a(z) %@ címen lévő oldalt.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "A(z) %@ szerverének IP-címe nem található.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "A rendszer nyelve, ha a Venetium ismeri.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Ezeknek a webhelyeknek és összes aldomainjüknek nem jelennek meg a tanúsítványhibái. Egy elem eltávolításához húzza el.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Ezek a Venetium következő indításakor lépnek életbe.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Ezt hibás konfiguráció vagy a kapcsolatot lehallgató támadó okozhatja.";
+
+/* vi_settings.mm */
+"This page" = "Ez az oldal";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Az oldal nem található";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Ez az oldal le van tiltva";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Ez az oldal nem működik";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványát visszavonták.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványa hibás.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványa lejárt, vagy még nem érvényes.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványa egy másik domainhez tartozik.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványában ez az eszköz nem bízik meg. Lehet, hogy egy régebbi iOS nem ismeri az aláíró hitelesítésszolgáltatót.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Ez a szerver nem tudta bizonyítani, hogy valóban a(z) %@: a biztonsági tanúsítványát gyenge algoritmussal írták alá.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Ez a webhely nem érhető el";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Ez a webhely nem tud biztonságos kapcsolatot nyújtani";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Próbálja meg törölni a webhely cookie-jait: menü, „Böngészési adatok törlése”.";
+
+/* vi_error_page.mm */
+"Try:" = "Próbálja ki a következőket:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "A Windows 10 Mobile-os Venetium a GitHubon";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "A Venetium a Chromium 150 Windows 10-re, 32 bites ARM-re (Surface RT, Surface 2): a motor teljes ARM32-portja hamed7ir munkája. Erre épül hamed7ir kérésére a Windows 10 Mobile-os Venetium, az iOS-es Venetium pedig annak nevét és felületét viseli.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "A Venetium a Chromium – a Chrome motorja –, amely iOS 5-ön és újabb rendszereken fut.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "A Venetium a GitHubon";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "A Venetium szövegeinek nyelve, és az a nyelv, amelyet a webhelyektől kér.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "A Venetium hirdetésblokkolója letiltotta a következőt: %@. A menü „Hirdetések letiltása” pontjával egy webhelyen kikapcsolható.";
+
+/* vi_settings.mm */
+"Version" = "Verzió";
+
+/* vi_settings.mm */
+"Web address" = "Webcím";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "A kapcsolat nem privát";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "A kapcsolat megszakadt";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Nem sikerült hozzáférni a fájlhoz";

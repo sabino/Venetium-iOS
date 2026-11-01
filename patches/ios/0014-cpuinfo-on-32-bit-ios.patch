@@ -1,0 +1,31 @@
+diff --git a/third_party/cpuinfo/src/src/arm/mach/init.c b/third_party/cpuinfo/src/src/arm/mach/init.c
+index 11de4ae..37e5eef 100644
+--- a/third_party/cpuinfo/src/src/arm/mach/init.c
++++ b/third_party/cpuinfo/src/src/arm/mach/init.c
+@@ -397,6 +397,18 @@ void cpuinfo_arm_mach_init(void) {
+ 	 * possible. Otherwise, fallback to hardcoded set of CPUs with known
+ 	 * support.
+ 	 */
++#if CPUINFO_ARCH_ARM
++	/*
++	 * 32-bit iOS (iOS 5 to 10): every device that runs it is ARMv7 with VFPv3
++	 * and NEON (Cortex-A8, A9, Swift); the A6's Swift adds integer division.
++	 */
++	cpuinfo_isa.thumb = cpuinfo_isa.thumb2 = true;
++	cpuinfo_isa.armv5e = cpuinfo_isa.armv6 = cpuinfo_isa.armv6k = true;
++	cpuinfo_isa.armv7 = true;
++	cpuinfo_isa.vfpv2 = cpuinfo_isa.vfpv3 = cpuinfo_isa.d32 = true;
++	cpuinfo_isa.neon = true;
++	cpuinfo_isa.idiv = get_sys_info_by_name("hw.cpusubtype") == CPU_SUBTYPE_ARM_V7S;
++#else
+ 	cpuinfo_isa.atomics = get_sys_info_by_name("hw.optional.arm.FEAT_LSE") != 0;
+ 	if (!cpuinfo_isa.atomics) {
+ 		// Mandatory in ARMv8.1-A, list only cores released before iOS
+@@ -493,6 +505,7 @@ void cpuinfo_arm_mach_init(void) {
+ 	cpuinfo_isa.sme_f16f16 = get_sys_info_by_name("hw.optional.arm.FEAT_SME_F16F16") != 0;
+ 
+ 	cpuinfo_isa.smelen = get_sys_info_by_name("hw.optional.arm.sme_max_svl_b");
++#endif /* CPUINFO_ARCH_ARM */
+ 
+ 	uint32_t num_clusters = 1;
+ 	for (uint32_t i = 0; i < mach_topology.cores; i++) {

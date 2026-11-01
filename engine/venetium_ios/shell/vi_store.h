@@ -1,0 +1,133 @@
+// Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+//
+// What Venetium's interface keeps between runs: its settings (the app's
+// defaults), and in Venetium's files (VI_DOCUMENTS, vi_main.cc) the history,
+// the bookmarks and the tabs as they were last. Everything on the main
+// thread.
+
+#ifndef VENETIUM_IOS_SHELL_VI_STORE_H_
+#define VENETIUM_IOS_SHELL_VI_STORE_H_
+
+#import <Foundation/Foundation.h>
+
+// A page of the history or a bookmark.
+@interface VIPage : NSObject
+@property(nonatomic, copy) NSString* url;
+@property(nonatomic, copy) NSString* title;
+@property(nonatomic, assign) NSTimeInterval time;
+// Visits (the history's).
+@property(nonatomic, assign) NSInteger count;
+// The title, else the address.
+- (NSString*)displayTitle;
+@end
+
+@interface VIStore : NSObject
+
++ (VIStore*)sharedStore;
+
+// --- Settings ---------------------------------------------------------------
+
+// The search engines one may choose, by name, and the one chosen.
++ (NSArray*)searchEngineNames;
+@property(nonatomic, assign) NSInteger searchEngine;
+// A search of the chosen engine for |query|.
+- (NSString*)searchURLForQuery:(NSString*)query;
+
+// Desktop pages for every site ("Desktop site by default").
+@property(nonatomic, assign) BOOL desktopByDefault;
+// Whether a site (by its host) gets its desktop pages: the menu's "Desktop
+// site", remembered per site, else the default.
+- (BOOL)desktopForHost:(NSString*)host;
+- (void)setDesktop:(BOOL)desktop forHost:(NSString*)host;
+
+// The ad blocker (vi_ad_block.h): on for every site unless turned off for
+// all ("Block ads" in the settings) or for one (the menu's).
+@property(nonatomic, assign) BOOL adBlock;
+- (BOOL)adBlockForHost:(NSString*)host;
+- (void)setAdBlock:(BOOL)block forHost:(NSString*)host;
+- (NSArray*)adsAllowedHosts;
+
+// Sites (registrable domains) whose certificates' errors the user trusts
+// always, every subdomain with them (the error page's "Always trust",
+// vi_error_page.h). Any thread may read them.
+- (NSArray*)certExceptions;
+- (void)addCertException:(NSString*)site;
+- (void)removeCertException:(NSString*)site;
+
+// The black theme (an AMOLED screen's, as Venetium for Windows 10 Mobile
+// has it).
+@property(nonatomic, assign) BOOL darkTheme;
+
+// The toolbar at the bottom of the screen ("Address bar at the bottom"), and
+// sliding away while a page scrolls down ("Hide the toolbar when
+// scrolling"), as Venetium for Windows 10 Mobile has them.
+@property(nonatomic, assign) BOOL toolbarAtBottom;
+@property(nonatomic, assign) BOOL hideToolbarOnScroll;
+
+// The Home button's page: an address, or "" for the new tab page.
+@property(nonatomic, copy) NSString* homePage;
+
+// Pages' zoom in percent (Chrome's "Page zoom"), and the ones one may
+// choose.
++ (NSArray*)pageZoomChoices;
+@property(nonatomic, assign) NSInteger pageZoom;
+
+// What pages may do (Chrome's site settings): run JavaScript, show images,
+// open pop-ups without a tap (blocked by default, as Chrome's). Any thread
+// may read them.
+@property(nonatomic, assign) BOOL javascriptEnabled;
+@property(nonatomic, assign) BOOL imagesEnabled;
+@property(nonatomic, assign) BOOL blockPopups;
+
+// Venetium's log (venetium.log): its path, and its last |bytes|.
+- (NSString*)logPath;
+- (NSString*)logTail:(NSUInteger)bytes;
+
+// The engine's own files in Venetium's documents, which vi_main.cc reads at
+// start: "jitless", "nogpu", and "flags" (more switches, one a line).
+- (BOOL)hasEngineFile:(NSString*)name;
+- (void)setEngineFile:(NSString*)name present:(BOOL)present;
+- (NSString*)engineFlags;
+- (void)setEngineFlags:(NSString*)flags;
+
+// --- History ----------------------------------------------------------------
+
+// A page visited: to the top of the history.
+- (void)addVisit:(NSString*)url title:(NSString*)title;
+- (void)setTitle:(NSString*)title forURL:(NSString*)url;
+// Newest first.
+- (NSArray*)history;
+- (void)removeFromHistory:(NSString*)url;
+- (void)clearHistory;
+// The pages visited most (the new tab page's tiles), one a site.
+- (NSArray*)mostVisited:(NSUInteger)limit;
+
+// --- Bookmarks --------------------------------------------------------------
+
+- (BOOL)isBookmarked:(NSString*)url;
+- (void)addBookmark:(NSString*)url title:(NSString*)title;
+- (void)removeBookmark:(NSString*)url;
+// Newest first.
+- (NSArray*)bookmarks;
+
+// Pages of the bookmarks and the history whose address or title has
+// |text|: bookmarks first.
+- (NSArray*)pagesMatching:(NSString*)text limit:(NSUInteger)limit;
+
+// --- Tabs -------------------------------------------------------------------
+
+// The tabs, each {url, title} (an empty url: a new tab page), and which was
+// selected.
+- (void)saveTabs:(NSArray*)tabs selected:(NSInteger)selected;
+- (NSArray*)savedTabs;
+- (NSInteger)savedSelectedTab;
+
+// Tabs closed lately (the menu's "Recent tabs"), newest first, as pages.
+- (void)addRecentlyClosed:(NSString*)url title:(NSString*)title;
+- (void)removeRecentlyClosed:(NSString*)url;
+- (NSArray*)recentlyClosed;
+- (void)clearRecentlyClosed;
+
+@end
+
+#endif  // VENETIUM_IOS_SHELL_VI_STORE_H_

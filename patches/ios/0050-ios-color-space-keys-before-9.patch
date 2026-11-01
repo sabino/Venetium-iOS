@@ -1,0 +1,241 @@
+diff --git a/media/base/mac/color_space_util_mac.mm b/media/base/mac/color_space_util_mac.mm
+index a93e246..87b78fa 100644
+--- a/media/base/mac/color_space_util_mac.mm
++++ b/media/base/mac/color_space_util_mac.mm
+@@ -18,17 +18,36 @@
+ 
+ namespace media {
+ 
++namespace {
++
++// CVBufferCopyAttachment is iOS 15's (macOS 12's); before, the attachment is
++// CVBufferGetAttachment's (not retained).
++base::apple::ScopedCFTypeRef<CFTypeRef> CopyAttachment(
++    CVImageBufferRef image_buffer,
++    CFStringRef key) {
++  if (__builtin_available(macOS 12.0, iOS 15.0, *)) {
++    return base::apple::ScopedCFTypeRef<CFTypeRef>(CVBufferCopyAttachment(
++        image_buffer, key, /*attachmentMode=*/nullptr));
++  }
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  return base::apple::ScopedCFTypeRef<CFTypeRef>(
++      CVBufferGetAttachment(image_buffer, key, /*attachmentMode=*/nullptr),
++      base::scoped_policy::RETAIN);
++#pragma clang diagnostic pop
++}
++
++}  // namespace
++
+ gfx::ColorSpace GetImageBufferColorSpace(CVImageBufferRef image_buffer) {
+   base::apple::ScopedCFTypeRef<CFTypeRef> color_primaries(
+-      CVBufferCopyAttachment(image_buffer, kCVImageBufferColorPrimariesKey,
+-                             /*attachmentMode=*/nullptr));
++      CopyAttachment(image_buffer, kCVImageBufferColorPrimariesKey));
+   base::apple::ScopedCFTypeRef<CFTypeRef> transfer_function(
+-      CVBufferCopyAttachment(image_buffer, kCVImageBufferTransferFunctionKey,
+-                             /*attachmentMode=*/nullptr));
+-  base::apple::ScopedCFTypeRef<CFTypeRef> gamma_level(CVBufferCopyAttachment(
+-      image_buffer, kCVImageBufferGammaLevelKey, /*attachmentMode=*/nullptr));
+-  base::apple::ScopedCFTypeRef<CFTypeRef> ycbcr_matrix(CVBufferCopyAttachment(
+-      image_buffer, kCVImageBufferYCbCrMatrixKey, /*attachmentMode=*/nullptr));
++      CopyAttachment(image_buffer, kCVImageBufferTransferFunctionKey));
++  base::apple::ScopedCFTypeRef<CFTypeRef> gamma_level(
++      CopyAttachment(image_buffer, kCVImageBufferGammaLevelKey));
++  base::apple::ScopedCFTypeRef<CFTypeRef> ycbcr_matrix(
++      CopyAttachment(image_buffer, kCVImageBufferYCbCrMatrixKey));
+ 
+   return gfx::ColorSpaceFromCVImageBufferKeys(
+       color_primaries.get(), transfer_function.get(), gamma_level.get(),
+diff --git a/ui/gfx/mac/color_space_util.mm b/ui/gfx/mac/color_space_util.mm
+index 5e2ffd8..10a45d3 100644
+--- a/ui/gfx/mac/color_space_util.mm
++++ b/ui/gfx/mac/color_space_util.mm
+@@ -46,6 +46,26 @@ bool GetImageBufferProperty(CFTypeRef value_untyped,
+   return false;
+ }
+ 
++// Adds a table's entry, of CoreVideo's key and CoreMedia's (which may be none),
++// where the system has them: a key newer than the system's is a weak import,
++// whose address is NULL there (BT.2020's, P3's, HDR's and sRGB's keys are
++// iOS 9 to 12's).
++//
++// (A key of iOS 9's, as BT.2020's, is not weak to a compiler compiling for iOS
++// 9, which then takes its address for never NULL: what the address is, is the
++// loader's, past an empty asm.)
++template <typename Entry, typename Id>
++void AddIfPresent(std::vector<Entry>& entries,
++                  const CFStringRef* cv_key,
++                  const CFStringRef* cm_key,
++                  Id id) {
++  asm volatile("" : "+r"(cv_key), "+r"(cm_key));
++  if (!cv_key || !*cv_key) {
++    return;
++  }
++  entries.push_back({*cv_key, cm_key ? *cm_key : nullptr, id});
++}
++
+ struct CVImagePrimary {
+   const CFStringRef cfstr_cv;
+   const CFStringRef cfstr_cm;
+@@ -55,38 +75,14 @@ const std::vector<CVImagePrimary>& GetSupportedImagePrimaries() {
+   static const base::NoDestructor<std::vector<CVImagePrimary>>
+       kSupportedPrimaries([] {
+         std::vector<CVImagePrimary> supported_primaries;
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_ITU_R_709_2,
+-             kCMFormatDescriptionColorPrimaries_ITU_R_709_2,
+-             gfx::ColorSpace::PrimaryID::BT709});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_EBU_3213,
+-             kCMFormatDescriptionColorPrimaries_EBU_3213,
+-             gfx::ColorSpace::PrimaryID::BT470BG});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_EBU_3213,
+-             kCMFormatDescriptionColorPrimaries_EBU_3213,
+-             gfx::ColorSpace::PrimaryID::EBU_3213_E});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_SMPTE_C,
+-             kCMFormatDescriptionColorPrimaries_SMPTE_C,
+-             gfx::ColorSpace::PrimaryID::SMPTE170M});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_SMPTE_C,
+-             kCMFormatDescriptionColorPrimaries_SMPTE_C,
+-             gfx::ColorSpace::PrimaryID::SMPTE240M});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_ITU_R_2020,
+-             kCMFormatDescriptionColorPrimaries_ITU_R_2020,
+-             gfx::ColorSpace::PrimaryID::BT2020});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_DCI_P3,
+-             kCMFormatDescriptionColorPrimaries_DCI_P3,
+-             gfx::ColorSpace::PrimaryID::SMPTEST431_2});
+-        supported_primaries.push_back(
+-            {kCVImageBufferColorPrimaries_P3_D65,
+-             kCMFormatDescriptionColorPrimaries_P3_D65,
+-             gfx::ColorSpace::PrimaryID::P3});
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_ITU_R_709_2, &kCMFormatDescriptionColorPrimaries_ITU_R_709_2, gfx::ColorSpace::PrimaryID::BT709);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_EBU_3213, &kCMFormatDescriptionColorPrimaries_EBU_3213, gfx::ColorSpace::PrimaryID::BT470BG);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_EBU_3213, &kCMFormatDescriptionColorPrimaries_EBU_3213, gfx::ColorSpace::PrimaryID::EBU_3213_E);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_SMPTE_C, &kCMFormatDescriptionColorPrimaries_SMPTE_C, gfx::ColorSpace::PrimaryID::SMPTE170M);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_SMPTE_C, &kCMFormatDescriptionColorPrimaries_SMPTE_C, gfx::ColorSpace::PrimaryID::SMPTE240M);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_ITU_R_2020, &kCMFormatDescriptionColorPrimaries_ITU_R_2020, gfx::ColorSpace::PrimaryID::BT2020);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_DCI_P3, &kCMFormatDescriptionColorPrimaries_DCI_P3, gfx::ColorSpace::PrimaryID::SMPTEST431_2);
++        AddIfPresent(supported_primaries, &kCVImageBufferColorPrimaries_P3_D65, &kCMFormatDescriptionColorPrimaries_P3_D65, gfx::ColorSpace::PrimaryID::P3);
+         return supported_primaries;
+       }());
+   return *kSupportedPrimaries;
+@@ -111,57 +107,19 @@ const std::vector<CVImageTransferFn>& GetSupportedImageTransferFn() {
+   static const base::NoDestructor<std::vector<CVImageTransferFn>>
+       kSupportedTransferFuncs([] {
+         std::vector<CVImageTransferFn> supported_transfer_funcs;
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_709_2,
+-             kCMFormatDescriptionTransferFunction_ITU_R_709_2,
+-             gfx::ColorSpace::TransferID::BT709_APPLE});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_709_2,
+-             kCMFormatDescriptionTransferFunction_ITU_R_709_2,
+-             gfx::ColorSpace::TransferID::BT709});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_709_2,
+-             kCMFormatDescriptionTransferFunction_ITU_R_709_2,
+-             gfx::ColorSpace::TransferID::SMPTE170M});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_SMPTE_240M_1995,
+-             kCMFormatDescriptionTransferFunction_SMPTE_240M_1995,
+-             gfx::ColorSpace::TransferID::SMPTE240M});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_UseGamma,
+-             kCMFormatDescriptionTransferFunction_UseGamma,
+-             gfx::ColorSpace::TransferID::CUSTOM});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_2020,
+-             kCMFormatDescriptionTransferFunction_ITU_R_2020,
+-             gfx::ColorSpace::TransferID::BT2020_10});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_2020,
+-             kCMFormatDescriptionTransferFunction_ITU_R_2020,
+-             gfx::ColorSpace::TransferID::BT2020_12});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_SMPTE_ST_428_1,
+-             kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1,
+-             gfx::ColorSpace::TransferID::SMPTEST428_1});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ,
+-             kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ,
+-             gfx::ColorSpace::TransferID::PQ});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_ITU_R_2100_HLG,
+-             kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG,
+-             gfx::ColorSpace::TransferID::HLG});
+-        supported_transfer_funcs.push_back({kCVImageBufferTransferFunction_sRGB,
+-                                            nullptr,
+-                                            gfx::ColorSpace::TransferID::SRGB});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_Linear,
+-             kCMFormatDescriptionTransferFunction_Linear,
+-             gfx::ColorSpace::TransferID::LINEAR});
+-        supported_transfer_funcs.push_back(
+-            {kCVImageBufferTransferFunction_sRGB,
+-             kCMFormatDescriptionTransferFunction_sRGB,
+-             gfx::ColorSpace::TransferID::SRGB});
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_709_2, &kCMFormatDescriptionTransferFunction_ITU_R_709_2, gfx::ColorSpace::TransferID::BT709_APPLE);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_709_2, &kCMFormatDescriptionTransferFunction_ITU_R_709_2, gfx::ColorSpace::TransferID::BT709);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_709_2, &kCMFormatDescriptionTransferFunction_ITU_R_709_2, gfx::ColorSpace::TransferID::SMPTE170M);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_SMPTE_240M_1995, &kCMFormatDescriptionTransferFunction_SMPTE_240M_1995, gfx::ColorSpace::TransferID::SMPTE240M);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_UseGamma, &kCMFormatDescriptionTransferFunction_UseGamma, gfx::ColorSpace::TransferID::CUSTOM);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_2020, &kCMFormatDescriptionTransferFunction_ITU_R_2020, gfx::ColorSpace::TransferID::BT2020_10);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_2020, &kCMFormatDescriptionTransferFunction_ITU_R_2020, gfx::ColorSpace::TransferID::BT2020_12);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_SMPTE_ST_428_1, &kCMFormatDescriptionTransferFunction_SMPTE_ST_428_1, gfx::ColorSpace::TransferID::SMPTEST428_1);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ, &kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ, gfx::ColorSpace::TransferID::PQ);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_ITU_R_2100_HLG, &kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG, gfx::ColorSpace::TransferID::HLG);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_sRGB, nullptr, gfx::ColorSpace::TransferID::SRGB);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_Linear, &kCMFormatDescriptionTransferFunction_Linear, gfx::ColorSpace::TransferID::LINEAR);
++        AddIfPresent(supported_transfer_funcs, &kCVImageBufferTransferFunction_sRGB, &kCMFormatDescriptionTransferFunction_sRGB, gfx::ColorSpace::TransferID::SRGB);
+ 
+         return supported_transfer_funcs;
+       }());
+@@ -216,26 +174,11 @@ const std::vector<CVImageMatrix>& GetSupportedImageMatrix() {
+   static const base::NoDestructor<std::vector<CVImageMatrix>>
+       kSupportedMatrices([] {
+         std::vector<CVImageMatrix> supported_matrices;
+-        supported_matrices.push_back(
+-            {kCVImageBufferYCbCrMatrix_ITU_R_709_2,
+-             kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2,
+-             gfx::ColorSpace::MatrixID::BT709});
+-        supported_matrices.push_back(
+-            {kCVImageBufferYCbCrMatrix_ITU_R_601_4,
+-             kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4,
+-             gfx::ColorSpace::MatrixID::SMPTE170M});
+-        supported_matrices.push_back(
+-            {kCVImageBufferYCbCrMatrix_ITU_R_601_4,
+-             kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4,
+-             gfx::ColorSpace::MatrixID::BT470BG});
+-        supported_matrices.push_back(
+-            {kCVImageBufferYCbCrMatrix_SMPTE_240M_1995,
+-             kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995,
+-             gfx::ColorSpace::MatrixID::SMPTE240M});
+-        supported_matrices.push_back(
+-            {kCVImageBufferYCbCrMatrix_ITU_R_2020,
+-             kCMFormatDescriptionYCbCrMatrix_ITU_R_2020,
+-             gfx::ColorSpace::MatrixID::BT2020_NCL});
++        AddIfPresent(supported_matrices, &kCVImageBufferYCbCrMatrix_ITU_R_709_2, &kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2, gfx::ColorSpace::MatrixID::BT709);
++        AddIfPresent(supported_matrices, &kCVImageBufferYCbCrMatrix_ITU_R_601_4, &kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4, gfx::ColorSpace::MatrixID::SMPTE170M);
++        AddIfPresent(supported_matrices, &kCVImageBufferYCbCrMatrix_ITU_R_601_4, &kCMFormatDescriptionYCbCrMatrix_ITU_R_601_4, gfx::ColorSpace::MatrixID::BT470BG);
++        AddIfPresent(supported_matrices, &kCVImageBufferYCbCrMatrix_SMPTE_240M_1995, &kCMFormatDescriptionYCbCrMatrix_SMPTE_240M_1995, gfx::ColorSpace::MatrixID::SMPTE240M);
++        AddIfPresent(supported_matrices, &kCVImageBufferYCbCrMatrix_ITU_R_2020, &kCMFormatDescriptionYCbCrMatrix_ITU_R_2020, gfx::ColorSpace::MatrixID::BT2020_NCL);
+         return supported_matrices;
+       }());
+   return *kSupportedMatrices;
+@@ -346,7 +289,9 @@ bool ColorSpaceToCVImageBufferKeys(const gfx::ColorSpace& color_space,
+     }
+   }
+   if (found_transfer && prefer_srgb_trfn) {
+-    if (*out_transfer == kCVImageBufferTransferFunction_ITU_R_709_2) {
++    // (sRGB's key is iOS 11's.)
++    if (*out_transfer == kCVImageBufferTransferFunction_ITU_R_709_2 &&
++        &kCVImageBufferTransferFunction_sRGB) {
+       *out_transfer = kCVImageBufferTransferFunction_sRGB;
+     }
+   }

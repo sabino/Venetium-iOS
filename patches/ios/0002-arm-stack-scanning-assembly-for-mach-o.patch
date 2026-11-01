@@ -1,0 +1,70 @@
+diff --git a/base/allocator/partition_allocator/src/partition_alloc/stack/asm/arm/push_registers_asm.cc b/base/allocator/partition_allocator/src/partition_alloc/stack/asm/arm/push_registers_asm.cc
+index 4a0e0cb..3001e80 100644
+--- a/base/allocator/partition_allocator/src/partition_alloc/stack/asm/arm/push_registers_asm.cc
++++ b/base/allocator/partition_allocator/src/partition_alloc/stack/asm/arm/push_registers_asm.cc
+@@ -14,10 +14,29 @@
+ // Calling convention source:
+ // https://en.wikipedia.org/wiki/Calling_convention#ARM_(A32)
+ // http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.faqs/ka4127.html
+-asm(".globl PAPushAllRegistersAndIterateStack             \n"
++//
++// On iOS (Mach-O) a C symbol has a leading underscore, a hidden one is
++// .private_extern, and a Thumb function's label is marked .thumb_func so the
++// linker gives its address the Thumb bit; the code is the same in Thumb-2.
++asm(
++#if defined(__APPLE__)
++    ".syntax unified                                      \n"
++#if defined(__thumb__)
++    ".thumb                                               \n"
++#endif
++    ".globl _PAPushAllRegistersAndIterateStack            \n"
++    ".private_extern _PAPushAllRegistersAndIterateStack   \n"
++    ".p2align 2                                           \n"
++#if defined(__thumb__)
++    ".thumb_func _PAPushAllRegistersAndIterateStack       \n"
++#endif
++    "_PAPushAllRegistersAndIterateStack:                  \n"
++#else
++    ".globl PAPushAllRegistersAndIterateStack             \n"
+     ".type PAPushAllRegistersAndIterateStack, %function   \n"
+     ".hidden PAPushAllRegistersAndIterateStack            \n"
+     "PAPushAllRegistersAndIterateStack:                   \n"
++#endif
+     // Push all callee-saved registers and save return address.
+     // Only {r4-r11} are callee-saved registers. Push r3 in addition to align
+     // the stack back to 8 bytes.
+diff --git a/v8/src/heap/base/asm/arm/push_registers_asm.cc b/v8/src/heap/base/asm/arm/push_registers_asm.cc
+index ccf0444..2839439 100644
+--- a/v8/src/heap/base/asm/arm/push_registers_asm.cc
++++ b/v8/src/heap/base/asm/arm/push_registers_asm.cc
+@@ -17,10 +17,29 @@
+ // Calling convention source:
+ // https://en.wikipedia.org/wiki/Calling_convention#ARM_(A32)
+ // http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.faqs/ka4127.html
+-asm(".globl PushAllRegistersAndIterateStack             \n"
++//
++// On iOS (Mach-O) a C symbol has a leading underscore, a hidden one is
++// .private_extern, and a Thumb function's label is marked .thumb_func so the
++// linker gives its address the Thumb bit; the code is the same in Thumb-2.
++asm(
++#if defined(__APPLE__)
++    ".syntax unified                                    \n"
++#if defined(__thumb__)
++    ".thumb                                             \n"
++#endif
++    ".globl _PushAllRegistersAndIterateStack            \n"
++    ".private_extern _PushAllRegistersAndIterateStack   \n"
++    ".p2align 2                                         \n"
++#if defined(__thumb__)
++    ".thumb_func _PushAllRegistersAndIterateStack       \n"
++#endif
++    "_PushAllRegistersAndIterateStack:                  \n"
++#else
++    ".globl PushAllRegistersAndIterateStack             \n"
+     ".type PushAllRegistersAndIterateStack, %function   \n"
+     ".hidden PushAllRegistersAndIterateStack            \n"
+     "PushAllRegistersAndIterateStack:                   \n"
++#endif
+     // Push all callee-saved registers and save return address.
+     // Only {r4-r11} are callee-saved registers. Push r3 in addition to align
+     // the stack back to 8 bytes.

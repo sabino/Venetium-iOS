@@ -1,0 +1,285 @@
+// Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+//
+// The history, the bookmarks and the tabs closed lately: Chrome's own pages
+// (chrome://history, ...) are its browser layer's, which content_shell has
+// not; native lists stand in for them, as Chrome for iOS has. The settings
+// are vi_settings.mm.
+
+#import "venetium_ios/shell/vi_browser.h"
+#import "venetium_ios/shell/vi_browser_parts.h"
+#import "venetium_ios/shell/vi_icons.h"
+#import "venetium_ios/shell/vi_store.h"
+#import "venetium_ios/shell/vi_strings.h"
+
+void VIPaintTable(UITableView* table) {
+  VIPalette* palette = [VIPalette current];
+  // (A plain list's ground is the theme's: iOS 7 takes nil for clear, and
+  // the window under it is black. A grouped one keeps iOS's own in the
+  // light theme.)
+  if (table.style == UITableViewStylePlain) {
+    table.backgroundColor = palette.dark ? palette.ground : palette.menu;
+  } else {
+    table.backgroundColor = palette.dark ? palette.ground : nil;
+  }
+  if (palette.dark) {
+    table.backgroundView = nil;
+  }
+  table.separatorColor = palette.divider;
+}
+
+// (Every cell's colours set: an iOS 6 table's labels are otherwise black on
+// a cell of no colour.)
+void VIPaintCell(UITableViewCell* cell) {
+  VIPalette* palette = [VIPalette current];
+  cell.backgroundColor = palette.menu;
+  cell.textLabel.textColor = palette.text;
+  cell.textLabel.backgroundColor = [UIColor clearColor];
+  cell.detailTextLabel.textColor = palette.secondaryText;
+  cell.detailTextLabel.backgroundColor = [UIColor clearColor];
+}
+
+UINavigationController* VIInNavigation(UIViewController* root) {
+  UINavigationController* navigation =
+      [[UINavigationController alloc] initWithRootViewController:root];
+  if ([VIPalette current].dark) {
+    navigation.navigationBar.barStyle = UIBarStyleBlack;
+  }
+  return navigation;
+}
+
+UIBarButtonItem* VIDoneItem(id target, SEL action) {
+  return [[UIBarButtonItem alloc] initWithTitle:L(@"Done")
+                                          style:UIBarButtonItemStyleDone
+                                         target:target
+                                         action:action];
+}
+
+namespace {
+
+NSString* ShortURL(NSString* url) {
+  for (NSString* scheme in @[ @"https://", @"http://" ]) {
+    if ([url hasPrefix:scheme]) {
+      url = [url substringFromIndex:scheme.length];
+      break;
+    }
+  }
+  return [url stringByReplacingPercentEscapesUsingEncoding:NSUTF8StringEncoding]
+             ?: url;
+}
+
+enum ListKind {
+  kHistoryList,
+  kBookmarksList,
+  kRecentTabsList,
+};
+
+}  // namespace
+
+// --- The history, the bookmarks, the recent tabs ----------------------------
+
+@interface VIPageList : UITableViewController <UIActionSheetDelegate>
+- (instancetype)initWithBrowser:(VIBrowserController*)browser
+                           kind:(ListKind)kind;
+@end
+
+@implementation VIPageList {
+  __weak VIBrowserController* _browser;
+  ListKind _kind;
+  // Sections (the history's days), each {title, pages}.
+  NSArray* _sections;
+}
+
+- (instancetype)initWithBrowser:(VIBrowserController*)browser
+                           kind:(ListKind)kind {
+  if ((self = [super initWithStyle:UITableViewStylePlain])) {
+    _browser = browser;
+    _kind = kind;
+    self.title = kind == kHistoryList     ? L(@"History")
+                 : kind == kBookmarksList ? L(@"Bookmarks")
+                                          : L(@"Recent tabs");
+    self.navigationItem.leftBarButtonItem = VIDoneItem(self, @selector(done));
+    if (kind != kBookmarksList) {
+      self.navigationItem.rightBarButtonItem =
+          [[UIBarButtonItem alloc] initWithTitle:L(@"Clear")
+                                           style:UIBarButtonItemStylePlain
+                                          target:self
+                                          action:@selector(clear)];
+    }
+  }
+  return self;
+}
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.tableView.rowHeight = 56;
+  VIPaintTable(self.tableView);
+  [self reload];
+}
+
+- (void)reload {
+  VIStore* store = [VIStore sharedStore];
+  if (_kind != kHistoryList) {
+    NSArray* pages = _kind == kBookmarksList ? [store bookmarks]
+                                             : [store recentlyClosed];
+    _sections = pages.count ? @[ @{@"title" : @"", @"pages" : pages} ] : @[];
+  } else {
+    // (The days in the interface's language.)
+    NSDateFormatter* format = [[NSDateFormatter alloc] init];
+    format.locale =
+        [[NSLocale alloc] initWithLocaleIdentifier:VICurrentLanguage()];
+    format.dateStyle = NSDateFormatterLongStyle;
+    format.timeStyle = NSDateFormatterNoStyle;
+    NSMutableArray* sections = [NSMutableArray array];
+    NSString* day = nil;
+    NSMutableArray* current = nil;
+    for (VIPage* page in [store history]) {
+      NSString* pageDay = [format
+          stringFromDate:[NSDate dateWithTimeIntervalSinceReferenceDate:page.time]];
+      if (![pageDay isEqualToString:day]) {
+        day = pageDay;
+        current = [NSMutableArray array];
+        [sections addObject:@{@"title" : day, @"pages" : current}];
+      }
+      [current addObject:page];
+    }
+    _sections = sections;
+  }
+  self.navigationItem.rightBarButtonItem.enabled = _sections.count > 0;
+  [self.tableView reloadData];
+}
+
+- (VIPage*)pageAt:(NSIndexPath*)path {
+  return [[[_sections objectAtIndex:path.section] objectForKey:@"pages"]
+      objectAtIndex:path.row];
+}
+
+- (void)done {
+  [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)clear {
+  BOOL history = _kind == kHistoryList;
+  UIActionSheet* sheet = [[UIActionSheet alloc]
+               initWithTitle:history ? L(@"Clear the history?")
+                                     : L(@"Clear the list of recent tabs?")
+                    delegate:self
+           cancelButtonTitle:L(@"Cancel")
+      destructiveButtonTitle:history ? L(@"Clear history") : L(@"Clear")
+           otherButtonTitles:nil];
+  [sheet showFromBarButtonItem:self.navigationItem.rightBarButtonItem
+                      animated:YES];
+}
+
+- (void)actionSheet:(UIActionSheet*)sheet
+    clickedButtonAtIndex:(NSInteger)index {
+  if (index != sheet.destructiveButtonIndex) {
+    return;
+  }
+  if (_kind == kHistoryList) {
+    [[VIStore sharedStore] clearHistory];
+  } else {
+    [[VIStore sharedStore] clearRecentlyClosed];
+  }
+  [self reload];
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView*)table {
+  return MAX(1, _sections.count);
+}
+
+- (NSString*)tableView:(UITableView*)table
+    titleForHeaderInSection:(NSInteger)section {
+  if (!_sections.count) {
+    return _kind == kHistoryList     ? L(@"No pages visited yet")
+           : _kind == kBookmarksList ? L(@"No bookmarks yet")
+                                     : L(@"No tabs closed lately");
+  }
+  NSString* title = [[_sections objectAtIndex:section] objectForKey:@"title"];
+  return title.length ? title : nil;
+}
+
+- (NSInteger)tableView:(UITableView*)table
+    numberOfRowsInSection:(NSInteger)section {
+  if (!_sections.count) {
+    return 0;
+  }
+  return [[[_sections objectAtIndex:section] objectForKey:@"pages"] count];
+}
+
+- (UITableViewCell*)tableView:(UITableView*)table
+        cellForRowAtIndexPath:(NSIndexPath*)path {
+  UITableViewCell* cell = [table dequeueReusableCellWithIdentifier:@"page"];
+  if (!cell) {
+    cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle
+                                  reuseIdentifier:@"page"];
+  }
+  VIPage* page = [self pageAt:path];
+  cell.textLabel.text = [page displayTitle];
+  cell.textLabel.font = [UIFont systemFontOfSize:16];
+  cell.detailTextLabel.text = ShortURL(page.url);
+  VIIcon icon = _kind == kHistoryList     ? VIIconGlobe
+                : _kind == kBookmarksList ? VIIconStar
+                                          : VIIconTabs;
+  cell.imageView.image = VIIconImage(icon, 20, [VIPalette current].icon);
+  VIPaintCell(cell);
+  return cell;
+}
+
+- (void)tableView:(UITableView*)table didSelectRowAtIndexPath:(NSIndexPath*)path {
+  NSString* url = [self pageAt:path].url;
+  VIBrowserController* browser = _browser;
+  BOOL reopen = _kind == kRecentTabsList;
+  [self dismissViewControllerAnimated:YES
+                           completion:^{
+                             // (A closed tab opens as a tab again.)
+                             if (reopen) {
+                               [browser openRecentTab:url];
+                             } else {
+                               [browser navigateToText:url];
+                             }
+                           }];
+}
+
+- (void)tableView:(UITableView*)table
+    commitEditingStyle:(UITableViewCellEditingStyle)style
+     forRowAtIndexPath:(NSIndexPath*)path {
+  if (style != UITableViewCellEditingStyleDelete) {
+    return;
+  }
+  NSString* url = [self pageAt:path].url;
+  VIStore* store = [VIStore sharedStore];
+  switch (_kind) {
+    case kHistoryList:
+      [store removeFromHistory:url];
+      break;
+    case kBookmarksList:
+      [store removeBookmark:url];
+      break;
+    case kRecentTabsList:
+      [store removeRecentlyClosed:url];
+      break;
+  }
+  [self reload];
+}
+
+- (NSString*)tableView:(UITableView*)table
+    titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath*)path {
+  return L(@"Delete");
+}
+
+@end
+
+UIViewController* VIHistoryList(VIBrowserController* browser) {
+  return VIInNavigation([[VIPageList alloc] initWithBrowser:browser
+                                                       kind:kHistoryList]);
+}
+
+UIViewController* VIBookmarksList(VIBrowserController* browser) {
+  return VIInNavigation([[VIPageList alloc] initWithBrowser:browser
+                                                       kind:kBookmarksList]);
+}
+
+UIViewController* VIRecentTabsList(VIBrowserController* browser) {
+  return VIInNavigation([[VIPageList alloc] initWithBrowser:browser
+                                                       kind:kRecentTabsList]);
+}

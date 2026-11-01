@@ -1,0 +1,32 @@
+diff --git a/mojo/core/channel.cc b/mojo/core/channel.cc
+index 9cab4d9..1e4b289 100644
+--- a/mojo/core/channel.cc
++++ b/mojo/core/channel.cc
+@@ -74,7 +74,11 @@ const size_t kMaxAttachedHandles = 64;
+ const size_t kMaxAttachedHandles = 253;
+ #endif  // BUILDFLAG(IS_FUCHSIA)
+ 
+-static_assert(alignof(std::max_align_t) >= kChannelMessageAlignment, "");
++// (32-bit iOS aligns max_align_t to 4 bytes; its malloc returns 16-byte
++// aligned memory all the same.)
++static_assert(alignof(std::max_align_t) >= kChannelMessageAlignment ||
++                  (BUILDFLAG(IS_APPLE) && defined(ARCH_CPU_32_BITS)),
++              "");
+ Channel::AlignedBuffer MakeAlignedBuffer(size_t size) {
+   // Generic allocators (such as malloc) return a pointer that is suitably
+   // aligned for storing any type of object with a fundamental alignment
+diff --git a/net/socket/socket_apple.h b/net/socket/socket_apple.h
+index c829199..4ed2cd6 100644
+--- a/net/socket/socket_apple.h
++++ b/net/socket/socket_apple.h
+@@ -187,7 +187,9 @@
+ // the workaround entirely at compile time.
+ #if !defined(ADDRESS_SANITIZER) && !defined(THREAD_SANITIZER) &&          \
+     ((BUILDFLAG(IS_MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED < 26'01'00) || \
+-     (BUILDFLAG(IS_IOS) && __IPHONE_OS_VERSION_MIN_REQUIRED < 26'01'00))
++     (BUILDFLAG(IS_IOS) && __IPHONE_OS_VERSION_MIN_REQUIRED < 26'01'00)) && \
++    !defined(__arm__)
++// (Not for 32-bit ARM: the last iOS it has is 10, older than the bug.)
+ #define WORK_AROUND_CRBUG_40064248 1
+ 
+ namespace net {

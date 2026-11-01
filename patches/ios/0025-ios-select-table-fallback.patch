@@ -1,0 +1,301 @@
+diff --git a/content/browser/renderer_host/web_menu_runner_ios.mm b/content/browser/renderer_host/web_menu_runner_ios.mm
+index 917e9af..4a84cb8 100644
+--- a/content/browser/renderer_host/web_menu_runner_ios.mm
++++ b/content/browser/renderer_host/web_menu_runner_ios.mm
+@@ -4,7 +4,10 @@
+ 
+ #import "content/browser/renderer_host/web_menu_runner_ios.h"
+ 
++#include <vector>
++
+ #include "base/strings/sys_string_conversions.h"
++#include "build/blink_buildflags.h"
+ 
+ @interface UIContextMenuInteraction ()
+ - (void)_presentMenuAtLocation:(CGPoint)location;
+@@ -13,6 +16,187 @@
+ @interface WebMenuRunner () <UIContextMenuInteractionDelegate>
+ @end
+ 
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++namespace {
++
++// Whether a <select> can show its options as a context menu, as upstream
++// does: iOS 14 and later, with the private call that opens one at a point.
++bool UseContextMenu() {
++  if (@available(iOS 14, *)) {
++    return [UIContextMenuInteraction
++        instancesRespondToSelector:@selector(_presentMenuAtLocation:)];
++  }
++  return false;
++}
++
++}  // namespace
++
++// The options of a <select> where there are no context menus: a table,
++// presented modally, groups as its sections, the selected option checked.
++@interface VIWebMenuTableController : UITableViewController
++
++// |done| is called once, with the index of the chosen item or -1.
++- (instancetype)initWithItems:
++                    (const std::vector<blink::mojom::MenuItemPtr>&)items
++                selectedIndex:(size_t)selectedIndex
++                         done:(void (^)(NSInteger index))done;
++
++// Closes the table, choosing nothing.
++- (void)cancel;
++
++@end
++
++@implementation VIWebMenuTableController {
++  // The item indices (NSNumber) of each section's rows.
++  NSMutableArray* _sections;
++
++  // The title of each section, empty for none.
++  NSMutableArray* _titles;
++
++  // The label and state of each item, by index.
++  NSMutableArray* _labels;
++  std::vector<bool> _enabled;
++
++  size_t _selectedIndex;
++  void (^_done)(NSInteger index);
++}
++
++- (instancetype)initWithItems:
++                    (const std::vector<blink::mojom::MenuItemPtr>&)items
++                selectedIndex:(size_t)selectedIndex
++                         done:(void (^)(NSInteger index))done {
++  if ((self = [super initWithStyle:UITableViewStylePlain])) {
++    _sections = [NSMutableArray array];
++    _titles = [NSMutableArray array];
++    _labels = [NSMutableArray array];
++    _selectedIndex = selectedIndex;
++    _done = [done copy];
++
++    NSMutableArray* section = nil;
++    for (size_t i = 0; i < items.size(); ++i) {
++      NSString* label = base::SysUTF8ToNSString(items[i]->label.value_or(""));
++      [_labels addObject:label];
++      _enabled.push_back(items[i]->enabled);
++
++      switch (items[i]->type) {
++        case blink::mojom::MenuItem::Type::kSeparator:
++          section = nil;
++          continue;
++        case blink::mojom::MenuItem::Type::kGroup:
++          section = [NSMutableArray array];
++          [_sections addObject:section];
++          [_titles addObject:label];
++          continue;
++        default:
++          break;
++      }
++      if (!section) {
++        section = [NSMutableArray array];
++        [_sections addObject:section];
++        [_titles addObject:@""];
++      }
++      [section addObject:[NSNumber numberWithUnsignedLong:i]];
++    }
++  }
++  return self;
++}
++
++- (void)viewDidLoad {
++  [super viewDidLoad];
++  self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc]
++      initWithBarButtonSystemItem:UIBarButtonSystemItemCancel
++                           target:self
++                           action:@selector(cancel)];
++}
++
++- (void)viewWillAppear:(BOOL)animated {
++  [super viewWillAppear:animated];
++  for (NSUInteger s = 0; s < _sections.count; ++s) {
++    NSArray* rows = [_sections objectAtIndex:s];
++    for (NSUInteger r = 0; r < rows.count; ++r) {
++      if ([[rows objectAtIndex:r] unsignedLongValue] == _selectedIndex) {
++        [self.tableView
++            scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:r inSection:s]
++                  atScrollPosition:UITableViewScrollPositionMiddle
++                          animated:NO];
++        return;
++      }
++    }
++  }
++}
++
++- (void)cancel {
++  [self finish:-1];
++}
++
++- (void)finish:(NSInteger)index {
++  void (^done)(NSInteger) = _done;
++  if (!done) {
++    return;
++  }
++  _done = nil;
++  [self.navigationController.presentingViewController
++      dismissViewControllerAnimated:YES
++                         completion:nil];
++  done(index);
++}
++
++- (size_t)itemAt:(NSIndexPath*)path {
++  return [[[_sections objectAtIndex:path.section] objectAtIndex:path.row]
++      unsignedLongValue];
++}
++
++#pragma mark - UITableViewDataSource
++
++- (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
++  return _sections.count;
++}
++
++- (NSInteger)tableView:(UITableView*)tableView
++    numberOfRowsInSection:(NSInteger)section {
++  return [[_sections objectAtIndex:section] count];
++}
++
++- (NSString*)tableView:(UITableView*)tableView
++    titleForHeaderInSection:(NSInteger)section {
++  NSString* title = [_titles objectAtIndex:section];
++  return title.length ? title : nil;
++}
++
++- (UITableViewCell*)tableView:(UITableView*)tableView
++        cellForRowAtIndexPath:(NSIndexPath*)path {
++  static NSString* const kCell = @"VIWebMenuCell";
++  UITableViewCell* cell = [tableView dequeueReusableCellWithIdentifier:kCell];
++  if (!cell) {
++    cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault
++                                  reuseIdentifier:kCell];
++  }
++  size_t index = [self itemAt:path];
++  cell.textLabel.text = [_labels objectAtIndex:index];
++  cell.textLabel.enabled = _enabled[index];
++  cell.selectionStyle = _enabled[index] ? UITableViewCellSelectionStyleBlue
++                                        : UITableViewCellSelectionStyleNone;
++  cell.accessoryType = index == _selectedIndex
++                           ? UITableViewCellAccessoryCheckmark
++                           : UITableViewCellAccessoryNone;
++  return cell;
++}
++
++#pragma mark - UITableViewDelegate
++
++- (NSIndexPath*)tableView:(UITableView*)tableView
++    willSelectRowAtIndexPath:(NSIndexPath*)path {
++  return _enabled[[self itemAt:path]] ? path : nil;
++}
++
++- (void)tableView:(UITableView*)tableView
++    didSelectRowAtIndexPath:(NSIndexPath*)path {
++  [self finish:static_cast<NSInteger>([self itemAt:path])];
++}
++
++@end
++#endif  // BUILDFLAG(IOS_LEGACY_RUNTIME)
++
+ @implementation WebMenuRunner {
+   // The UIView in which the popup menu will be displayed.
+   UIView* __weak _view;
+@@ -35,6 +219,11 @@
+ 
+   // Delegate to handle menu select/cancel events.
+   base::WeakPtr<content::MenuInteractionDelegate> _delegate;
++
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  // The table shown instead of the menu where there are no context menus.
++  VIWebMenuTableController* __strong _table;
++#endif
+ }
+ 
+ - (id)initWithDelegate:(base::WeakPtr<content::MenuInteractionDelegate>)delegate
+@@ -48,12 +237,48 @@
+     DCHECK_GE(index, 0);
+     _selectedIndex = static_cast<size_t>(index);
+ 
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++    if (!UseContextMenu()) {
++      WebMenuRunner* __weak weakSelf = self;
++      _table = [[VIWebMenuTableController alloc]
++          initWithItems:items
++          selectedIndex:_selectedIndex
++                   done:^(NSInteger chosen) {
++                     [weakSelf tableDidFinish:chosen];
++                   }];
++      return self;
++    }
++#endif
+     [self createMenu:items];
+   }
+   return self;
+ }
+ 
+ - (void)showMenuInView:(UIView*)view withBounds:(CGRect)bounds {
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (_table) {
++    UIViewController* presenter = view.window.rootViewController;
++    while (presenter.presentedViewController) {
++      presenter = presenter.presentedViewController;
++    }
++    if (!presenter) {
++      // (Answered later: the delegate's owner is still showing the menu.)
++      VIWebMenuTableController* table = _table;
++      dispatch_async(dispatch_get_main_queue(), ^{
++        [table cancel];
++      });
++      return;
++    }
++    UINavigationController* navigation =
++        [[UINavigationController alloc] initWithRootViewController:_table];
++    if ([UIDevice currentDevice].userInterfaceIdiom ==
++        UIUserInterfaceIdiomPad) {
++      navigation.modalPresentationStyle = UIModalPresentationFormSheet;
++    }
++    [presenter presentViewController:navigation animated:YES completion:nil];
++    return;
++  }
++#endif
+   _view = view;
+   _elementBounds = bounds;
+ 
+@@ -70,12 +295,35 @@
+ }
+ 
+ - (void)dismissMenu {
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++  if (_table) {
++    [_table cancel];
++    return;
++  }
++#endif
+   [_selectContextMenuInteraction dismissMenu];
+ }
+ 
+ - (void)dealloc {
+-  [_view removeInteraction:_selectContextMenuInteraction];
++  if (_selectContextMenuInteraction) {
++    [_view removeInteraction:_selectContextMenuInteraction];
++  }
++}
++
++#if BUILDFLAG(IOS_LEGACY_RUNTIME)
++// Called by the table once: with the chosen item's index, or -1.
++- (void)tableDidFinish:(NSInteger)index {
++  if (!_delegate) {
++    return;
++  }
++  // (May destroy this runner: nothing after.)
++  if (index >= 0) {
++    _delegate->OnMenuItemSelected(static_cast<int>(index));
++  } else {
++    _delegate->OnMenuCanceled();
++  }
+ }
++#endif
+ 
+ #pragma mark - UIContextMenuInteractionDelegate
+ 

@@ -1,0 +1,39 @@
+diff --git a/v8/src/base/platform/platform-posix.cc b/v8/src/base/platform/platform-posix.cc
+index db83694..3d88a3e 100644
+--- a/v8/src/base/platform/platform-posix.cc
++++ b/v8/src/base/platform/platform-posix.cc
+@@ -148,7 +148,9 @@ int GetFlagsForMemoryPermission(OS::MemoryPermission access, PageType page_type,
+     flags |= MAP_LAZY;
+ #endif  // V8_OS_QNX
+   }
+-#if V8_OS_DARWIN
++// (Not on 32-bit iOS: MAP_JIT is one region per process there, and a
++// jailbroken device maps code pages writable and executable without it.)
++#if V8_OS_DARWIN && !(V8_OS_IOS && V8_HOST_ARCH_32_BIT)
+   // MAP_JIT is required to obtain writable and executable pages when the
+   // hardened runtime/memory protection is enabled, which is optional (via code
+   // signing) on Intel-based Macs but mandatory on Apple silicon ones. See also
+diff --git a/v8/src/wasm/wasm-code-manager.cc b/v8/src/wasm/wasm-code-manager.cc
+index 0fd62fb..58edcf0 100644
+--- a/v8/src/wasm/wasm-code-manager.cc
++++ b/v8/src/wasm/wasm-code-manager.cc
+@@ -2333,8 +2333,8 @@ VirtualMemory WasmCodeManager::TryAllocate(size_t size) {
+   // Don't pre-commit the code cage on Windows since it uses memory and it's not
+   // required for recommit.
+   // iOS cannot adjust page permissions for MAP_JIT'd pages, they are set as RWX
+-  // at the start.
+-#if !defined(V8_OS_WIN) && !defined(V8_OS_IOS)
++  // at the start. (32-bit iOS maps no MAP_JIT: its pages are as elsewhere.)
++#if !defined(V8_OS_WIN) && (!defined(V8_OS_IOS) || V8_TARGET_ARCH_32_BIT)
+   bool success = false;
+   if (MemoryProtectionKeysEnabled()) {
+ #if V8_HAS_PKU_JIT_WRITE_PROTECT
+@@ -2361,7 +2361,7 @@ VirtualMemory WasmCodeManager::TryAllocate(size_t size) {
+   }
+   page_allocator->DiscardSystemPages(reinterpret_cast<void*>(mem.address()),
+                                      mem.size());
+-#endif  // !defined(V8_OS_WIN) && !defined(V8_OS_IOS)
++#endif  // !defined(V8_OS_WIN) && (!V8_OS_IOS || V8_TARGET_ARCH_32_BIT)
+ 
+   ThreadIsolation::RegisterJitPage(mem.address(), mem.size());
+ 

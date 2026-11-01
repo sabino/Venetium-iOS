@@ -1,0 +1,60 @@
+diff --git a/ui/gfx/gpu_memory_buffer_handle.cc b/ui/gfx/gpu_memory_buffer_handle.cc
+index 42aac69..39020de 100644
+--- a/ui/gfx/gpu_memory_buffer_handle.cc
++++ b/ui/gfx/gpu_memory_buffer_handle.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/logging.h"
+ #include "base/notimplemented.h"
++#include "build/blink_buildflags.h"
+ #include "build/build_config.h"
+ #include "ui/gfx/generic_shared_memory_id.h"
+ 
+@@ -122,9 +123,15 @@ GpuMemoryBufferHandle::GpuMemoryBufferHandle(ScopedIOSurface io_surface)
+   CHECK(io_surface_);
+ #if BUILDFLAG(IS_IOS)
+   io_surface_mach_port_.reset(IOSurfaceCreateMachPort(io_surface_.get()));
++#if BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
+   ExportIOSurfaceSharedMemoryRegion(
+       io_surface_.get(), io_surface_shared_memory_region_,
+       io_surface_plane_strides_, io_surface_plane_offsets_);
++#endif
++  // (Without BrowserEngineKit, in one process, the surface's memory as a region
++  // another process maps is made only for a handle that crosses mojo:
++  // native_handle_types_mojom_traits.cc. Not for each of VideoToolbox's
++  // frames, whose memory iOS 6 does not always give a memory entry of.)
+ #endif  // BUILDFLAG(IS_IOS)
+ }
+ #endif  // BUILDFLAG(IS_APPLE)
+diff --git a/ui/gfx/mojom/native_handle_types_mojom_traits.cc b/ui/gfx/mojom/native_handle_types_mojom_traits.cc
+index 22313e6..b2fd938 100644
+--- a/ui/gfx/mojom/native_handle_types_mojom_traits.cc
++++ b/ui/gfx/mojom/native_handle_types_mojom_traits.cc
+@@ -246,6 +246,15 @@ IOSurfaceHandle UnionTraits<gfx::mojom::GpuMemoryBufferPlatformHandleDataView,
+   IOSurfaceHandle io_surface_handle;
+   gfx::ScopedRefCountedIOSurfaceMachPort io_surface_mach_port;
+ #if BUILDFLAG(IS_IOS)
++  // (A handle made without its region: gpu_memory_buffer_handle.cc.)
++  if (!gmb_handle.io_surface_shared_memory_region_.IsValid() &&
++      gmb_handle.io_surface()) {
++    gfx::ExportIOSurfaceSharedMemoryRegion(
++        gmb_handle.io_surface().get(),
++        gmb_handle.io_surface_shared_memory_region_,
++        gmb_handle.io_surface_plane_strides_,
++        gmb_handle.io_surface_plane_offsets_);
++  }
+   io_surface_handle.mach_send_right.reset(
+       gmb_handle.io_surface_mach_port_.release());
+   io_surface_handle.shared_memory_region =
+diff --git a/ui/gfx/BUILD.gn b/ui/gfx/BUILD.gn
+index f669a4b..88402b0 100644
+--- a/ui/gfx/BUILD.gn
++++ b/ui/gfx/BUILD.gn
+@@ -619,6 +619,7 @@ source_set("memory_buffer_sources") {
+     ":gfx_switches",
+     ":native_ui_types_sources",
+     "//base",
++    "//build:blink_buildflags",
+     "//build:chromecast_buildflags",
+     "//build:chromeos_buildflags",
+     "//components/viz/common/resources:shared_image_format",

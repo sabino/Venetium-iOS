@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface's strings in Hindi (hi). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ ने कोई डेटा नहीं भेजा.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ अभी इस अनुरोध को पूरा नहीं कर पा रहा है.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ ने आपको बहुत बार रीडायरेक्ट किया.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ ने कनेक्ट करने से मना कर दिया.";
+
+/* vi_browser.mm */
+"%@ search" = "%@ पर खोजें";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ ने अमान्य जवाब भेजा या वह ऐसे प्रोटोकॉल का इस्तेमाल करता है जो Venetium में काम नहीं करता.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ ने अमान्य जवाब भेजा.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ ने जवाब देने में बहुत ज़्यादा समय लिया.";
+
+/* vi_settings.mm */
+"About" = "जानकारी";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Venetium के बारे में";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "पता बार सबसे नीचे";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "इस साइट पर विज्ञापनों की अनुमति है";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "विज्ञापन और ट्रैकर EasyList और EasyPrivacy की मदद से हर साइट पर ब्लॉक किए जाते हैं, बशर्ते उस साइट के लिए मेन्यू में “विज्ञापन ब्लॉक करें” बंद न हो. Venetium शुरू होने के बाद से ब्लॉक किए गए: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "इस साइट पर विज्ञापन ब्लॉक हैं";
+
+/* vi_error_page.mm */
+"Advanced" = "बेहतर";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "हाल ही के टैब भी";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "%@ और उसके सभी सबडोमेन पर हमेशा भरोसा करें";
+
+/* vi_settings.mm */
+"Appearance" = "दिखावट";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "हमलावर शायद %@ से आपकी जानकारी चुराने की कोशिश कर रहे हैं (उदाहरण के लिए, पासवर्ड, मैसेज या क्रेडिट कार्ड).";
+
+/* vi_settings.mm */
+"Automatic" = "अपने-आप";
+
+/* vi_error_page.mm */
+"Back to safety" = "सुरक्षा पर वापस जाएं";
+
+/* vi_settings.mm */
+"Basics" = "बुनियादी बातें";
+
+/* vi_settings.mm */
+"Black theme" = "काली थीम";
+
+/* vi_browser_menu.mm */
+"Block ads" = "विज्ञापन ब्लॉक करें";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "विज्ञापन और ट्रैकर ब्लॉक करें";
+
+/* vi_settings.mm */
+"Block pop-ups" = "पॉप-अप ब्लॉक करें";
+
+/* vi_browser.mm */
+"Bookmark removed" = "बुकमार्क हटाया गया";
+
+/* vi_browser.mm */
+"Bookmarked" = "बुकमार्क किया गया";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "बुकमार्क";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "ब्राउज़िंग डेटा मिटाया गया";
+
+/* vi_settings.mm */
+"Browsing history" = "ब्राउज़िंग इतिहास";
+
+/* vi_settings.mm */
+"Cached images and files" = "कैश की गई इमेज और फ़ाइलें";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "रद्द करें";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "सर्टिफ़िकेट के अपवाद";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "कनेक्शन (Wi-Fi, VPN) की जांच करना";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "प्रॉक्सी, फ़ायरवॉल और DNS की जांच करना";
+
+/* vi_browser_lists.mm */
+"Clear" = "मिटाएं";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "ब्राउज़िंग डेटा मिटाएं";
+
+/* vi_settings.mm */
+"Clear data" = "डेटा मिटाएं";
+
+/* vi_browser_lists.mm */
+"Clear history" = "इतिहास मिटाएं";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "इतिहास मिटाना है?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "हाल ही के टैब की सूची मिटानी है?";
+
+/* vi_tab_grid.mm */
+"Close all" = "सभी बंद करें";
+
+/* vi_settings.mm */
+"Cookies and site data" = "कुकी और साइट का डेटा";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "कॉपी करें";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "लिंक कॉपी करें";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "मिटाएं";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "डेस्कटॉप साइट";
+
+/* vi_settings.mm */
+"Desktop site by default" = "डिफ़ॉल्ट रूप से डेस्कटॉप साइट";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "दान करें (अभी सिर्फ़ सीआईएस देशों में)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "हो गया";
+
+/* vi_settings.mm */
+"Engine" = "इंजन";
+
+/* vi_settings.mm */
+"Engine switches" = "इंजन स्विच";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "पेज में ढूंढें";
+
+/* vi_browser.mm */
+"Go to address" = "पते पर जाएं";
+
+/* vi_settings.mm */
+"Hardware graphics" = "हार्डवेयर ग्राफ़िक्स";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "स्क्रोल करते समय टूलबार छिपाएं";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "इतिहास";
+
+/* vi_settings.mm */
+"Home page" = "होम पेज";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "पेज कितने बड़े दिखें: उनका टेक्स्ट, तस्वीरें और लेआउट.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP गड़बड़ी %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "अगर समस्या बनी रहती है, तो साइट के मालिक से संपर्क करें.";
+
+/* vi_settings.mm */
+"Images" = "इमेज";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "हो सकता है कि उसे कहीं और ले जाया गया हो, उसमें बदलाव किया गया हो या उसे मिटा दिया गया हो.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "भाषा";
+
+/* vi_browser.mm */
+"Link copied" = "लिंक कॉपी किया गया";
+
+/* vi_settings.mm */
+"Log" = "लॉग";
+
+/* vi_settings.mm */
+"Log copied" = "लॉग कॉपी किया गया";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "नया टैब";
+
+/* vi_settings.mm */
+"New tab page" = "नया टैब पेज";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "अभी तक कोई बुकमार्क नहीं है";
+
+/* vi_error_page.mm */
+"No internet" = "इंटरनेट नहीं है";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "अभी तक कोई पेज नहीं खोला गया";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "हाल ही में कोई टैब बंद नहीं किया गया";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "इस वेब पते के लिए कोई वेबपेज नहीं मिला: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "कोई नहीं. सर्टिफ़िकेट की गड़बड़ी वाले पेज से अपवाद जोड़ा जाता है: “बेहतर”, फिर “हमेशा भरोसा करें”.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "हर लाइन में एक स्विच, जैसे --enable-features=Name. Venetium अगली बार शुरू होने पर इन्हें पढ़ता है.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "खोलें";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "नए टैब में खोलें";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "नए टैब में खोला गया";
+
+/* vi_settings.mm */
+"Page zoom" = "पेज ज़ूम";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "अगली बार पेज धीरे लोड होंगे";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "पॉप-अप ब्लॉक किया गया";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Computershik ने iOS पर पोर्ट किया";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "पोर्टिंग, बिल्डिंग और डिवाइस पर डीबगिंग. सीआईएस से बाहर हैं और मदद करना चाहते हैं? Telegram चैनल पर मैसेज भेजें.";
+
+/* vi_settings.mm */
+"Privacy" = "निजता";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "%@ पर आगे बढ़ें (असुरक्षित), Venetium के फिर से शुरू होने तक";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "4pda पर प्रोफ़ाइल";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "हाल ही के टैब";
+
+/* vi_error_page.mm */
+"Reload" = "फिर से लोड करें";
+
+/* vi_settings.mm */
+"Save" = "सेव करें";
+
+/* vi_settings.mm */
+"Search engine" = "सर्च इंजन";
+
+/* vi_browser.mm */
+"Search or type web address" = "खोजें या वेब पता लिखें";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "सेटिंग";
+
+/* vi_settings.mm */
+"Share" = "शेयर करें";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "ज़्यादातर साइटों से साइन आउट हो जाएगा";
+
+/* vi_settings.mm */
+"Site settings" = "साइट सेटिंग";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "टैब: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram चैनल @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "आभार";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "%@ से कनेक्शन में रुकावट आई.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "कनेक्शन रीसेट हो गया.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "डिवाइस इंटरनेट से कनेक्ट नहीं है.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "हो सकता है कि डिवाइस की घड़ी गलत हो: उसमें %@ दिख रहा है.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "इंजन का वर्शन Chromium का है; पोर्ट का वर्शन Venetium का अपना है.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "होम बटन से यह पेज खुलता है.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "%@ पर मौजूद पेज लोड नहीं हो सका.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "%@ के सर्वर का IP पता नहीं मिल सका.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "सिस्टम की भाषा, अगर वह Venetium में उपलब्ध हो.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "इनकी सर्टिफ़िकेट गड़बड़ियां नहीं दिखाई जातीं: साइट की और उसके सभी सबडोमेन की. किसी को हटाने के लिए उस पर स्वाइप करें.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "ये बदलाव Venetium के फिर से शुरू होने पर लागू होंगे.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "ऐसा गलत कॉन्फ़िगरेशन की वजह से या किसी हमलावर के आपके कनेक्शन में दखल देने की वजह से हो सकता है.";
+
+/* vi_settings.mm */
+"This page" = "यह पेज";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "यह पेज नहीं मिल रहा है";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "इस पेज को ब्लॉक कर दिया गया है";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "यह पेज काम नहीं कर रहा है";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: उसका सुरक्षा सर्टिफ़िकेट रद्द कर दिया गया है.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: उसके सुरक्षा सर्टिफ़िकेट में गड़बड़ियां हैं.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: उसके सुरक्षा सर्टिफ़िकेट की समय-सीमा खत्म हो चुकी है या वह अभी मान्य नहीं है.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: उसका सुरक्षा सर्टिफ़िकेट किसी दूसरे डोमेन का है.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: इस डिवाइस को उसके सुरक्षा सर्टिफ़िकेट पर भरोसा नहीं है. हो सकता है कि iOS का पुराना वर्शन उस अथॉरिटी को न पहचानता हो जिसने इस पर हस्ताक्षर किए हैं.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "यह सर्वर साबित नहीं कर सका कि वह %@ है: उसके सुरक्षा सर्टिफ़िकेट पर कमज़ोर एल्गोरिदम से हस्ताक्षर किए गए हैं.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "इस साइट तक नहीं पहुंचा जा सकता";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "यह साइट सुरक्षित कनेक्शन नहीं दे सकती";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "उसकी कुकी मिटाकर देखें: मेन्यू, फिर “ब्राउज़िंग डेटा मिटाएं”.";
+
+/* vi_error_page.mm */
+"Try:" = "ये तरीके आज़माएं:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "GitHub पर Windows 10 Mobile के लिए Venetium";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium, 32-बिट ARM (Surface RT, Surface 2) पर चलने वाले Windows 10 के लिए Chromium 150 है: इंजन का पूरा ARM32 पोर्ट hamed7ir का काम है. Windows 10 Mobile के लिए Venetium, hamed7ir के अनुरोध पर इसी पर बनाया गया है, और iOS के लिए Venetium उसका नाम और इंटरफ़ेस अपनाता है.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium, Chromium है — Chrome का इंजन — जो iOS 5 और उसके बाद के वर्शन पर चलता है.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "GitHub पर Venetium";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Venetium के इंटरफ़ेस की भाषा, और वेबसाइटों से मांगी जाने वाली भाषा.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Venetium के विज्ञापन ब्लॉकर ने %@ को ब्लॉक कर दिया. मेन्यू में “विज्ञापन ब्लॉक करें” से इसे किसी साइट के लिए बंद किया जा सकता है.";
+
+/* vi_settings.mm */
+"Version" = "वर्शन";
+
+/* vi_settings.mm */
+"Web address" = "वेब पता";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "आपका कनेक्शन निजी नहीं है";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "आपके कनेक्शन में रुकावट आई";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "आपकी फ़ाइल ऐक्सेस नहीं की जा सकी";

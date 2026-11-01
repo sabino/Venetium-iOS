@@ -1,0 +1,637 @@
+// Copyright 2026 The Venetium-iOS Authors. GPL-3.0 (see LICENSE).
+
+#import "venetium_ios/shell/vi_store.h"
+
+#include <stdlib.h>
+
+#include <iterator>
+
+namespace {
+
+// The history keeps this many pages; "Recent tabs" this many tabs.
+constexpr NSUInteger kHistoryLimit = 1000;
+constexpr NSUInteger kRecentlyClosedLimit = 10;
+
+NSString* const kSearchEngineKey = @"VISearchEngine";
+NSString* const kDesktopByDefaultKey = @"VIDesktopByDefault";
+NSString* const kDesktopHostsKey = @"VIDesktopHosts";
+NSString* const kPhoneHostsKey = @"VIPhoneHosts";
+NSString* const kDarkThemeKey = @"VIDarkTheme";
+NSString* const kAdBlockOffKey = @"VIAdBlockOff";
+NSString* const kAdsAllowedHostsKey = @"VIAdsAllowedHosts";
+NSString* const kCertExceptionsKey = @"VICertExceptions";
+NSString* const kToolbarAtBottomKey = @"VIToolbarAtBottom";
+NSString* const kHideToolbarOnScrollKey = @"VIHideToolbarOnScroll";
+NSString* const kHomePageKey = @"VIHomePage";
+NSString* const kPageZoomKey = @"VIPageZoom";
+NSString* const kJavaScriptOffKey = @"VIJavaScriptOff";
+NSString* const kImagesOffKey = @"VIImagesOff";
+NSString* const kPopupsAllowedKey = @"VIPopupsAllowed";
+
+struct SearchEngine {
+  NSString* name;
+  NSString* url;  // %@: the query
+};
+
+const SearchEngine kSearchEngines[] = {
+    {@"Google", @"https://www.google.com/search?q=%@"},
+    {@"Яндекс", @"https://yandex.ru/search/?text=%@"},
+    {@"DuckDuckGo", @"https://duckduckgo.com/?q=%@"},
+    {@"Bing", @"https://www.bing.com/search?q=%@"},
+};
+
+// Venetium's documents (vi_main.cc's), else the app's Documents.
+NSString* DocumentsDirectory() {
+  if (const char* documents = getenv("VI_DOCUMENTS")) {
+    return [NSString stringWithUTF8String:documents];
+  }
+  return [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,
+                                              NSUserDomainMask, YES)
+      objectAtIndex:0];
+}
+
+NSString* DocumentPath(NSString* name) {
+  return [DocumentsDirectory() stringByAppendingPathComponent:name];
+}
+
+NSArray* PagesFromPlist(NSString* name) {
+  NSArray* plist = [NSArray arrayWithContentsOfFile:DocumentPath(name)];
+  NSMutableArray* pages = [NSMutableArray array];
+  for (NSDictionary* item in plist) {
+    if (![item isKindOfClass:[NSDictionary class]] ||
+        ![[item objectForKey:@"url"] isKindOfClass:[NSString class]]) {
+      continue;
+    }
+    VIPage* page = [[VIPage alloc] init];
+    page.url = [item objectForKey:@"url"];
+    page.title = [item objectForKey:@"title"] ?: @"";
+    page.time = [[item objectForKey:@"time"] doubleValue];
+    page.count = [[item objectForKey:@"count"] integerValue];
+    [pages addObject:page];
+  }
+  return pages;
+}
+
+void PagesToPlist(NSArray* pages, NSString* name) {
+  NSMutableArray* plist = [NSMutableArray arrayWithCapacity:pages.count];
+  for (VIPage* page in pages) {
+    [plist addObject:@{
+      @"url" : page.url,
+      @"title" : page.title ?: @"",
+      @"time" : [NSNumber numberWithDouble:page.time],
+      @"count" : [NSNumber numberWithInteger:page.count],
+    }];
+  }
+  [plist writeToFile:DocumentPath(name) atomically:YES];
+}
+
+NSString* HostOf(NSString* url) {
+  NSString* host = [[NSURL URLWithString:url] host];
+  if ([host hasPrefix:@"www."]) {
+    host = [host substringFromIndex:4];
+  }
+  return host;
+}
+
+}  // namespace
+
+@implementation VIPage
+
+@synthesize url = _url;
+@synthesize title = _title;
+@synthesize time = _time;
+@synthesize count = _count;
+
+- (NSString*)displayTitle {
+  return self.title.length ? self.title : self.url;
+}
+
+@end
+
+@interface VIStore () {
+  NSMutableArray* _history;
+  NSMutableArray* _bookmarks;
+  NSMutableArray* _recentlyClosed;
+  BOOL _historySaveScheduled;
+}
+@end
+
+@implementation VIStore
+
++ (VIStore*)sharedStore {
+  static VIStore* store = [[VIStore alloc] init];
+  return store;
+}
+
+- (instancetype)init {
+  if ((self = [super init])) {
+    _history = [PagesFromPlist(@"history.plist") mutableCopy];
+    _bookmarks = [PagesFromPlist(@"bookmarks.plist") mutableCopy];
+    _recentlyClosed = [PagesFromPlist(@"closed.plist") mutableCopy];
+  }
+  return self;
+}
+
+// --- Settings ---------------------------------------------------------------
+
++ (NSArray*)searchEngineNames {
+  NSMutableArray* names = [NSMutableArray array];
+  for (const SearchEngine& engine : kSearchEngines) {
+    [names addObject:engine.name];
+  }
+  return names;
+}
+
+- (NSInteger)searchEngine {
+  NSInteger index = [[NSUserDefaults standardUserDefaults]
+      integerForKey:kSearchEngineKey];
+  return index >= 0 && index < (NSInteger)std::size(kSearchEngines) ? index
+                                                                     : 0;
+}
+
+- (void)setSearchEngine:(NSInteger)searchEngine {
+  [[NSUserDefaults standardUserDefaults] setInteger:searchEngine
+                                             forKey:kSearchEngineKey];
+}
+
+- (NSString*)searchURLForQuery:(NSString*)query {
+  NSString* escaped = CFBridgingRelease(CFURLCreateStringByAddingPercentEscapes(
+      kCFAllocatorDefault, (__bridge CFStringRef)query, nullptr,
+      CFSTR("!*'();:@&=+$,/?%#[]"), kCFStringEncodingUTF8));
+  return [NSString stringWithFormat:kSearchEngines[self.searchEngine].url,
+                                    escaped];
+}
+
+- (BOOL)desktopByDefault {
+  return [[NSUserDefaults standardUserDefaults]
+      boolForKey:kDesktopByDefaultKey];
+}
+
+- (void)setDesktopByDefault:(BOOL)desktopByDefault {
+  [[NSUserDefaults standardUserDefaults] setBool:desktopByDefault
+                                          forKey:kDesktopByDefaultKey];
+}
+
+// A site's own choice is kept in one of two lists, the desktop's or the
+// phone's: whichever the default is not.
+- (BOOL)desktopForHost:(NSString*)host {
+  NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
+  if (self.desktopByDefault) {
+    return ![[defaults arrayForKey:kPhoneHostsKey] containsObject:host];
+  }
+  return [[defaults arrayForKey:kDesktopHostsKey] containsObject:host];
+}
+
+- (void)setDesktop:(BOOL)desktop forHost:(NSString*)host {
+  if (!host.length) {
+    return;
+  }
+  NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
+  for (NSString* key in @[ kDesktopHostsKey, kPhoneHostsKey ]) {
+    NSMutableArray* hosts =
+        [[defaults arrayForKey:key] mutableCopy] ?: [NSMutableArray array];
+    [hosts removeObject:host];
+    BOOL listed = [key isEqualToString:kDesktopHostsKey] ? desktop : !desktop;
+    if (listed) {
+      [hosts addObject:host];
+    }
+    [defaults setObject:hosts forKey:key];
+  }
+}
+
+- (BOOL)adBlock {
+  return ![[NSUserDefaults standardUserDefaults] boolForKey:kAdBlockOffKey];
+}
+
+- (void)setAdBlock:(BOOL)adBlock {
+  [[NSUserDefaults standardUserDefaults] setBool:!adBlock
+                                          forKey:kAdBlockOffKey];
+}
+
+- (NSArray*)adsAllowedHosts {
+  return [[NSUserDefaults standardUserDefaults]
+             arrayForKey:kAdsAllowedHostsKey]
+             ?: @[];
+}
+
+- (BOOL)adBlockForHost:(NSString*)host {
+  return self.adBlock && ![[self adsAllowedHosts] containsObject:host];
+}
+
+- (void)setAdBlock:(BOOL)block forHost:(NSString*)host {
+  if (!host.length) {
+    return;
+  }
+  NSMutableArray* hosts = [[self adsAllowedHosts] mutableCopy];
+  [hosts removeObject:host];
+  if (!block) {
+    [hosts addObject:host];
+  }
+  [[NSUserDefaults standardUserDefaults] setObject:hosts
+                                            forKey:kAdsAllowedHostsKey];
+}
+
+- (NSArray*)certExceptions {
+  return [[NSUserDefaults standardUserDefaults]
+             arrayForKey:kCertExceptionsKey]
+             ?: @[];
+}
+
+- (void)addCertException:(NSString*)site {
+  if (!site.length || [[self certExceptions] containsObject:site]) {
+    return;
+  }
+  [[NSUserDefaults standardUserDefaults]
+      setObject:[[self certExceptions] arrayByAddingObject:site]
+         forKey:kCertExceptionsKey];
+}
+
+- (void)removeCertException:(NSString*)site {
+  NSMutableArray* sites = [[self certExceptions] mutableCopy];
+  [sites removeObject:site];
+  [[NSUserDefaults standardUserDefaults] setObject:sites
+                                            forKey:kCertExceptionsKey];
+}
+
+- (BOOL)darkTheme {
+  return [[NSUserDefaults standardUserDefaults] boolForKey:kDarkThemeKey];
+}
+
+- (void)setDarkTheme:(BOOL)darkTheme {
+  [[NSUserDefaults standardUserDefaults] setBool:darkTheme
+                                          forKey:kDarkThemeKey];
+}
+
+- (BOOL)toolbarAtBottom {
+  return [[NSUserDefaults standardUserDefaults]
+      boolForKey:kToolbarAtBottomKey];
+}
+
+- (void)setToolbarAtBottom:(BOOL)toolbarAtBottom {
+  [[NSUserDefaults standardUserDefaults] setBool:toolbarAtBottom
+                                          forKey:kToolbarAtBottomKey];
+}
+
+- (BOOL)hideToolbarOnScroll {
+  return [[NSUserDefaults standardUserDefaults]
+      boolForKey:kHideToolbarOnScrollKey];
+}
+
+- (void)setHideToolbarOnScroll:(BOOL)hideToolbarOnScroll {
+  [[NSUserDefaults standardUserDefaults] setBool:hideToolbarOnScroll
+                                          forKey:kHideToolbarOnScrollKey];
+}
+
+- (NSString*)homePage {
+  return [[NSUserDefaults standardUserDefaults] stringForKey:kHomePageKey]
+             ?: @"";
+}
+
+- (void)setHomePage:(NSString*)homePage {
+  NSString* trimmed = [homePage
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+  [[NSUserDefaults standardUserDefaults] setObject:trimmed ?: @""
+                                            forKey:kHomePageKey];
+}
+
++ (NSArray*)pageZoomChoices {
+  return @[ @50, @67, @75, @80, @90, @100, @110, @125, @150, @175, @200 ];
+}
+
+- (NSInteger)pageZoom {
+  NSInteger zoom = [[NSUserDefaults standardUserDefaults]
+      integerForKey:kPageZoomKey];
+  return zoom >= 25 && zoom <= 500 ? zoom : 100;
+}
+
+- (void)setPageZoom:(NSInteger)pageZoom {
+  [[NSUserDefaults standardUserDefaults] setInteger:pageZoom
+                                             forKey:kPageZoomKey];
+}
+
+- (BOOL)javascriptEnabled {
+  return ![[NSUserDefaults standardUserDefaults] boolForKey:kJavaScriptOffKey];
+}
+
+- (void)setJavascriptEnabled:(BOOL)javascriptEnabled {
+  [[NSUserDefaults standardUserDefaults] setBool:!javascriptEnabled
+                                          forKey:kJavaScriptOffKey];
+}
+
+- (BOOL)imagesEnabled {
+  return ![[NSUserDefaults standardUserDefaults] boolForKey:kImagesOffKey];
+}
+
+- (void)setImagesEnabled:(BOOL)imagesEnabled {
+  [[NSUserDefaults standardUserDefaults] setBool:!imagesEnabled
+                                          forKey:kImagesOffKey];
+}
+
+- (BOOL)blockPopups {
+  return ![[NSUserDefaults standardUserDefaults] boolForKey:kPopupsAllowedKey];
+}
+
+- (void)setBlockPopups:(BOOL)blockPopups {
+  [[NSUserDefaults standardUserDefaults] setBool:!blockPopups
+                                          forKey:kPopupsAllowedKey];
+}
+
+- (NSString*)logPath {
+  return DocumentPath(@"venetium.log");
+}
+
+- (NSString*)logTail:(NSUInteger)bytes {
+  NSFileHandle* file =
+      [NSFileHandle fileHandleForReadingAtPath:[self logPath]];
+  if (!file) {
+    return @"";
+  }
+  unsigned long long size = [file seekToEndOfFile];
+  [file seekToFileOffset:size > bytes ? size - bytes : 0];
+  NSData* data = [file readDataToEndOfFile];
+  [file closeFile];
+  NSString* text =
+      [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+  if (!text) {
+    // (Cut in a letter: Latin-1 reads any bytes.)
+    text = [[NSString alloc] initWithData:data
+                                 encoding:NSISOLatin1StringEncoding];
+  }
+  if (size > bytes) {
+    // (From the first whole line.)
+    NSRange line = [text rangeOfString:@"\n"];
+    if (line.location != NSNotFound) {
+      text = [text substringFromIndex:line.location + 1];
+    }
+  }
+  return text ?: @"";
+}
+
+- (BOOL)hasEngineFile:(NSString*)name {
+  return [[NSFileManager defaultManager]
+      fileExistsAtPath:DocumentPath(name)];
+}
+
+- (void)setEngineFile:(NSString*)name present:(BOOL)present {
+  if (present) {
+    [[NSData data] writeToFile:DocumentPath(name) atomically:YES];
+  } else {
+    [[NSFileManager defaultManager] removeItemAtPath:DocumentPath(name)
+                                               error:nil];
+  }
+}
+
+- (NSString*)engineFlags {
+  return [NSString stringWithContentsOfFile:DocumentPath(@"flags")
+                                   encoding:NSUTF8StringEncoding
+                                      error:nil]
+             ?: @"";
+}
+
+- (void)setEngineFlags:(NSString*)flags {
+  NSString* trimmed = [flags
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+  if (!trimmed.length) {
+    [self setEngineFile:@"flags" present:NO];
+    return;
+  }
+  [[trimmed stringByAppendingString:@"\n"]
+      writeToFile:DocumentPath(@"flags")
+       atomically:YES
+         encoding:NSUTF8StringEncoding
+            error:nil];
+}
+
+// --- History ----------------------------------------------------------------
+
+- (VIPage*)historyPageFor:(NSString*)url {
+  for (VIPage* page in _history) {
+    if ([page.url isEqualToString:url]) {
+      return page;
+    }
+  }
+  return nil;
+}
+
+// (Written a second after the last change: a page's navigations and title
+// come one after another.)
+- (void)saveHistorySoon {
+  if (_historySaveScheduled) {
+    return;
+  }
+  _historySaveScheduled = YES;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
+                 dispatch_get_main_queue(), ^{
+                   self->_historySaveScheduled = NO;
+                   PagesToPlist(self->_history, @"history.plist");
+                 });
+}
+
+- (void)addVisit:(NSString*)url title:(NSString*)title {
+  if (!url.length) {
+    return;
+  }
+  VIPage* page = [self historyPageFor:url];
+  if (page) {
+    [_history removeObject:page];
+  } else {
+    page = [[VIPage alloc] init];
+    page.url = url;
+    page.title = @"";
+  }
+  if (title.length) {
+    page.title = title;
+  }
+  page.count += 1;
+  page.time = [NSDate timeIntervalSinceReferenceDate];
+  [_history insertObject:page atIndex:0];
+  while (_history.count > kHistoryLimit) {
+    [_history removeLastObject];
+  }
+  [self saveHistorySoon];
+}
+
+- (void)setTitle:(NSString*)title forURL:(NSString*)url {
+  VIPage* page = [self historyPageFor:url];
+  if (page && title.length && ![page.title isEqualToString:title]) {
+    page.title = title;
+    [self saveHistorySoon];
+  }
+}
+
+- (NSArray*)history {
+  return [_history copy];
+}
+
+- (void)removeFromHistory:(NSString*)url {
+  VIPage* page = [self historyPageFor:url];
+  if (page) {
+    [_history removeObject:page];
+    [self saveHistorySoon];
+  }
+}
+
+- (void)clearHistory {
+  [_history removeAllObjects];
+  [self saveHistorySoon];
+}
+
+- (NSArray*)mostVisited:(NSUInteger)limit {
+  NSMutableDictionary* bySite = [NSMutableDictionary dictionary];
+  for (VIPage* page in _history) {
+    if (![page.url hasPrefix:@"http"]) {
+      continue;
+    }
+    NSString* host = HostOf(page.url);
+    if (!host.length) {
+      continue;
+    }
+    VIPage* best = [bySite objectForKey:host];
+    if (!best || page.count > best.count) {
+      [bySite setObject:page forKey:host];
+    }
+  }
+  NSArray* sorted = [[bySite allValues]
+      sortedArrayUsingComparator:^NSComparisonResult(VIPage* a, VIPage* b) {
+        if (a.count != b.count) {
+          return a.count > b.count ? NSOrderedAscending : NSOrderedDescending;
+        }
+        return a.time > b.time ? NSOrderedAscending : NSOrderedDescending;
+      }];
+  return [sorted subarrayWithRange:NSMakeRange(0, MIN(limit, sorted.count))];
+}
+
+// --- Bookmarks --------------------------------------------------------------
+
+- (BOOL)isBookmarked:(NSString*)url {
+  for (VIPage* page in _bookmarks) {
+    if ([page.url isEqualToString:url]) {
+      return YES;
+    }
+  }
+  return NO;
+}
+
+- (void)addBookmark:(NSString*)url title:(NSString*)title {
+  if (!url.length || [self isBookmarked:url]) {
+    return;
+  }
+  VIPage* page = [[VIPage alloc] init];
+  page.url = url;
+  page.title = title ?: @"";
+  page.time = [NSDate timeIntervalSinceReferenceDate];
+  [_bookmarks insertObject:page atIndex:0];
+  PagesToPlist(_bookmarks, @"bookmarks.plist");
+}
+
+- (void)removeBookmark:(NSString*)url {
+  NSIndexSet* gone = [_bookmarks
+      indexesOfObjectsPassingTest:^BOOL(VIPage* page, NSUInteger, BOOL*) {
+        return [page.url isEqualToString:url];
+      }];
+  [_bookmarks removeObjectsAtIndexes:gone];
+  PagesToPlist(_bookmarks, @"bookmarks.plist");
+}
+
+- (NSArray*)bookmarks {
+  return [_bookmarks copy];
+}
+
+- (NSArray*)pagesMatching:(NSString*)text limit:(NSUInteger)limit {
+  NSMutableArray* found = [NSMutableArray array];
+  NSMutableSet* urls = [NSMutableSet set];
+  NSArray* byCount = [_history
+      sortedArrayUsingComparator:^NSComparisonResult(VIPage* a, VIPage* b) {
+        if (a.count != b.count) {
+          return a.count > b.count ? NSOrderedAscending : NSOrderedDescending;
+        }
+        return a.time > b.time ? NSOrderedAscending : NSOrderedDescending;
+      }];
+  for (NSArray* pages in @[ _bookmarks, byCount ]) {
+    for (VIPage* page in pages) {
+      if (found.count >= limit) {
+        return found;
+      }
+      if ([urls containsObject:page.url]) {
+        continue;
+      }
+      if ([page.url rangeOfString:text options:NSCaseInsensitiveSearch]
+                  .location != NSNotFound ||
+          [page.title rangeOfString:text options:NSCaseInsensitiveSearch]
+                  .location != NSNotFound) {
+        [found addObject:page];
+        [urls addObject:page.url];
+      }
+    }
+  }
+  return found;
+}
+
+// --- Tabs -------------------------------------------------------------------
+
+- (void)saveTabs:(NSArray*)tabs selected:(NSInteger)selected {
+  [@{
+    @"tabs" : tabs,
+    @"selected" : [NSNumber numberWithInteger:selected],
+  } writeToFile:DocumentPath(@"tabs.plist")
+      atomically:YES];
+}
+
+- (NSArray*)savedTabs {
+  NSDictionary* saved =
+      [NSDictionary dictionaryWithContentsOfFile:DocumentPath(@"tabs.plist")];
+  NSMutableArray* tabs = [NSMutableArray array];
+  for (NSDictionary* tab in [saved objectForKey:@"tabs"]) {
+    if ([tab isKindOfClass:[NSDictionary class]] &&
+        [[tab objectForKey:@"url"] isKindOfClass:[NSString class]]) {
+      [tabs addObject:tab];
+    }
+  }
+  return tabs;
+}
+
+- (NSInteger)savedSelectedTab {
+  NSDictionary* saved =
+      [NSDictionary dictionaryWithContentsOfFile:DocumentPath(@"tabs.plist")];
+  return [[saved objectForKey:@"selected"] integerValue];
+}
+
+- (void)addRecentlyClosed:(NSString*)url title:(NSString*)title {
+  if (!url.length || [url isEqualToString:@"about:blank"]) {
+    return;
+  }
+  [self removeRecentlyClosed:url];
+  VIPage* page = [[VIPage alloc] init];
+  page.url = url;
+  page.title = title ?: @"";
+  page.time = [NSDate timeIntervalSinceReferenceDate];
+  [_recentlyClosed insertObject:page atIndex:0];
+  while (_recentlyClosed.count > kRecentlyClosedLimit) {
+    [_recentlyClosed removeLastObject];
+  }
+  PagesToPlist(_recentlyClosed, @"closed.plist");
+}
+
+- (void)removeRecentlyClosed:(NSString*)url {
+  NSIndexSet* gone = [_recentlyClosed
+      indexesOfObjectsPassingTest:^BOOL(VIPage* page, NSUInteger, BOOL*) {
+        return [page.url isEqualToString:url];
+      }];
+  if (gone.count) {
+    [_recentlyClosed removeObjectsAtIndexes:gone];
+    PagesToPlist(_recentlyClosed, @"closed.plist");
+  }
+}
+
+- (NSArray*)recentlyClosed {
+  return [_recentlyClosed copy];
+}
+
+- (void)clearRecentlyClosed {
+  [_recentlyClosed removeAllObjects];
+  PagesToPlist(_recentlyClosed, @"closed.plist");
+}
+
+@end

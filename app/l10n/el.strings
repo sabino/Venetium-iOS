@@ -1,0 +1,419 @@
+/* Venetium for iOS: the interface's strings in Greek (el).
+   Keys are en.strings' English; see its header. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "Ο ιστότοπος %@ δεν έστειλε δεδομένα.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "Ο ιστότοπος %@ δεν μπορεί να διεκπεραιώσει αυτό το αίτημα αυτήν τη στιγμή.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "Ο ιστότοπος %@ σας ανακατεύθυνε πάρα πολλές φορές.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "Ο ιστότοπος %@ αρνήθηκε τη σύνδεση.";
+
+/* vi_browser.mm */
+"%@ search" = "Αναζήτηση %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "Ο ιστότοπος %@ έστειλε μη έγκυρη απόκριση ή χρησιμοποιεί πρωτόκολλο που δεν υποστηρίζει το Venetium.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "Ο ιστότοπος %@ έστειλε μη έγκυρη απόκριση.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "Ο ιστότοπος %@ άργησε πολύ να αποκριθεί.";
+
+/* vi_settings.mm */
+"About" = "Σχετικά";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Σχετικά με το Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Γραμμή διευθύνσεων κάτω";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Επιτρέπονται διαφημίσεις σε αυτόν τον ιστότοπο";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Οι διαφημίσεις και οι ιχνηλάτες αποκλείονται με τα EasyList και EasyPrivacy σε κάθε ιστότοπο, εκτός αν η επιλογή «Αποκλεισμός διαφημίσεων» του μενού είναι απενεργοποιημένη γι’ αυτόν. Αποκλείστηκαν από την εκκίνηση του Venetium: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Αποκλείονται διαφημίσεις σε αυτόν τον ιστότοπο";
+
+/* vi_error_page.mm */
+"Advanced" = "Σύνθετες ρυθμίσεις";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Και τις πρόσφατες καρτέλες";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Πάντα εμπιστοσύνη στο %@ και σε όλους τους υποτομείς του";
+
+/* vi_settings.mm */
+"Appearance" = "Εμφάνιση";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Κάποιοι εισβολείς ενδέχεται να προσπαθούν να υποκλέψουν τα στοιχεία σας από τον ιστότοπο %@ (για παράδειγμα, κωδικούς πρόσβασης, μηνύματα ή πιστωτικές κάρτες).";
+
+/* vi_settings.mm */
+"Automatic" = "Αυτόματα";
+
+/* vi_error_page.mm */
+"Back to safety" = "Επιστροφή στην ασφάλεια";
+
+/* vi_settings.mm */
+"Basics" = "Βασικά";
+
+/* vi_settings.mm */
+"Black theme" = "Μαύρο θέμα";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Αποκλεισμός διαφημίσεων";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Χωρίς διαφημίσεις και ιχνηλάτες";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Αποκλεισμός αναδυόμενων παραθύρων";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Ο σελιδοδείκτης καταργήθηκε";
+
+/* vi_browser.mm */
+"Bookmarked" = "Προστέθηκε σελιδοδείκτης";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Σελιδοδείκτες";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Τα δεδομένα περιήγησης διαγράφηκαν";
+
+/* vi_settings.mm */
+"Browsing history" = "Ιστορικό περιήγησης";
+
+/* vi_settings.mm */
+"Cached images and files" = "Αποθηκευμένες εικόνες και αρχεία";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Ακύρωση";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Εξαιρέσεις πιστοποιητικών";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Έλεγχος της σύνδεσης (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Έλεγχος του διακομιστή μεσολάβησης, του τείχους προστασίας και του DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "Διαγραφή";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Διαγραφή δεδομένων περιήγησης";
+
+/* vi_settings.mm */
+"Clear data" = "Διαγραφή δεδομένων";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Διαγραφή ιστορικού";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Διαγραφή του ιστορικού;";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Διαγραφή της λίστας πρόσφατων καρτελών;";
+
+/* vi_tab_grid.mm */
+"Close all" = "Κλείσιμο όλων";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie και δεδομένα ιστοτόπων";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Αντιγραφή";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Αντιγραφή συνδέσμου";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Διαγραφή";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Ιστότοπος για υπολογιστές";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Ιστότοπος υπολογιστή εξ ορισμού";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Δωρεά (προς το παρόν μόνο στην ΚΑΚ)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Τέλος";
+
+/* vi_settings.mm */
+"Engine" = "Μηχανή";
+
+/* vi_settings.mm */
+"Engine switches" = "Παράμετροι μηχανής";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Εύρεση στη σελίδα";
+
+/* vi_browser.mm */
+"Go to address" = "Μετάβαση στη διεύθυνση";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Γραφικά υλικού";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Απόκρυψη γραμμής κατά την κύλιση";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Ιστορικό";
+
+/* vi_settings.mm */
+"Home page" = "Αρχική σελίδα";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Πόσο μεγάλες εμφανίζονται οι σελίδες: το κείμενο, οι εικόνες και η διάταξή τους.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "ΣΦΑΛΜΑ HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Εάν το πρόβλημα παραμένει, επικοινωνήστε με τον κάτοχο του ιστοτόπου.";
+
+/* vi_settings.mm */
+"Images" = "Εικόνες";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Ενδέχεται να έχει μετακινηθεί, τροποποιηθεί ή διαγραφεί.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Γλώσσα";
+
+/* vi_browser.mm */
+"Link copied" = "Ο σύνδεσμος αντιγράφηκε";
+
+/* vi_settings.mm */
+"Log" = "Αρχείο καταγραφής";
+
+/* vi_settings.mm */
+"Log copied" = "Το αρχείο καταγραφής αντιγράφηκε";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Νέα καρτέλα";
+
+/* vi_settings.mm */
+"New tab page" = "Σελίδα νέας καρτέλας";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Δεν υπάρχουν ακόμη σελιδοδείκτες";
+
+/* vi_error_page.mm */
+"No internet" = "Δεν υπάρχει σύνδεση στο διαδίκτυο";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Δεν έχετε επισκεφτεί ακόμη σελίδες";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Δεν κλείσατε καρτέλες πρόσφατα";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Δεν βρέθηκε ιστοσελίδα για τη διεύθυνση ιστού: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Καμία. Προστίθεται από τη σελίδα σφάλματος πιστοποιητικού: «Σύνθετες ρυθμίσεις» και μετά «Πάντα εμπιστοσύνη».";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Μία παράμετρος ανά γραμμή, π.χ. --enable-features=Name. Το Venetium τις διαβάζει στην επόμενη εκκίνησή του.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Άνοιγμα";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Άνοιγμα σε νέα καρτέλα";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Άνοιξε σε νέα καρτέλα";
+
+/* vi_settings.mm */
+"Page zoom" = "Ζουμ σελίδας";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Οι σελίδες θα φορτώνουν πιο αργά την επόμενη φορά";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Το αναδυόμενο παράθυρο αποκλείστηκε";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Μεταφορά στο iOS: Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Μεταφορά, μεταγλώττιση και αποσφαλμάτωση στην ίδια τη συσκευή. Βρίσκεστε εκτός ΚΑΚ και θέλετε να βοηθήσετε; Στείλτε μήνυμα στο κανάλι Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Απόρρητο";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Μετάβαση στον ιστότοπο %@ (μη ασφαλής), μέχρι την επόμενη εκκίνηση του Venetium";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Προφίλ στο 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Πρόσφατες καρτέλες";
+
+/* vi_error_page.mm */
+"Reload" = "Επαναφόρτωση";
+
+/* vi_settings.mm */
+"Save" = "Αποθήκευση";
+
+/* vi_settings.mm */
+"Search engine" = "Μηχανή αναζήτησης";
+
+/* vi_browser.mm */
+"Search or type web address" = "Αναζήτηση ή εισαγωγή διεύθυνσης";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Ρυθμίσεις";
+
+/* vi_settings.mm */
+"Share" = "Κοινοποίηση";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Αποσυνδέεστε από τους περισσότερους ιστοτόπους";
+
+/* vi_settings.mm */
+"Site settings" = "Ρυθμίσεις ιστοτόπων";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Καρτέλες: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Κανάλι Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Ευχαριστίες";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Η σύνδεση με τον ιστότοπο %@ διακόπηκε.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Η σύνδεση επαναφέρθηκε.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Η συσκευή δεν είναι συνδεδεμένη στο διαδίκτυο.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Το ρολόι της συσκευής ίσως δεν είναι σωστό: δείχνει %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Η έκδοση της μηχανής είναι του Chromium· η έκδοση της μεταφοράς είναι του ίδιου του Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Ανοίγει με το κουμπί αρχικής σελίδας.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Δεν ήταν δυνατή η φόρτωση της σελίδας στη διεύθυνση %@.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Δεν ήταν δυνατή η εύρεση της διεύθυνσης IP του διακομιστή του %@.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Η γλώσσα του συστήματος, αν τη διαθέτει το Venetium.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Τα σφάλματα πιστοποιητικού τους δεν εμφανίζονται, για τον ιστότοπο και όλους τους υποτομείς του. Σύρετε ένα για να το καταργήσετε.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Οι αλλαγές ισχύουν από την επόμενη εκκίνηση του Venetium.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Αυτό μπορεί να οφείλεται σε εσφαλμένη διαμόρφωση ή σε κάποιον εισβολέα που υποκλέπτει τη σύνδεσή σας.";
+
+/* vi_settings.mm */
+"This page" = "Αυτή η σελίδα";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Δεν είναι δυνατή η εύρεση αυτής της σελίδας";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Αυτή η σελίδα έχει αποκλειστεί";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Αυτή η σελίδα δεν λειτουργεί";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του έχει ανακληθεί.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του περιέχει σφάλματα.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του έχει λήξει ή δεν είναι ακόμη έγκυρο.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του προέρχεται από άλλον τομέα.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του δεν θεωρείται αξιόπιστο από αυτήν τη συσκευή. Ένα παλαιότερο iOS ίσως δεν γνωρίζει την αρχή που το υπέγραψε.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Αυτός ο διακομιστής δεν μπόρεσε να αποδείξει ότι είναι ο %@: το πιστοποιητικό ασφαλείας του έχει υπογραφεί με αδύναμο αλγόριθμο.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Δεν είναι δυνατή η πρόσβαση σε αυτόν τον ιστότοπο";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Αυτός ο ιστότοπος δεν μπορεί να παράσχει ασφαλή σύνδεση";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Δοκιμάστε να διαγράψετε τα cookie του: μενού, «Διαγραφή δεδομένων περιήγησης».";
+
+/* vi_error_page.mm */
+"Try:" = "Δοκιμάστε:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Το Venetium για Windows 10 Mobile στο GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Το Venetium είναι το Chromium 150 για Windows 10 σε ARM 32 bit (Surface RT, Surface 2): ολόκληρη η μεταφορά της μηχανής σε ARM32 είναι έργο του hamed7ir. Το Venetium για Windows 10 Mobile βασίζεται σε αυτό, κατόπιν αιτήματος του hamed7ir, και το Venetium για iOS φέρει το όνομα και τη διεπαφή του.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Το Venetium είναι το Chromium — η μηχανή του Chrome — σε iOS 5 και νεότερες εκδόσεις.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Το Venetium στο GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Η γλώσσα του Venetium και η γλώσσα που ζητείται από τους ιστοτόπους.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Ο αποκλεισμός διαφημίσεων του Venetium απέκλεισε το %@. Η επιλογή «Αποκλεισμός διαφημίσεων» του μενού τον απενεργοποιεί για έναν ιστότοπο.";
+
+/* vi_settings.mm */
+"Version" = "Έκδοση";
+
+/* vi_settings.mm */
+"Web address" = "Διεύθυνση ιστού";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Η σύνδεσή σας δεν είναι ιδιωτική";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Η σύνδεσή σας διακόπηκε";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Δεν ήταν δυνατή η πρόσβαση στο αρχείο σας";

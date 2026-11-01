@@ -1,0 +1,114 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index de57380..c8baede 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -349,6 +349,11 @@ static_library("content_shell_lib") {
+         # filter's parts, without Chrome's glue.
+         "$content_shell_ios_ui_dir/vi_ad_block.cc",
+         "$content_shell_ios_ui_dir/vi_ad_block.h",
++
++        # Its error pages and certificates' warnings, as Chrome's
++        # (vi_error_page.h).
++        "$content_shell_ios_ui_dir/vi_error_page.h",
++        "$content_shell_ios_ui_dir/vi_error_page.mm",
+       ]
+     }
+   }
+diff --git a/content/shell/browser/shell_content_browser_client.cc b/content/shell/browser/shell_content_browser_client.cc
+index 86bae60..64911f0 100644
+--- a/content/shell/browser/shell_content_browser_client.cc
++++ b/content/shell/browser/shell_content_browser_client.cc
+@@ -4,6 +4,10 @@
+ 
+ #include "content/shell/browser/shell_content_browser_client.h"
+ 
++#if defined(VENETIUM_IOS_UI)
++#include "venetium_ios/shell/vi_error_page.h"
++#endif
++
+ #include <stddef.h>
+ 
+ #include <functional>
+@@ -649,6 +653,20 @@ void ShellContentBrowserClient::OpenURL(
+           ->web_contents());
+ }
+ 
++#if defined(VENETIUM_IOS_UI)
++void ShellContentBrowserClient::AllowCertificateError(
++    WebContents* web_contents,
++    int cert_error,
++    const net::SSLInfo& ssl_info,
++    const GURL& request_url,
++    bool is_primary_main_frame_request,
++    bool strict_enforcement,
++    base::OnceCallback<void(CertificateRequestResultType)> callback) {
++  venetium::AllowCertificateError(cert_error, request_url, strict_enforcement,
++                                  std::move(callback));
++}
++#endif
++
+ void ShellContentBrowserClient::CreateThrottlesForNavigation(
+     NavigationThrottleRegistry& registry) {
+   if (create_throttles_for_navigation_callback_) {
+diff --git a/content/shell/browser/shell_content_browser_client.h b/content/shell/browser/shell_content_browser_client.h
+index b9d397b..4f60583 100644
+--- a/content/shell/browser/shell_content_browser_client.h
++++ b/content/shell/browser/shell_content_browser_client.h
+@@ -111,6 +111,18 @@ class ShellContentBrowserClient : public ContentBrowserClient {
+                base::OnceCallback<void(WebContents*)> callback) override;
+   void CreateThrottlesForNavigation(
+       NavigationThrottleRegistry& registry) override;
++#if defined(VENETIUM_IOS_UI)
++  // Venetium for iOS: a certificate's error passes for a site the user
++  // trusts (vi_error_page.h).
++  void AllowCertificateError(
++      WebContents* web_contents,
++      int cert_error,
++      const net::SSLInfo& ssl_info,
++      const GURL& request_url,
++      bool is_primary_main_frame_request,
++      bool strict_enforcement,
++      base::OnceCallback<void(CertificateRequestResultType)> callback) override;
++#endif
+   std::unique_ptr<LoginDelegate> CreateLoginDelegate(
+       const net::AuthChallengeInfo& auth_info,
+       content::WebContents* web_contents,
+diff --git a/content/shell/renderer/shell_content_renderer_client.cc b/content/shell/renderer/shell_content_renderer_client.cc
+index bf79847..98881d7 100644
+--- a/content/shell/renderer/shell_content_renderer_client.cc
++++ b/content/shell/renderer/shell_content_renderer_client.cc
+@@ -6,6 +6,7 @@
+ 
+ #if defined(VENETIUM_IOS_UI)
+ #include "venetium_ios/shell/vi_ad_block.h"
++#include "venetium_ios/shell/vi_error_page.h"
+ #endif
+ 
+ #include <string>
+@@ -363,6 +364,13 @@ void ShellContentRendererClient::PrepareErrorPage(
+     content::mojom::AlternativeErrorPageOverrideInfoPtr
+         alternative_error_page_info,
+     std::string* error_html) {
++#if defined(VENETIUM_IOS_UI)
++  // Venetium for iOS: Chrome's error pages and certificates' warnings.
++  if (error_html && error_html->empty()) {
++    venetium::MakeErrorPage(error, error_html);
++    return;
++  }
++#endif
+   if (error_html && error_html->empty()) {
+     *error_html =
+         "<head><title>Error</title></head><body>Could not load the requested "
+@@ -382,6 +390,12 @@ void ShellContentRendererClient::PrepareErrorPageForHttpStatusError(
+     content::mojom::AlternativeErrorPageOverrideInfoPtr
+         alternative_error_page_info,
+     std::string* error_html) {
++#if defined(VENETIUM_IOS_UI)
++  if (error_html) {
++    venetium::MakeHttpErrorPage(GURL(error.url()), http_status, error_html);
++    return;
++  }
++#endif
+   if (error_html) {
+     *error_html =
+         "<head><title>Error</title></head><body>Server returned HTTP status " +

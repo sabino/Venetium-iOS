@@ -1,0 +1,418 @@
+/* Venetium for iOS: the interface's strings in Japanese (ja). */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ からデータが送信されませんでした。";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ では現在このリクエストを処理できません。";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ でリダイレクトが繰り返し行われました。";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ で接続が拒否されました。";
+
+/* vi_browser.mm */
+"%@ search" = "%@ で検索";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ から無効な応答が送信されたか、Venetium が対応していないプロトコルが使用されています。";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ から無効な応答が送信されました。";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ からの応答時間が長すぎます。";
+
+/* vi_settings.mm */
+"About" = "情報";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Venetium について";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "アドレスバーを下に表示";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "このサイトの広告を許可しました";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "広告とトラッカーは EasyList と EasyPrivacy でブロックされます。メニューの「広告をブロック」をオフにしたサイトを除き、すべてのサイトが対象です。Venetium の起動後にブロックした数: %d";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "このサイトの広告をブロックしました";
+
+/* vi_error_page.mm */
+"Advanced" = "詳細設定";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "最近使ったタブも含む";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "%@ とそのすべてのサブドメインを常に信頼する";
+
+/* vi_settings.mm */
+"Appearance" = "デザイン";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "悪意のあるユーザーによって、%@ からパスワード、メッセージ、クレジット カードなどの情報が盗まれる可能性があります。";
+
+/* vi_settings.mm */
+"Automatic" = "自動";
+
+/* vi_error_page.mm */
+"Back to safety" = "セキュリティで保護されたページに戻る";
+
+/* vi_settings.mm */
+"Basics" = "基本設定";
+
+/* vi_settings.mm */
+"Black theme" = "ブラック テーマ";
+
+/* vi_browser_menu.mm */
+"Block ads" = "広告をブロック";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "広告とトラッカーをブロック";
+
+/* vi_settings.mm */
+"Block pop-ups" = "ポップアップをブロック";
+
+/* vi_browser.mm */
+"Bookmark removed" = "ブックマークを削除しました";
+
+/* vi_browser.mm */
+"Bookmarked" = "ブックマークに追加しました";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "ブックマーク";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "閲覧履歴データを削除しました";
+
+/* vi_settings.mm */
+"Browsing history" = "閲覧履歴";
+
+/* vi_settings.mm */
+"Cached images and files" = "キャッシュされた画像とファイル";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "キャンセル";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "証明書の例外";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "接続（Wi-Fi、VPN）を確認する";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "プロキシ、ファイアウォール、DNS を確認する";
+
+/* vi_browser_lists.mm */
+"Clear" = "すべて削除";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "閲覧履歴データの削除";
+
+/* vi_settings.mm */
+"Clear data" = "データを削除";
+
+/* vi_browser_lists.mm */
+"Clear history" = "履歴を削除";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "履歴を削除しますか？";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "最近使ったタブのリストを削除しますか？";
+
+/* vi_tab_grid.mm */
+"Close all" = "すべて閉じる";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookie とサイトデータ";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "コピー";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "リンクをコピー";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "削除";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "PC 版サイト";
+
+/* vi_settings.mm */
+"Desktop site by default" = "デフォルトで PC 版サイト";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "寄付（現在は CIS 諸国のみ）";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "完了";
+
+/* vi_settings.mm */
+"Engine" = "エンジン";
+
+/* vi_settings.mm */
+"Engine switches" = "エンジンのスイッチ";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "ページ内検索";
+
+/* vi_browser.mm */
+"Go to address" = "このアドレスに移動";
+
+/* vi_settings.mm */
+"Hardware graphics" = "ハードウェア グラフィック";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "スクロール時にツールバーを隠す";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "履歴";
+
+/* vi_settings.mm */
+"Home page" = "ホームページ";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "ページの文字、画像、レイアウトを表示する大きさです。";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP ERROR %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "問題が解決しない場合は、サイトの所有者にお問い合わせください。";
+
+/* vi_settings.mm */
+"Images" = "画像";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "ファイルが移動、編集、削除された可能性があります。";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "言語";
+
+/* vi_browser.mm */
+"Link copied" = "リンクをコピーしました";
+
+/* vi_settings.mm */
+"Log" = "ログ";
+
+/* vi_settings.mm */
+"Log copied" = "ログをコピーしました";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "新しいタブ";
+
+/* vi_settings.mm */
+"New tab page" = "新しいタブ ページ";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "ブックマークはまだありません";
+
+/* vi_error_page.mm */
+"No internet" = "インターネットに接続されていません";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "まだページを閲覧していません";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "最近閉じたタブはありません";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "次のウェブアドレスのウェブページは見つかりませんでした: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "なし。証明書エラーのページで「詳細設定」、「常に信頼する」の順にタップすると追加されます。";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "1 行に 1 つ、--enable-features=Name のように入力します。Venetium の次回起動時に読み込まれます。";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "開く";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "新しいタブで開く";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "新しいタブで開きました";
+
+/* vi_settings.mm */
+"Page zoom" = "ページのズーム";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "次回のページ読み込みが遅くなります";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "ポップアップをブロックしました";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Computershik による iOS 移植";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "移植、ビルド、実機でのデバッグ。CIS 諸国の外から協力していただける方は、Telegram チャンネルにメッセージをお送りください。";
+
+/* vi_settings.mm */
+"Privacy" = "プライバシー";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Venetium を再起動するまで %@ にアクセスする（安全ではありません）";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "4pda のプロフィール";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "最近使ったタブ";
+
+/* vi_error_page.mm */
+"Reload" = "再読み込み";
+
+/* vi_settings.mm */
+"Save" = "保存";
+
+/* vi_settings.mm */
+"Search engine" = "検索エンジン";
+
+/* vi_browser.mm */
+"Search or type web address" = "検索または URL を入力";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "設定";
+
+/* vi_settings.mm */
+"Share" = "共有";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "ほとんどのサイトからログアウトします";
+
+/* vi_settings.mm */
+"Site settings" = "サイトの設定";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "タブ: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram チャンネル @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "謝辞";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "%@ への接続が中断されました。";
+
+/* vi_error_page.mm */
+"The connection was reset." = "接続がリセットされました。";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "デバイスがインターネットに接続されていません。";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "デバイスの時計が正しくない可能性があります（現在の表示: %@）。";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "エンジンのバージョンは Chromium のもの、移植版のバージョンは Venetium 独自のものです。";
+
+/* vi_settings.mm */
+"The Home button opens it." = "ホームボタンを押すと開きます。";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "%@ のページを読み込めませんでした。";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "%@ のサーバーの IP アドレスが見つかりませんでした。";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "システムの言語（Venetium が対応している場合）。";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "これらのサイトとそのすべてのサブドメインでは、証明書エラーが表示されません。スワイプすると削除できます。";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "これらの設定は Venetium の再起動後に有効になります。";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "これは、設定が間違っているか、悪意のあるユーザーによって接続が妨害されていることが原因であると考えられます。";
+
+/* vi_settings.mm */
+"This page" = "現在のページ";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "このページが見つかりません";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "このページはブロックされています";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "このページは動作していません";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書が失効しています。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書にエラーがあります。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書の有効期限が切れているか、まだ有効になっていません。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書は別のドメインのものです。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書がこのデバイスで信頼されていません。古い iOS では、この証明書に署名した認証局が認識されない場合があります。";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "このサーバーが %@ であることを確認できませんでした。セキュリティ証明書が脆弱なアルゴリズムで署名されています。";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "このサイトにアクセスできません";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "このサイトは安全に接続できません";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "このサイトの Cookie を削除してみてください（メニューの「閲覧履歴データの削除」）。";
+
+/* vi_error_page.mm */
+"Try:" = "次をお試しください:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "GitHub の Windows 10 Mobile 版 Venetium";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium は 32 ビット ARM 版 Windows 10（Surface RT、Surface 2）向けの Chromium 150 で、エンジンの ARM32 移植はすべて hamed7ir によるものです。Windows 10 Mobile 版 Venetium は hamed7ir の依頼によりこれをベースに作られ、iOS 版 Venetium はその名前とインターフェースを受け継いでいます。";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium は、iOS 5 以降で動作する Chromium（Chrome のエンジン）です。";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "GitHub の Venetium";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Venetium の表示言語と、ウェブサイトに要求する言語です。";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Venetium の広告ブロッカーが %@ をブロックしました。メニューの「広告をブロック」で、サイトごとにオフにできます。";
+
+/* vi_settings.mm */
+"Version" = "バージョン";
+
+/* vi_settings.mm */
+"Web address" = "ウェブアドレス";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "この接続ではプライバシーが保護されません";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "接続が中断されました";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "ファイルにアクセスできません";

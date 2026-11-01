@@ -1,0 +1,68 @@
+diff --git a/third_party/blink/renderer/platform/fonts/font_description.h b/third_party/blink/renderer/platform/fonts/font_description.h
+index 433d59b..2be8752 100644
+--- a/third_party/blink/renderer/platform/fonts/font_description.h
++++ b/third_party/blink/renderer/platform/fonts/font_description.h
+@@ -526,7 +526,9 @@ class PLATFORM_EXPORT FontDescription {
+   FontSelectionRequest font_selection_request_;
+   FontSelectionValue original_slope;
+ 
+-  struct BitFields {
++  // (Aligned as the unsigned it is read as: 32-bit iOS's APCS
++  // layout would make it smaller than one.)
++  struct alignas(unsigned) BitFields {
+     DISALLOW_NEW();
+ 
+     String ToString() const;
+diff --git a/third_party/blink/renderer/platform/fonts/font_variant_east_asian.h b/third_party/blink/renderer/platform/fonts/font_variant_east_asian.h
+index 3e00325..972be42 100644
+--- a/third_party/blink/renderer/platform/fonts/font_variant_east_asian.h
++++ b/third_party/blink/renderer/platform/fonts/font_variant_east_asian.h
+@@ -63,7 +63,9 @@ class FontVariantEastAsian {
+  private:
+   FontVariantEastAsian(unsigned init_value) : fields_as_unsigned_(init_value) {}
+ 
+-  struct BitFields {
++  // (Aligned as the unsigned it is read as: 32-bit iOS's APCS
++  // layout would make it smaller than one.)
++  struct alignas(unsigned) BitFields {
+     unsigned form_ : 3;
+     unsigned width_ : 2;
+     unsigned ruby_ : 1;
+diff --git a/third_party/blink/renderer/platform/fonts/font_variant_numeric.h b/third_party/blink/renderer/platform/fonts/font_variant_numeric.h
+index 1eada3a..bb1f6ea 100644
+--- a/third_party/blink/renderer/platform/fonts/font_variant_numeric.h
++++ b/third_party/blink/renderer/platform/fonts/font_variant_numeric.h
+@@ -80,7 +80,9 @@ class FontVariantNumeric {
+  private:
+   FontVariantNumeric(unsigned init_value) : fields_as_unsigned_(init_value) {}
+ 
+-  struct BitFields {
++  // (Aligned as the unsigned it is read as: 32-bit iOS's APCS
++  // layout would make it smaller than one.)
++  struct alignas(unsigned) BitFields {
+     unsigned numeric_figure_ : 2;
+     unsigned numeric_spacing_ : 2;
+     unsigned numeric_fraction_ : 2;
+diff --git a/third_party/blink/renderer/platform/wtf/size_assertions.h b/third_party/blink/renderer/platform/wtf/size_assertions.h
+index 3fbf585..02def42 100644
+--- a/third_party/blink/renderer/platform/wtf/size_assertions.h
++++ b/third_party/blink/renderer/platform/wtf/size_assertions.h
+@@ -20,9 +20,18 @@ struct SizesEqual {
+ // as another type. This is useful to visualize where the space is being used in
+ // a class, as well as give a useful compile error message when the size doesn't
+ // match the expected value.
++//
++// (Not on 32-bit iOS, whose ABI, Apple's APCS, aligns 64-bit members to 4
++// bytes and does not let a bit-field's type align a struct: sizes there are
++// not those the budgets were written for.)
++#if defined(__APPLE__) && defined(__arm__)
++#define ASSERT_SIZE(type, same_size_type) \
++  static_assert(sizeof(type) > 0 && sizeof(same_size_type) > 0, "")
++#else
+ #define ASSERT_SIZE(type, same_size_type)                                     \
+   static_assert(::blink::internal::SizesEqual<sizeof(type),                   \
+                                               sizeof(same_size_type)>::value, \
+                 #type " should stay small")
++#endif
+ 
+ #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WTF_SIZE_ASSERTIONS_H_

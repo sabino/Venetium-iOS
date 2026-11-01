@@ -1,0 +1,419 @@
+/* Venetium for iOS: Deutsch (de). The keys are app/l10n/en.strings' English;
+   the values, the translation. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "%@ hat keine Daten gesendet.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "%@ kann diese Anfrage momentan nicht verarbeiten.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "%@ hat dich zu oft weitergeleitet.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "%@ hat die Verbindung abgelehnt.";
+
+/* vi_browser.mm */
+"%@ search" = "%@-Suche";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "%@ hat eine ungültige Antwort gesendet oder verwendet ein Protokoll, das Venetium nicht unterstützt.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "%@ hat eine ungültige Antwort gesendet.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "%@ hat zu lange gebraucht, um zu antworten.";
+
+/* vi_settings.mm */
+"About" = "Info";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "Über Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Adressleiste unten";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Werbung auf dieser Website erlaubt";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Werbung und Tracker werden mit EasyList und EasyPrivacy auf jeder Website blockiert, außer „Werbung blockieren“ ist im Menü für sie ausgeschaltet. Seit dem Start von Venetium blockiert: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Werbung auf dieser Website blockiert";
+
+/* vi_error_page.mm */
+"Advanced" = "Erweitert";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Auch die letzten Tabs";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "%@ und allen Subdomains immer vertrauen";
+
+/* vi_settings.mm */
+"Appearance" = "Darstellung";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Angreifer versuchen möglicherweise, deine Daten von %@ zu stehlen (zum Beispiel Passwörter, Nachrichten oder Kreditkartendaten).";
+
+/* vi_settings.mm */
+"Automatic" = "Automatisch";
+
+/* vi_error_page.mm */
+"Back to safety" = "Zurück zu sicherer Website";
+
+/* vi_settings.mm */
+"Basics" = "Grundeinstellungen";
+
+/* vi_settings.mm */
+"Black theme" = "Schwarzes Design";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Werbung blockieren";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Werbung und Tracker blockieren";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Pop-ups blockieren";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Lesezeichen entfernt";
+
+/* vi_browser.mm */
+"Bookmarked" = "Lesezeichen hinzugefügt";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Lesezeichen";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Browserdaten gelöscht";
+
+/* vi_settings.mm */
+"Browsing history" = "Browserverlauf";
+
+/* vi_settings.mm */
+"Cached images and files" = "Bilder und Dateien im Cache";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Abbrechen";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Zertifikatsausnahmen";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Verbindung prüfen (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Proxy, Firewall und DNS prüfen";
+
+/* vi_browser_lists.mm */
+"Clear" = "Löschen";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Browserdaten löschen";
+
+/* vi_settings.mm */
+"Clear data" = "Daten löschen";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Verlauf löschen";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Verlauf löschen?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Liste der letzten Tabs löschen?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Alle schließen";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Cookies und Websitedaten";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Kopieren";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Link kopieren";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Löschen";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Desktopversion";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Standardmäßig Desktopversion";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Spenden (vorerst nur in der GUS)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Fertig";
+
+/* vi_settings.mm */
+"Engine" = "Engine";
+
+/* vi_settings.mm */
+"Engine switches" = "Engine-Parameter";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "In Seite suchen";
+
+/* vi_browser.mm */
+"Go to address" = "Adresse aufrufen";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Hardwaregrafik";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Leiste beim Scrollen ausblenden";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Verlauf";
+
+/* vi_settings.mm */
+"Home page" = "Startseite";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Wie groß Seiten dargestellt werden: Text, Bilder und Layout.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "HTTP-FEHLER %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Wenn das Problem weiterhin besteht, wende dich an den Inhaber der Website.";
+
+/* vi_settings.mm */
+"Images" = "Bilder";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Die Datei wurde möglicherweise verschoben, bearbeitet oder gelöscht.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Sprache";
+
+/* vi_browser.mm */
+"Link copied" = "Link kopiert";
+
+/* vi_settings.mm */
+"Log" = "Protokoll";
+
+/* vi_settings.mm */
+"Log copied" = "Protokoll kopiert";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Neuer Tab";
+
+/* vi_settings.mm */
+"New tab page" = "Seite „Neuer Tab“";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Noch keine Lesezeichen";
+
+/* vi_error_page.mm */
+"No internet" = "Keine Internetverbindung";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Noch keine Seiten besucht";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Keine kürzlich geschlossenen Tabs";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Für folgende Webadresse wurde keine Webseite gefunden: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Keine. Die Seite eines Zertifikatsfehlers fügt eine hinzu: „Erweitert“, dann „… immer vertrauen“.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Ein Parameter pro Zeile, etwa --enable-features=Name. Venetium liest sie beim nächsten Start.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Öffnen";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "In neuem Tab öffnen";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "In neuem Tab geöffnet";
+
+/* vi_settings.mm */
+"Page zoom" = "Seitenzoom";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Seiten laden beim nächsten Mal langsamer";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Pop-up blockiert";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Auf iOS portiert von Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Portierung, Kompilierung und Debugging auf dem Gerät. Du bist außerhalb der GUS und möchtest helfen? Schreib eine Nachricht an den Telegram-Kanal.";
+
+/* vi_settings.mm */
+"Privacy" = "Datenschutz";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Weiter zu %@ (unsicher), bis Venetium neu startet";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profil auf 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Letzte Tabs";
+
+/* vi_error_page.mm */
+"Reload" = "Neu laden";
+
+/* vi_settings.mm */
+"Save" = "Speichern";
+
+/* vi_settings.mm */
+"Search engine" = "Suchmaschine";
+
+/* vi_browser.mm */
+"Search or type web address" = "Suchen oder Webadresse eingeben";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Einstellungen";
+
+/* vi_settings.mm */
+"Share" = "Teilen";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Meldet dich von den meisten Websites ab";
+
+/* vi_settings.mm */
+"Site settings" = "Website-Einstellungen";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Tabs: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Telegram-Kanal @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Danksagung";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Die Verbindung zu %@ wurde unterbrochen.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Die Verbindung wurde zurückgesetzt.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Das Gerät ist nicht mit dem Internet verbunden.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Die Uhr des Geräts geht möglicherweise falsch: Sie zeigt %@ an.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Die Version der Engine ist die von Chromium, die der Portierung ist die eigene von Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Die Home-Schaltfläche öffnet sie.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Die Seite unter %@ konnte nicht geladen werden.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "Die Server-IP-Adresse von %@ wurde nicht gefunden.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Die Sprache des Systems, falls Venetium sie anbietet.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Für diese Websites und alle ihre Subdomains werden keine Zertifikatsfehler angezeigt. Wische über einen Eintrag, um ihn zu entfernen.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Diese Einstellungen werden beim nächsten Start von Venetium wirksam.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Ursache kann eine Fehlkonfiguration sein oder ein Angreifer, der deine Verbindung abfängt.";
+
+/* vi_settings.mm */
+"This page" = "Diese Seite";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Diese Seite wurde nicht gefunden";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Diese Seite wurde blockiert";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Diese Seite funktioniert nicht";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat wurde widerrufen.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat enthält Fehler.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat ist abgelaufen oder noch nicht gültig.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat stammt von einer anderen Domain.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat wird von diesem Gerät nicht als vertrauenswürdig eingestuft. Ein älteres iOS kennt die Stelle, die es signiert hat, möglicherweise nicht.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Dieser Server konnte nicht nachweisen, dass er %@ ist: Sein Sicherheitszertifikat ist mit einem schwachen Algorithmus signiert.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Die Website ist nicht erreichbar";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Diese Website kann keine sichere Verbindung bereitstellen";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Versuche, die Cookies der Website zu löschen: im Menü „Browserdaten löschen“.";
+
+/* vi_error_page.mm */
+"Try:" = "Versuche Folgendes:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium für Windows 10 Mobile auf GitHub";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium ist Chromium 150 für Windows 10 auf 32-Bit-ARM (Surface RT, Surface 2): Die gesamte ARM32-Portierung der Engine ist das Werk von hamed7ir. Venetium für Windows 10 Mobile baut auf Wunsch von hamed7ir darauf auf, und Venetium für iOS trägt seinen Namen und seine Oberfläche.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium ist Chromium – die Engine von Chrome – und läuft auf iOS 5 und höher.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium auf GitHub";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Die Sprache von Venetium und die Sprache, die von Websites angefordert wird.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Der Werbeblocker von Venetium hat %@ blockiert. „Werbung blockieren“ im Menü schaltet ihn für eine Website aus.";
+
+/* vi_settings.mm */
+"Version" = "Version";
+
+/* vi_settings.mm */
+"Web address" = "Webadresse";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Dies ist keine sichere Verbindung";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Die Verbindung wurde unterbrochen";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "Auf deine Datei konnte nicht zugegriffen werden";

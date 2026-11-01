@@ -1,0 +1,27 @@
+diff --git a/base/allocator/partition_allocator/src/partition_alloc/address_space_randomization.cc b/base/allocator/partition_allocator/src/partition_alloc/address_space_randomization.cc
+index a24b552..cb70f8f 100644
+--- a/base/allocator/partition_allocator/src/partition_alloc/address_space_randomization.cc
++++ b/base/allocator/partition_allocator/src/partition_alloc/address_space_randomization.cc
+@@ -16,6 +16,14 @@
+ namespace partition_alloc {
+ 
+ uintptr_t GetRandomPageBase() {
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++  // No base: the kernel's first fit. A 32-bit iOS process has about 1 GB of
++  // address space, a third of it the shared cache's. Random bases (0.5 to
++  // 1.5 GB) scattered PartitionAlloc's super pages and V8's pages (gin's page
++  // allocator asks here) over the free part of it, and a long run soon had no
++  // gap of a few MB among them for a large block. (So 32-bit Windows too.)
++  return 0;
++#else
+   uintptr_t random = static_cast<uintptr_t>(internal::RandomValue());
+ 
+ #if PA_BUILDFLAG(HAS_64_BIT_POINTERS)
+@@ -46,6 +54,7 @@ uintptr_t GetRandomPageBase() {
+ 
+   PA_DCHECK(!(random & internal::PageAllocationGranularityOffsetMask()));
+   return random;
++#endif  // PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
+ }
+ 
+ }  // namespace partition_alloc

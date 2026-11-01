@@ -1,0 +1,71 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index 46f1490..de57380 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -344,6 +344,11 @@ static_library("content_shell_lib") {
+         "$content_shell_ios_ui_dir/vi_store.h",
+         "$content_shell_ios_ui_dir/vi_store.mm",
+         "$content_shell_ios_ui_dir/vi_tab_grid.mm",
++
++        # Its ad and tracker blocker (vi_ad_block.h): the subresource
++        # filter's parts, without Chrome's glue.
++        "$content_shell_ios_ui_dir/vi_ad_block.cc",
++        "$content_shell_ios_ui_dir/vi_ad_block.h",
+       ]
+     }
+   }
+@@ -361,6 +366,11 @@ static_library("content_shell_lib") {
+     "CONTENT_SHELL_VERSION=\"$content_shell_version\"",
+     "CONTENT_SHELL_MAJOR_VERSION=\"$content_shell_major_version\"",
+   ]
++  if (is_ios && content_shell_ios_ui_dir != "") {
++    # Venetium for iOS: its interface's hooks (the ad blocker's renderer
++    # side, shell_content_renderer_client.cc).
++    defines += [ "VENETIUM_IOS_UI" ]
++  }
+ 
+   # This is to support our dependency on //content/browser.
+   # See comment at the top of //content/BUILD.gn for why this is disabled in
+@@ -443,6 +453,16 @@ static_library("content_shell_lib") {
+     "//url",
+     "//v8",
+   ]
++  if (is_ios && content_shell_ios_ui_dir != "") {
++    # Venetium for iOS's ad blocker (vi_ad_block.h): the subresource filter's
++    # parts.
++    deps += [
++      "//components/subresource_filter/content/renderer",
++      "//components/subresource_filter/core/common",
++      "//components/subresource_filter/core/mojom",
++      "//components/url_pattern_index/proto:url_pattern_index",
++    ]
++  }
+ 
+   if (is_fuchsia) {
+     sources += [
+diff --git a/content/shell/renderer/shell_content_renderer_client.cc b/content/shell/renderer/shell_content_renderer_client.cc
+index a8912c9..bf79847 100644
+--- a/content/shell/renderer/shell_content_renderer_client.cc
++++ b/content/shell/renderer/shell_content_renderer_client.cc
+@@ -4,6 +4,10 @@
+ 
+ #include "content/shell/renderer/shell_content_renderer_client.h"
+ 
++#if defined(VENETIUM_IOS_UI)
++#include "venetium_ios/shell/vi_ad_block.h"
++#endif
++
+ #include <string>
+ 
+ #include "base/base_switches.h"
+@@ -324,6 +328,10 @@ void ShellContentRendererClient::RenderFrameCreated(RenderFrame* render_frame) {
+   // browser tests. If we only create that for browser tests then the override
+   // of this method in WebTestContentRendererClient would not be needed.
+   new ShellRenderFrameObserver(render_frame);
++#if defined(VENETIUM_IOS_UI)
++  // Venetium for iOS's ad blocker, on each of the frame's documents.
++  venetium::CreateAdBlockAgent(render_frame);
++#endif
+ }
+ 
+ bool ShellContentRendererClient::OverrideCreatePlugin(

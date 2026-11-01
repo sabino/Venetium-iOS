@@ -1,0 +1,95 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index e792382..46f1490 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -332,6 +332,18 @@ static_library("content_shell_lib") {
+       sources += [
+         "$content_shell_ios_ui_dir/vi_platform_delegate.mm",
+         "$content_shell_ios_ui_dir/vi_web_contents_view_delegate.mm",
++
++        # Venetium's interface (vi_browser.h): Chrome for Android's.
++        "$content_shell_ios_ui_dir/vi_browser.h",
++        "$content_shell_ios_ui_dir/vi_browser.mm",
++        "$content_shell_ios_ui_dir/vi_browser_lists.mm",
++        "$content_shell_ios_ui_dir/vi_browser_menu.mm",
++        "$content_shell_ios_ui_dir/vi_browser_parts.h",
++        "$content_shell_ios_ui_dir/vi_icons.h",
++        "$content_shell_ios_ui_dir/vi_icons.mm",
++        "$content_shell_ios_ui_dir/vi_store.h",
++        "$content_shell_ios_ui_dir/vi_store.mm",
++        "$content_shell_ios_ui_dir/vi_tab_grid.mm",
+       ]
+     }
+   }
+diff --git a/content/shell/browser/shell.cc b/content/shell/browser/shell.cc
+index cee8b00..99a38d7 100644
+--- a/content/shell/browser/shell.cc
++++ b/content/shell/browser/shell.cc
+@@ -517,6 +517,17 @@ void Shell::ToggleFullscreenModeForTab(WebContents* web_contents,
+   }
+ }
+ 
++#if BUILDFLAG(IS_IOS)
++void Shell::FindReply(WebContents* web_contents,
++                      int request_id,
++                      int number_of_matches,
++                      const gfx::Rect& selection_rect,
++                      int active_match_ordinal,
++                      bool final_update) {
++  g_platform->FindReply(this, number_of_matches, active_match_ordinal);
++}
++#endif
++
+ bool Shell::IsFullscreenForTabOrPending(const WebContents* web_contents) {
+ #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+   return g_platform->IsFullscreenForTabOrPending(this, web_contents);
+diff --git a/content/shell/browser/shell.h b/content/shell/browser/shell.h
+index e58e5d5..ba6f4e1 100644
+--- a/content/shell/browser/shell.h
++++ b/content/shell/browser/shell.h
+@@ -168,6 +168,14 @@ class Shell : public WebContentsDelegate, public WebContentsObserver {
+       RenderWidgetHost* render_widget_host,
+       base::RepeatingClosure hang_monitor_restarter) override;
+   void ActivateContents(WebContents* contents) override;
++#if BUILDFLAG(IS_IOS)
++  void FindReply(WebContents* web_contents,
++                 int request_id,
++                 int number_of_matches,
++                 const gfx::Rect& selection_rect,
++                 int active_match_ordinal,
++                 bool final_update) override;
++#endif
+ #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+   std::unique_ptr<ColorChooser> OpenColorChooser(
+       WebContents* web_contents,
+diff --git a/content/shell/browser/shell_platform_delegate.h b/content/shell/browser/shell_platform_delegate.h
+index dafb97d..adef9ce 100644
+--- a/content/shell/browser/shell_platform_delegate.h
++++ b/content/shell/browser/shell_platform_delegate.h
+@@ -144,6 +144,11 @@ class ShellPlatformDelegate {
+                                    const input::NativeWebKeyboardEvent& event);
+ #endif
+ 
++#if BUILDFLAG(IS_IOS)
++  // Forwarded from WebContentsDelegate: find in page's matches.
++  void FindReply(Shell* shell, int number_of_matches, int active_match_ordinal);
++#endif
++
+ #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+   void ToggleFullscreenModeForTab(Shell* shell,
+                                   WebContents* web_contents,
+diff --git a/content/shell/browser/shell_platform_delegate_ios.mm b/content/shell/browser/shell_platform_delegate_ios.mm
+index 69a3f4a..44b66bf 100644
+--- a/content/shell/browser/shell_platform_delegate_ios.mm
++++ b/content/shell/browser/shell_platform_delegate_ios.mm
+@@ -758,6 +758,10 @@ void ShellPlatformDelegate::ToggleFullscreenModeForTab(
+       .hidden = enter_fullscreen;
+ }
+ 
++void ShellPlatformDelegate::FindReply(Shell* shell,
++                                      int number_of_matches,
++                                      int active_match_ordinal) {}
++
+ bool ShellPlatformDelegate::IsFullscreenForTabOrPending(
+     Shell* shell,
+     const WebContents* web_contents) const {

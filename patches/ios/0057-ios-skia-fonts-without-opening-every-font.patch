@@ -1,0 +1,214 @@
+diff --git a/third_party/skia/src/ports/SkFontMgr_mac_ct.cpp b/third_party/skia/src/ports/SkFontMgr_mac_ct.cpp
+index f956fbd..d4d76b6 100644
+--- a/third_party/skia/src/ports/SkFontMgr_mac_ct.cpp
++++ b/third_party/skia/src/ports/SkFontMgr_mac_ct.cpp
+@@ -18,6 +18,10 @@
+ #include <CoreGraphics/CoreGraphics.h>
+ #include <CoreFoundation/CoreFoundation.h>
+ #include <dlfcn.h>
++#ifdef SK_BUILD_FOR_IOS
++#include <objc/message.h>
++#include <objc/runtime.h>
++#endif
+ #endif
+ 
+ #include "include/core/SkData.h"
+@@ -43,6 +47,58 @@ static SkUniqueCFRef<CFStringRef> make_CFString(const char s[]) {
+     return SkUniqueCFRef<CFStringRef>(CFStringCreateWithCString(nullptr, s, kCFStringEncodingUTF8));
+ }
+ 
++#ifdef SK_BUILD_FOR_IOS
++extern "C" void* objc_autoreleasePoolPush(void);
++extern "C" void objc_autoreleasePoolPop(void* pool);
++
++/** The name iOS has a family by (a CSS name is of any case), or null where it
++ *  has no such family: iOS 6's CoreText, asked for a family it has not, opens
++ *  every font of the system's to look, and they stay mapped, 150 MB of a 32-bit
++ *  process's address space for a page's "Segoe UI". UIKit's list of the
++ *  families costs nothing. The name itself for a system font's ('.') and where
++ *  there is no list. */
++static CFStringRef ios_family_name(CFStringRef familyName) {
++    static CFDictionaryRef gFamilies;  // lower case -> iOS's name
++    static SkOnce once;
++    once([] {
++        Class uiFont = objc_getClass("UIFont");
++        if (!uiFont) {
++            return;
++        }
++        void* pool = objc_autoreleasePoolPush();
++        using FamilyNamesProc = CFArrayRef (*)(Class, SEL);
++        CFArrayRef names = reinterpret_cast<FamilyNamesProc>(objc_msgSend)(
++                uiFont, sel_registerName("familyNames"));
++        if (names) {
++            CFMutableDictionaryRef families = CFDictionaryCreateMutable(
++                    kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks,
++                    &kCFTypeDictionaryValueCallBacks);
++            for (CFIndex i = 0; i < CFArrayGetCount(names); ++i) {
++                CFStringRef name = (CFStringRef)CFArrayGetValueAtIndex(names, i);
++                SkUniqueCFRef<CFMutableStringRef> lower(
++                        CFStringCreateMutableCopy(kCFAllocatorDefault, 0, name));
++                CFStringLowercase(lower.get(), nullptr);
++                CFDictionarySetValue(families, lower.get(), name);
++            }
++            gFamilies = families;
++        }
++        objc_autoreleasePoolPop(pool);
++    });
++    if (!gFamilies || CFStringGetLength(familyName) == 0 ||
++        CFStringGetCharacterAtIndex(familyName, 0) == '.') {
++        return familyName;
++    }
++    SkUniqueCFRef<CFMutableStringRef> lower(
++            CFStringCreateMutableCopy(kCFAllocatorDefault, 0, familyName));
++    CFStringLowercase(lower.get(), nullptr);
++    return (CFStringRef)CFDictionaryGetValue(gFamilies, lower.get());
++}
++#else
++static CFStringRef ios_family_name(CFStringRef familyName) {
++    return familyName;
++}
++#endif
++
+ /** Creates a typeface from a descriptor, searching the cache. */
+ static sk_sp<SkTypeface> create_from_desc(CTFontDescriptorRef desc) {
+     SkUniqueCFRef<CTFontRef> ctFont(CTFontCreateWithFontDescriptor(desc, 0, nullptr));
+@@ -112,7 +168,8 @@ static SkUniqueCFRef<CTFontDescriptorRef> create_descriptor(const char familyNam
+     if (familyName) {
+         cfFamilyName = make_CFString(familyName);
+     }
+-    return create_descriptor(cfFamilyName.get(), style);
++    return create_descriptor(cfFamilyName ? ios_family_name(cfFamilyName.get()) : nullptr,
++                             style);
+ }
+ 
+ // Same as the above function except style is included so we can
+@@ -326,8 +383,23 @@ SkUniqueCFRef<CFArrayRef> SkCTFontManagerCopyAvailableFontFamilyNames() {
+ } // namespace
+ 
+ class SkFontMgr_Mac : public SkFontMgr {
+-    SkUniqueCFRef<CFArrayRef> fNames;
+-    int fCount;
++    // The names of all the families, made the first time they are asked for
++    // (Blink asks for none): iOS 6's CoreText makes them by opening every font
++    // the system has, which stay mapped, 150 MB of a 32-bit process's address
++    // space.
++    const bool fHasCollection;
++    mutable SkOnce fNamesOnce;
++    mutable SkUniqueCFRef<CFArrayRef> fNames;
++    mutable int fCount = 0;
++
++    void loadNames() const {
++        fNamesOnce([this] {
++            fNames = fHasCollection
++                    ? SkCopyAvailableFontFamilyNames(fFontCollection.get())
++                    : SkCTFontManagerCopyAvailableFontFamilyNames();
++            fCount = fNames ? SkToInt(CFArrayGetCount(fNames.get())) : 0;
++        });
++    }
+ 
+     CFStringRef getFamilyNameAt(int index) const {
+         SkASSERT((unsigned)index < (unsigned)fCount);
+@@ -350,19 +422,19 @@ class SkFontMgr_Mac : public SkFontMgr {
+ public:
+     SkUniqueCFRef<CTFontCollectionRef> fFontCollection;
+     SkFontMgr_Mac(CTFontCollectionRef fontCollection)
+-        : fNames(fontCollection ? SkCopyAvailableFontFamilyNames(fontCollection)
+-                                : SkCTFontManagerCopyAvailableFontFamilyNames())
+-        , fCount(fNames ? SkToInt(CFArrayGetCount(fNames.get())) : 0)
++        : fHasCollection(fontCollection)
+         , fFontCollection(fontCollection ? (CTFontCollectionRef)CFRetain(fontCollection)
+                                          : CTFontCollectionCreateFromAvailableFonts(nullptr))
+     {}
+ 
+ protected:
+     int onCountFamilies() const override {
++        this->loadNames();
+         return fCount;
+     }
+ 
+     void onGetFamilyName(int index, SkString* familyName) const override {
++        this->loadNames();
+         if ((unsigned)index < (unsigned)fCount) {
+             SkStringFromCFString(this->getFamilyNameAt(index), familyName);
+         } else {
+@@ -371,6 +443,7 @@ protected:
+     }
+ 
+     sk_sp<SkFontStyleSet> onCreateStyleSet(int index) const override {
++        this->loadNames();
+         if ((unsigned)index >= (unsigned)fCount) {
+             return nullptr;
+         }
+@@ -382,11 +455,18 @@ protected:
+             return nullptr;
+         }
+         SkUniqueCFRef<CFStringRef> cfName = make_CFString(familyName);
+-        return CreateSet(cfName.get());
++        CFStringRef name = ios_family_name(cfName.get());
++        if (!name) {
++            return SkFontStyleSet::CreateEmpty();
++        }
++        return CreateSet(name);
+     }
+ 
+     sk_sp<SkTypeface> onMatchFamilyStyle(const char familyName[],
+                                    const SkFontStyle& style) const override {
++        if (familyName && !ios_family_name(make_CFString(familyName).get())) {
++            return nullptr;
++        }
+         SkUniqueCFRef<CTFontDescriptorRef> reqDesc = create_descriptor(familyName, style);
+         if (!reqDesc) {
+             return nullptr;
+@@ -408,6 +488,39 @@ protected:
+         int srcCount = SkUTF::ToUTF16(character, utf16);
+         return CTFontGetGlyphsForCharacters(ctFont, utf16, glyph, srcCount);
+     }
++
++#ifdef SK_BUILD_FOR_IOS
++    /** Whether a font of the font's cascade list (the fonts CoreText looks in)
++     *  has the character, by the list's own character sets, which open no font.
++     *  For a character none of them has (an emoji newer than the system,
++     *  U+FFFD) iOS 6's CTFontCreateForString opens every font of the system's
++     *  to look, and they stay mapped: 150 MB of a 32-bit process's address
++     *  space, for the LastResort font. True where there is no list to ask
++     *  (iOS 5). */
++    static bool cascade_has_character(CTFontRef ctFont, SkUnichar character) {
++        using CopyCascadeListProc = CFArrayRef (*)(CTFontRef, CFArrayRef);
++        static CopyCascadeListProc copyCascadeList = reinterpret_cast<CopyCascadeListProc>(
++                dlsym(RTLD_DEFAULT, "CTFontCopyDefaultCascadeListForLanguages"));
++        if (!copyCascadeList) {
++            return true;
++        }
++        SkUniqueCFRef<CFArrayRef> cascade(copyCascadeList(ctFont, nullptr));
++        if (!cascade) {
++            return true;
++        }
++        for (CFIndex i = 0; i < CFArrayGetCount(cascade.get()); ++i) {
++            CTFontDescriptorRef desc =
++                    (CTFontDescriptorRef)CFArrayGetValueAtIndex(cascade.get(), i);
++            SkUniqueCFRef<CFCharacterSetRef> characters((CFCharacterSetRef)
++                    CTFontDescriptorCopyAttribute(desc, kCTFontCharacterSetAttribute));
++            if (characters &&
++                CFCharacterSetIsLongCharacterMember(characters.get(), character)) {
++                return true;
++            }
++        }
++        return false;
++    }
++#endif
+     sk_sp<SkTypeface> onMatchFamilyStyleCharacter(const char familyName[],
+                                                   const SkFontStyle& style,
+                                                   const char* bcp47[], int bcp47Count,
+@@ -417,6 +530,12 @@ protected:
+             return nullptr;
+         }
+         SkUniqueCFRef<CTFontRef> familyFont(CTFontCreateWithFontDescriptor(desc.get(), 0, nullptr));
++#ifdef SK_BUILD_FOR_IOS
++        if (familyFont && !has_character(familyFont.get(), character) &&
++            !cascade_has_character(familyFont.get(), character)) {
++            return nullptr;
++        }
++#endif
+ 
+         // kCFStringEncodingUTF32 is BE unless there is a BOM.
+         // Since there is no machine endian option, explicitly state machine endian.

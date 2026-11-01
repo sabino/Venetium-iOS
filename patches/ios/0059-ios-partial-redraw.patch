@@ -1,0 +1,89 @@
+diff --git a/third_party/angle/src/libANGLE/renderer/gl/eagl/DisplayEAGL.mm b/third_party/angle/src/libANGLE/renderer/gl/eagl/DisplayEAGL.mm
+index 8749f66..c0a6cf7 100644
+--- a/third_party/angle/src/libANGLE/renderer/gl/eagl/DisplayEAGL.mm
++++ b/third_party/angle/src/libANGLE/renderer/gl/eagl/DisplayEAGL.mm
+@@ -320,6 +320,8 @@ void DisplayEAGL::generateExtensions(egl::DisplayExtensions *outExtensions) cons
+     // (Video frames of VideoToolbox's, bound to textures without a copy.)
+     outExtensions->iosurfaceClientBuffer = IOSurfaceSurfaceEAGL::IsSupported(mContext);
+     outExtensions->surfacelessContext    = true;
++    // (A window surface of a layer with retained backing.)
++    outExtensions->postSubBuffer = true;
+ 
+     // Contexts are virtualized so textures and semaphores can be shared globally
+     outExtensions->displayTextureShareGroup   = true;
+diff --git a/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.h b/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.h
+index 2e8747f..022f3f6 100644
+--- a/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.h
++++ b/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.h
+@@ -72,6 +72,11 @@ class WindowSurfaceEAGL : public SurfaceGL
+     GLuint mFramebufferID;
+     GLint mWidth;
+     GLint mHeight;
++
++    // The layer keeps its renderbuffer's contents after a present
++    // (kEAGLDrawablePropertyRetainedBacking): a frame then need draw only what
++    // changed, and is presented by eglPostSubBufferNV.
++    bool mRetainedBacking;
+ };
+ 
+ }  // namespace rx
+diff --git a/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.mm b/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.mm
+index d3d981f..0e38343 100644
+--- a/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.mm
++++ b/third_party/angle/src/libANGLE/renderer/gl/eagl/WindowSurfaceEAGL.mm
+@@ -46,7 +46,9 @@ WindowSurfaceEAGL::WindowSurfaceEAGL(const egl::SurfaceState &state,
+       mDSRenderbuffer(0),
+       mFramebufferID(0),
+       mWidth(0),
+-      mHeight(0)
++      mHeight(0),
++      mRetainedBacking([[static_cast<CAEAGLLayer *>(layer).drawableProperties
++          objectForKey:kEAGLDrawablePropertyRetainedBacking] boolValue])
+ {}
+ 
+ WindowSurfaceEAGL::~WindowSurfaceEAGL()
+@@ -163,8 +165,9 @@ egl::Error WindowSurfaceEAGL::postSubBuffer(const gl::Context *context,
+                                             EGLint width,
+                                             EGLint height)
+ {
+-    UNIMPLEMENTED();
+-    return egl::NoError();
++    // The whole renderbuffer is presented: the rest of it is the frames'
++    // before, which the layer retained.
++    return swap(context, nullptr);
+ }
+ 
+ egl::Error WindowSurfaceEAGL::querySurfacePointerANGLE(EGLint attribute, void **value)
+@@ -199,13 +202,12 @@ gl::Extents WindowSurfaceEAGL::getSize() const
+ 
+ EGLint WindowSurfaceEAGL::isPostSubBufferSupported() const
+ {
+-    return EGL_FALSE;
++    return mRetainedBacking ? EGL_TRUE : EGL_FALSE;
+ }
+ 
+ EGLint WindowSurfaceEAGL::getSwapBehavior() const
+ {
+-    // (kEAGLDrawablePropertyRetainedBacking is NO.)
+-    return EGL_BUFFER_DESTROYED;
++    return mRetainedBacking ? EGL_BUFFER_PRESERVED : EGL_BUFFER_DESTROYED;
+ }
+ 
+ egl::Error WindowSurfaceEAGL::attachToFramebuffer(const gl::Context *context,
+diff --git a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
+index 2e1d926..cc98f76 100644
+--- a/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
++++ b/ui/accelerated_widget_mac/ca_layer_frame_sink_provider.mm
+@@ -56,8 +56,11 @@ std::mutex& WidgetToSinkProviderLock() {
+ #if !BUILDFLAG(IOS_USE_BROWSER_ENGINE_KIT)
+     CAEAGLLayer* layer = static_cast<CAEAGLLayer*>(self.layer);
+     layer.opaque = YES;
++    // Retained backing: the renderbuffer keeps a frame after its present,
++    // so the next frame draws only what changed (ANGLE's EAGL window surface
++    // has eglPostSubBufferNV then, and viz its partial swap).
+     layer.drawableProperties = @{
+-      kEAGLDrawablePropertyRetainedBacking : @NO,
++      kEAGLDrawablePropertyRetainedBacking : @YES,
+       kEAGLDrawablePropertyColorFormat : kEAGLColorFormatRGBA8,
+     };
+     // (A GL layer's drawable is a point a pixel unless told otherwise.)

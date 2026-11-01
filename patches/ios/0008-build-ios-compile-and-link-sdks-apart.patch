@@ -1,0 +1,50 @@
+diff --git a/build/config/ios/BUILD.gn b/build/config/ios/BUILD.gn
+index 312e436..0b68cc4 100644
+--- a/build/config/ios/BUILD.gn
++++ b/build/config/ios/BUILD.gn
+@@ -165,6 +165,15 @@ config("runtime_library") {
+     "-sdk",
+     _sdk_root,
+   ]
++  _link_flags = common_flags
++  if (ios_link_sdk_path != "") {
++    _link_flags = []
++    _link_flags = [
++      "-isysroot",
++      ios_link_sdk_path,
++      "-Wl,-undefined,dynamic_lookup",
++    ]
++  }
+ 
+   if (target_environment == "catalyst") {
+     common_flags += [
+@@ -184,7 +193,7 @@ config("runtime_library") {
+ 
+   asmflags = common_flags
+   cflags = common_flags
+-  ldflags = common_flags
++  ldflags = _link_flags
+ }
+ 
+ config("ios_executable_flags") {
+diff --git a/build/config/ios/ios_sdk.gni b/build/config/ios/ios_sdk.gni
+index 45966c2..905ae8b 100644
+--- a/build/config/ios/ios_sdk.gni
++++ b/build/config/ios/ios_sdk.gni
+@@ -32,6 +32,16 @@ declare_args() {
+   # SDK's build number for Info.plist files; sdk_info.py finds it otherwise.
+   ios_sdk_build = ""
+ 
++  # An SDK to link against other than the one compiled against (empty: the
++  # same). Venetium for iOS compiles against a recent SDK's headers, which
++  # Chromium is written for, and links against iPhoneOS16.5.sdk's stubs:
++  # Apple's own, whose $ld$ directives place each symbol where an old iOS
++  # has it (NSObject in CoreFoundation on iOS 5, NSURLConnection in
++  # Foundation...), which regenerated stubs of later SDKs lose. What the
++  # compile SDK has and the link SDK does not (APIs of iOS 17 and later) is
++  # weak by availability and is looked up at run time.
++  ios_link_sdk_path = ""
++
+   # A directory with crt1.3.1.o, the start-up object an executable for iOS
+   # before 6 is linked with (iOS 6 and later start at LC_MAIN instead). SDKs
+   # since iOS 10's no longer have it; without it ld64 quietly raises the

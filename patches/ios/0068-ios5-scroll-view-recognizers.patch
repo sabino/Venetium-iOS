@@ -1,0 +1,34 @@
+diff --git a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+index 727ff5a..5e7cc85 100644
+--- a/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
++++ b/content/browser/renderer_host/render_widget_host_view_ios_uiview.mm
+@@ -4,6 +4,8 @@
+ 
+ #include "content/browser/renderer_host/render_widget_host_view_ios_uiview.h"
+ 
++#import <objc/runtime.h>
++
+ #include "base/apple/foundation_util.h"
+ #include "base/strings/sys_string_conversions.h"
+ #include "components/input/native_web_keyboard_event.h"
+@@ -376,7 +378,19 @@ NSString* const kDoneAccessoryImageName = @"checkmark";
+   [view addSubview:self];
+   view.scrollEnabled = NO;
+   // Remove all existing gestureRecognizers since the header might be reused.
+-  for (UIGestureRecognizer* recognizer in view.gestureRecognizers) {
++  // The scroll view keeps them: iOS 5's holds its own pan recognizer without
++  // a reference, and a page's next view (a navigation to another site) set
++  // scrollEnabled on the freed recognizer.
++  static char kRemovedRecognizers;
++  NSArray* recognizers = [view.gestureRecognizers copy];
++  if (recognizers.count) {
++    NSArray* kept = objc_getAssociatedObject(view, &kRemovedRecognizers);
++    objc_setAssociatedObject(
++        view, &kRemovedRecognizers,
++        kept ? [kept arrayByAddingObjectsFromArray:recognizers] : recognizers,
++        OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
++  for (UIGestureRecognizer* recognizer in recognizers) {
+     [view removeGestureRecognizer:recognizer];
+   }
+   [view addObserver:self

@@ -1,0 +1,179 @@
+diff --git a/components/input/web_input_event_builders_ios.mm b/components/input/web_input_event_builders_ios.mm
+index f2fc462..3f8b6a4 100644
+--- a/components/input/web_input_event_builders_ios.mm
++++ b/components/input/web_input_event_builders_ios.mm
+@@ -319,7 +319,11 @@ blink::WebTouchEvent WebTouchEventBuilder::Build(
+     UIEvent* event,
+     UIView* view,
+     const std::optional<gfx::Vector2dF>& view_offset) {
+-  blink::WebTouchEvent result(type, ModifiersFromEvent(event.modifierFlags),
++  UIKeyModifierFlags modifier_flags = 0;
++  if (@available(iOS 13.4, *)) {
++    modifier_flags = event.modifierFlags;
++  }
++  blink::WebTouchEvent result(type, ModifiersFromEvent(modifier_flags),
+                               ui::EventTimeStampFromSeconds([event timestamp]));
+   // TODO(dtapuska): Enable
+   //   ui::ComputeEventLatencyOS(event);
+diff --git a/components/viz/common/frame_sinks/external_begin_frame_source_ios.mm b/components/viz/common/frame_sinks/external_begin_frame_source_ios.mm
+index 9f2654a..8d731c1 100644
+--- a/components/viz/common/frame_sinks/external_begin_frame_source_ios.mm
++++ b/components/viz/common/frame_sinks/external_begin_frame_source_ios.mm
+@@ -8,6 +8,7 @@
+ #import <QuartzCore/QuartzCore.h>
+ 
+ #include <algorithm>
++#include <cmath>
+ 
+ #include "base/apple/mach_logging.h"
+ #include "base/logging.h"
+@@ -149,10 +150,11 @@ uint64_t GetMachTimeFromSeconds(CFTimeInterval seconds) {
+                                          .preferred = _preferredRefreshRate}];
+     } else if (@available(iOS 10, *)) {
+       [_displayLink setPreferredFramesPerSecond:_preferredRefreshRate];
++    } else {
++      // iOS 3 to 9: every how many of the screen's 60 frames to fire.
++      _displayLink.frameInterval = std::max<NSInteger>(
++          1, std::lround(60 / _preferredRefreshRate));
+     }
+-
+-    // _displayLink.frameInterval is used on iOS 3-10. However, these are pretty
+-    // old iOS versions, which we are not targeting.
+   }
+ }
+ 
+@@ -170,8 +172,15 @@ uint64_t GetMachTimeFromSeconds(CFTimeInterval seconds) {
+                    GetMachTimeFromSeconds(displayLink.timestamp)));
+ 
+   // Get the next vsync time.
++  CFTimeInterval target_timestamp;
++  if (@available(iOS 10, *)) {
++    target_timestamp = displayLink.targetTimestamp;
++  } else {
++    target_timestamp = displayLink.timestamp +
++                       displayLink.duration * displayLink.frameInterval;
++  }
+   const base::TimeTicks next_vsync_time = base::TimeTicks::FromMachAbsoluteTime(
+-      GetMachTimeFromSeconds(displayLink.targetTimestamp));
++      GetMachTimeFromSeconds(target_timestamp));
+ 
+   // An error happened. Skip.
+   if (vsync_time.is_null() || next_vsync_time.is_null()) {
+diff --git a/content/browser/date_time_chooser/ios/date_time_chooser_coordinator.mm b/content/browser/date_time_chooser/ios/date_time_chooser_coordinator.mm
+index 528fd72..e54b658 100644
+--- a/content/browser/date_time_chooser/ios/date_time_chooser_coordinator.mm
++++ b/content/browser/date_time_chooser/ios/date_time_chooser_coordinator.mm
+@@ -32,15 +32,25 @@
+       initWithConfigs:std::move(configs)];
+   _dateTimeChooserController.delegate = _dateTimeChooserMediator;
+   _dateTimeChooserController.view.backgroundColor = [UIColor whiteColor];
+-  _dateTimeChooserController.modalInPresentation = true;
+-  _dateTimeChooserController.modalPresentationStyle =
+-      UIModalPresentationPopover;
+-  _dateTimeChooserController.popoverPresentationController.delegate =
+-      _dateTimeChooserController;
+-  _dateTimeChooserController.popoverPresentationController.sourceView =
+-      baseViewController.view;
+-  _dateTimeChooserController.popoverPresentationController.sourceRect =
+-      baseViewController.view.bounds;
++  if (@available(iOS 13, *)) {
++    _dateTimeChooserController.modalInPresentation = true;
++  }
++  if ([_dateTimeChooserController
++          respondsToSelector:@selector(popoverPresentationController)]) {
++    _dateTimeChooserController.modalPresentationStyle =
++        UIModalPresentationPopover;
++    _dateTimeChooserController.popoverPresentationController.delegate =
++        _dateTimeChooserController;
++    _dateTimeChooserController.popoverPresentationController.sourceView =
++        baseViewController.view;
++    _dateTimeChooserController.popoverPresentationController.sourceRect =
++        baseViewController.view.bounds;
++  } else if ([UIDevice currentDevice].userInterfaceIdiom ==
++             UIUserInterfaceIdiomPad) {
++    // iOS 5 to 7: a form sheet on an iPad, the whole screen on an iPhone.
++    _dateTimeChooserController.modalPresentationStyle =
++        UIModalPresentationFormSheet;
++  }
+ 
+   [baseViewController presentViewController:_dateTimeChooserController
+                                    animated:true
+diff --git a/content/browser/date_time_chooser/ios/date_time_chooser_view_controller.mm b/content/browser/date_time_chooser/ios/date_time_chooser_view_controller.mm
+index 8321d8b..67071bf 100644
+--- a/content/browser/date_time_chooser/ios/date_time_chooser_view_controller.mm
++++ b/content/browser/date_time_chooser/ios/date_time_chooser_view_controller.mm
+@@ -19,6 +19,10 @@ const CGFloat kToolBarHeight = 44;
+ @property(nonatomic, assign) NSInteger initTime;
+ // Updated with the selected date in the date picker
+ @property(nonatomic, strong) NSDate* selectedDate;
++// Before iOS 9 (no UIStackView): the picker and the toolbar, laid out by
++// frames.
++@property(nonatomic, strong) UIDatePicker* legacyPicker;
++@property(nonatomic, strong) UIToolbar* legacyToolbar;
+ @end
+ 
+ @implementation DateTimeChooserViewController
+@@ -59,7 +63,11 @@ const CGFloat kToolBarHeight = 44;
+       break;
+     case ui::TextInputType::TEXT_INPUT_TYPE_MONTH:
+       initValue = GetDateFromNumberOfMonths(self.initTime);
+-      mode = UIDatePickerModeYearAndMonth;
++      if (@available(iOS 17.4, *)) {
++        mode = UIDatePickerModeYearAndMonth;
++      } else {
++        mode = UIDatePickerModeDate;
++      }
+       style = UIDatePickerStyleWheels;
+       break;
+     case ui::TextInputType::TEXT_INPUT_TYPE_WEEK:
+@@ -76,7 +84,9 @@ const CGFloat kToolBarHeight = 44;
+ 
+   datePicker.timeZone = [NSTimeZone timeZoneWithAbbreviation:@"UTC"];
+   datePicker.datePickerMode = mode;
+-  datePicker.preferredDatePickerStyle = style;
++  if (@available(iOS 13.4, *)) {
++    datePicker.preferredDatePickerStyle = style;
++  }
+ 
+   [datePicker setDate:initValue animated:FALSE];
+   [datePicker addTarget:self
+@@ -142,6 +152,16 @@ const CGFloat kToolBarHeight = 44;
+   // Add the UIBarButtonItem to the UIToolbar
+   [toolbar setItems:@[ cancelButton, flexibleSpace, doneButton ]];
+ 
++  if (!NSClassFromString(@"UIStackView")) {
++    [self.legacyPicker removeFromSuperview];
++    [self.legacyToolbar removeFromSuperview];
++    self.legacyPicker = datePicker;
++    self.legacyToolbar = toolbar;
++    [self.view addSubview:datePicker];
++    [self.view addSubview:toolbar];
++    return;
++  }
++
+   // Vertical stack view that holds UIDatePicker and buttons.
+   UIStackView* verticalStack =
+       [[UIStackView alloc] initWithArrangedSubviews:@[ datePicker, toolbar ]];
+@@ -159,4 +179,22 @@ const CGFloat kToolBarHeight = 44;
+                                       CGRectGetHeight(toolbar.bounds))];
+ }
+ 
++- (void)viewDidLayoutSubviews {
++  [super viewDidLayoutSubviews];
++  if (!self.legacyPicker) {
++    return;
++  }
++  // Under the status bar, on the whole screen of iOS 7.
++  CGFloat top = 0;
++  if ([self respondsToSelector:@selector(topLayoutGuide)]) {
++    top = self.topLayoutGuide.length;
++  }
++  CGFloat width = CGRectGetWidth(self.view.bounds);
++  self.legacyPicker.frame =
++      CGRectMake(0, top, width, CGRectGetHeight(self.legacyPicker.frame));
++  self.legacyToolbar.frame =
++      CGRectMake(0, CGRectGetMaxY(self.legacyPicker.frame), width,
++                 kToolBarHeight);
++}
++
+ @end

@@ -1,0 +1,132 @@
+diff --git a/components/viz/service/display/overlay_processor_interface.cc b/components/viz/service/display/overlay_processor_interface.cc
+index e75f65d..aba67e4 100644
+--- a/components/viz/service/display/overlay_processor_interface.cc
++++ b/components/viz/service/display/overlay_processor_interface.cc
+@@ -113,7 +113,12 @@ OverlayProcessorInterface::CreateOverlayProcessor(
+     return std::make_unique<OverlayProcessorStub>();
+ 
+ #if BUILDFLAG(IS_APPLE)
+-  DCHECK(capabilities.supports_surfaceless);
++  // CALayer overlays are of a surfaceless output's (IOSurfaces in layers).
++  // ANGLE on iOS' OpenGL ES draws into the view's own layer instead
++  // (gpu::ImageTransportSurface::CreateNativeGLSurface): no overlays.
++  if (!capabilities.supports_surfaceless) {
++    return std::make_unique<OverlayProcessorStub>();
++  }
+   return std::make_unique<OverlayProcessorMac>();
+ #elif BUILDFLAG(IS_WIN)
+   if (capabilities.dc_support_level == OutputSurface::DCSupportLevel::kNone) {
+diff --git a/gpu/ipc/service/image_transport_surface_ios.mm b/gpu/ipc/service/image_transport_surface_ios.mm
+index 7791d32..a11f635 100644
+--- a/gpu/ipc/service/image_transport_surface_ios.mm
++++ b/gpu/ipc/service/image_transport_surface_ios.mm
+@@ -4,13 +4,29 @@
+ 
+ #include "gpu/ipc/service/image_transport_surface.h"
+ 
++#include "base/logging.h"
+ #include "gpu/ipc/service/image_transport_surface_overlay_mac.h"
++#include "ui/accelerated_widget_mac/ca_layer_frame_sink_provider.h"
++#include "ui/gl/gl_implementation.h"
+ #include "ui/gl/gl_surface.h"
++#include "ui/gl/gl_surface_egl.h"
+ #include "ui/gl/gl_surface_stub.h"
+ #include "ui/gl/init/gl_factory.h"
+ 
+ namespace gpu {
+ 
++namespace {
++
++// ANGLE on the device's OpenGL ES (the devices without Metal) draws the
++// frames into the view's CAEAGLLayer itself, as a window surface: its GL back
++// end has no IOSurfaces to give the overlay presenter.
++bool IsANGLEOnOpenGLES() {
++  return gl::GetGLImplementation() == gl::kGLImplementationEGLANGLE &&
++         gl::GetANGLEImplementation() == gl::ANGLEImplementation::kOpenGLES;
++}
++
++}  // namespace
++
+ // static
+ scoped_refptr<gl::Presenter> ImageTransportSurface::CreatePresenter(
+     scoped_refptr<SharedContextState> context_state,
+@@ -18,6 +34,9 @@ scoped_refptr<gl::Presenter> ImageTransportSurface::CreatePresenter(
+     const GpuFeatureInfo& gpu_feature_info,
+     SurfaceHandle surface_handle) {
+   DCHECK_NE(surface_handle, kNullSurfaceHandle);
++  if (IsANGLEOnOpenGLES()) {
++    return nullptr;
++  }
+   if (gl::GetGLImplementation() == gl::kGLImplementationEGLGLES2 ||
+       gl::GetGLImplementation() == gl::kGLImplementationEGLANGLE) {
+     return base::MakeRefCounted<ImageTransportSurfaceOverlayMacEGL>(
+@@ -39,6 +58,22 @@ scoped_refptr<gl::GLSurface> ImageTransportSurface::CreateNativeGLSurface(
+     return base::WrapRefCounted<gl::GLSurface>(new gl::GLSurfaceStub);
+   }
+ 
++  if (IsANGLEOnOpenGLES()) {
++    CALayer* layer = [CALayerFrameSinkProvider layerForHandle:surface_handle];
++    if (!layer) {
++      LOG(ERROR) << "No layer for the surface handle " << surface_handle;
++      return nullptr;
++    }
++    // (ANGLE's surface keeps the layer.)
++    auto surface = base::MakeRefCounted<gl::NativeViewGLSurfaceEGL>(
++        display->GetAs<gl::GLDisplayEGL>(), (__bridge void*)layer,
++        /*vsync_provider=*/nullptr);
++    if (!surface->Initialize(format)) {
++      return nullptr;
++    }
++    return surface;
++  }
++
+   return nullptr;
+ }
+ 
+diff --git a/ui/gl/init/gl_factory_ios.mm b/ui/gl/init/gl_factory_ios.mm
+index 1530101..0162035 100644
+--- a/ui/gl/init/gl_factory_ios.mm
++++ b/ui/gl/init/gl_factory_ios.mm
+@@ -5,6 +5,7 @@
+ #include "ui/gl/init/gl_factory.h"
+ 
+ #import <UIKit/UIKit.h>
++#include <dlfcn.h>
+ 
+ #include "base/trace_event/trace_event.h"
+ #include "ui/gl/gl_context_egl.h"
+@@ -14,8 +15,34 @@
+ 
+ namespace gl::init {
+ 
++namespace {
++
++// Whether this device has Metal: none before iOS 8, nor on the 32-bit
++// devices after.
++bool HasMetal() {
++  static const bool has_metal = [] {
++    // (Metal is weakly linked: a system without it has no such function.
++    // The device it makes is a retained one.)
++    using CreateDeviceFunction = CFTypeRef (*)();
++    auto create_device = reinterpret_cast<CreateDeviceFunction>(
++        dlsym(RTLD_DEFAULT, "MTLCreateSystemDefaultDevice"));
++    CFTypeRef device = create_device ? create_device() : nullptr;
++    if (device) {
++      CFRelease(device);
++    }
++    return device != nullptr;
++  }();
++  return has_metal;
++}
++
++}  // namespace
++
+ std::vector<GLImplementationParts> GetAllowedGLImplementations() {
+   std::vector<GLImplementationParts> impls;
++  // Without Metal, ANGLE on the device's OpenGL ES (its EAGL back end).
++  if (!HasMetal()) {
++    impls.emplace_back(gl::ANGLEImplementation::kOpenGLES);
++  }
+   impls.emplace_back(gl::ANGLEImplementation::kMetal);
+   return impls;
+ }

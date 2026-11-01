@@ -1,0 +1,14 @@
+diff --git a/v8/src/base/platform/platform-darwin.cc b/v8/src/base/platform/platform-darwin.cc
+index 41fc5ec..59c8707 100644
+--- a/v8/src/base/platform/platform-darwin.cc
++++ b/v8/src/base/platform/platform-darwin.cc
+@@ -87,7 +87,8 @@ std::vector<OS::SharedLibraryAddress> OS::GetSharedLibraryAddresses() {
+     const mach_header* header = _dyld_get_image_header(i);
+     if (header == nullptr) continue;
+     unsigned long size;
+-#if V8_HOST_ARCH_I32
++#if V8_HOST_ARCH_32_BIT
++    // 32-bit images (x86, and ARM: iOS on armv7) have a 32-bit header.
+     uint8_t* code_ptr = getsectiondata(header, SEG_TEXT, SECT_TEXT, &size);
+ #else
+     const mach_header_64* header64 =

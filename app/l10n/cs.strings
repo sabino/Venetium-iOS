@@ -1,0 +1,419 @@
+/* Venetium for iOS: Čeština (cs). The keys are app/l10n/en.strings' English;
+   the values, the translation. */
+
+/* vi_error_page.mm */
+"%@ didn’t send any data." = "Web %@ neodeslal žádná data.";
+
+/* vi_error_page.mm */
+"%@ is currently unable to handle this request." = "Web %@ momentálně nemůže zpracovat tento požadavek.";
+
+/* vi_error_page.mm */
+"%@ redirected you too many times." = "Web %@ vás přesměroval příliš mnohokrát.";
+
+/* vi_error_page.mm */
+"%@ refused to connect." = "Web %@ odmítl připojení.";
+
+/* vi_browser.mm */
+"%@ search" = "Vyhledávání %@";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response, or uses a protocol Venetium does not." = "Web %@ odeslal neplatnou odpověď nebo používá protokol, který Venetium nepodporuje.";
+
+/* vi_error_page.mm */
+"%@ sent an invalid response." = "Web %@ odeslal neplatnou odpověď.";
+
+/* vi_error_page.mm */
+"%@ took too long to respond." = "Web %@ příliš dlouho neodpovídal.";
+
+/* vi_settings.mm */
+"About" = "O aplikaci";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"About Venetium" = "O aplikaci Venetium";
+
+/* vi_settings.mm */
+"Address bar at the bottom" = "Adresní řádek dole";
+
+/* vi_browser.mm */
+"Ads allowed on this site" = "Reklamy na tomto webu povoleny";
+
+/* vi_settings.mm */
+"Ads and trackers are blocked with EasyList and EasyPrivacy, on every site unless the menu's “Block ads” is off for it. Blocked since Venetium started: %d." = "Reklamy a sledovací prvky se blokují pomocí EasyList a EasyPrivacy na každém webu, pokud pro něj v nabídce není vypnuto „Blokovat reklamy“. Zablokováno od spuštění Venetium: %d.";
+
+/* vi_browser.mm */
+"Ads blocked on this site" = "Reklamy na tomto webu blokovány";
+
+/* vi_error_page.mm */
+"Advanced" = "Rozšířená nastavení";
+
+/* vi_settings.mm */
+"Also the recent tabs" = "Také nedávné karty";
+
+/* vi_error_page.mm */
+"Always trust %@ and all of its subdomains" = "Vždy důvěřovat webu %@ a všem jeho subdoménám";
+
+/* vi_settings.mm */
+"Appearance" = "Vzhled";
+
+/* vi_error_page.mm */
+"Attackers might be trying to steal your information from %@ (for example, passwords, messages or credit cards)." = "Útočníci se možná snaží z webu %@ odcizit vaše údaje (například hesla, zprávy nebo údaje platebních karet).";
+
+/* vi_settings.mm */
+"Automatic" = "Automaticky";
+
+/* vi_error_page.mm */
+"Back to safety" = "Zpět do bezpečí";
+
+/* vi_settings.mm */
+"Basics" = "Základní";
+
+/* vi_settings.mm */
+"Black theme" = "Černý motiv";
+
+/* vi_browser_menu.mm */
+"Block ads" = "Blokovat reklamy";
+
+/* vi_settings.mm */
+"Block ads and trackers" = "Blokovat reklamy a sledování";
+
+/* vi_settings.mm */
+"Block pop-ups" = "Blokovat vyskakovací okna";
+
+/* vi_browser.mm */
+"Bookmark removed" = "Záložka odstraněna";
+
+/* vi_browser.mm */
+"Bookmarked" = "Přidáno do záložek";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Bookmarks" = "Záložky";
+
+/* vi_settings.mm */
+"Browsing data cleared" = "Údaje o prohlížení vymazány";
+
+/* vi_settings.mm */
+"Browsing history" = "Historie prohlížení";
+
+/* vi_settings.mm */
+"Cached images and files" = "Obrázky a soubory v mezipaměti";
+
+/* vi_browser_lists.mm, vi_settings.mm, vi_web_contents_view_delegate.mm */
+"Cancel" = "Zrušit";
+
+/* vi_settings.mm */
+"Certificate exceptions" = "Výjimky certifikátů";
+
+/* vi_error_page.mm */
+"Checking the connection (Wi-Fi, a VPN)" = "Zkontrolovat připojení (Wi-Fi, VPN)";
+
+/* vi_error_page.mm */
+"Checking the proxy, the firewall and the DNS" = "Zkontrolovat proxy server, firewall a DNS";
+
+/* vi_browser_lists.mm */
+"Clear" = "Vymazat";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Clear browsing data" = "Vymazat údaje o prohlížení";
+
+/* vi_settings.mm */
+"Clear data" = "Vymazat data";
+
+/* vi_browser_lists.mm */
+"Clear history" = "Vymazat historii";
+
+/* vi_browser_lists.mm */
+"Clear the history?" = "Vymazat historii?";
+
+/* vi_browser_lists.mm */
+"Clear the list of recent tabs?" = "Vymazat seznam nedávných karet?";
+
+/* vi_tab_grid.mm */
+"Close all" = "Zavřít vše";
+
+/* vi_settings.mm */
+"Cookies and site data" = "Soubory cookie a data webů";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy" = "Kopírovat";
+
+/* vi_web_contents_view_delegate.mm */
+"Copy link" = "Kopírovat odkaz";
+
+/* vi_browser_lists.mm, vi_settings.mm */
+"Delete" = "Smazat";
+
+/* vi_browser_menu.mm */
+"Desktop site" = "Verze pro počítač";
+
+/* vi_settings.mm */
+"Desktop site by default" = "Standardně verze pro počítač";
+
+/* vi_settings.mm */
+"Donate (within the CIS for now)" = "Přispět (zatím jen v rámci SNS)";
+
+/* vi_browser_lists.mm, vi_tab_grid.mm */
+"Done" = "Hotovo";
+
+/* vi_settings.mm */
+"Engine" = "Jádro";
+
+/* vi_settings.mm */
+"Engine switches" = "Přepínače jádra";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"Find in page" = "Najít na stránce";
+
+/* vi_browser.mm */
+"Go to address" = "Přejít na adresu";
+
+/* vi_settings.mm */
+"Hardware graphics" = "Hardwarová grafika";
+
+/* vi_settings.mm */
+"Hide the toolbar when scrolling" = "Skrývat lištu při posouvání";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"History" = "Historie";
+
+/* vi_settings.mm */
+"Home page" = "Domovská stránka";
+
+/* vi_settings.mm */
+"How large pages are drawn: their text, pictures and layout." = "Jak velké se stránky zobrazují: jejich text, obrázky a rozvržení.";
+
+/* vi_error_page.mm */
+"HTTP ERROR %@" = "CHYBA HTTP %@";
+
+/* vi_error_page.mm */
+"If the problem continues, contact the site owner." = "Pokud problém přetrvá, kontaktujte vlastníka webu.";
+
+/* vi_settings.mm */
+"Images" = "Obrázky";
+
+/* vi_error_page.mm */
+"It may have been moved, edited or deleted." = "Soubor mohl být přesunut, upraven nebo smazán.";
+
+/* vi_settings.mm */
+"JavaScript" = "JavaScript";
+
+/* vi_settings.mm */
+"JavaScript JIT" = "JavaScript JIT";
+
+/* vi_settings.mm */
+"Language" = "Jazyk";
+
+/* vi_browser.mm */
+"Link copied" = "Odkaz zkopírován";
+
+/* vi_settings.mm */
+"Log" = "Protokol";
+
+/* vi_settings.mm */
+"Log copied" = "Protokol zkopírován";
+
+/* vi_browser.mm, vi_browser_menu.mm */
+"New tab" = "Nová karta";
+
+/* vi_settings.mm */
+"New tab page" = "Stránka Nová karta";
+
+/* vi_browser_lists.mm */
+"No bookmarks yet" = "Zatím žádné záložky";
+
+/* vi_error_page.mm */
+"No internet" = "Bez připojení k internetu";
+
+/* vi_browser_lists.mm */
+"No pages visited yet" = "Zatím žádné navštívené stránky";
+
+/* vi_browser_lists.mm */
+"No tabs closed lately" = "Žádné nedávno zavřené karty";
+
+/* vi_error_page.mm */
+"No webpage was found for the web address: %@" = "Pro webovou adresu nebyla nalezena žádná webová stránka: %@";
+
+/* vi_settings.mm */
+"None. A certificate error's page adds one: Advanced, then “Always trust”." = "Žádné. Výjimku přidá stránka chyby certifikátu: „Rozšířená nastavení“, pak „Vždy důvěřovat“.";
+
+/* vi_settings.mm */
+"One switch a line, as --enable-features=Name. Venetium reads them when it starts again." = "Jeden přepínač na řádek, například --enable-features=Název. Venetium je načte při příštím spuštění.";
+
+/* vi_web_contents_view_delegate.mm */
+"Open" = "Otevřít";
+
+/* vi_web_contents_view_delegate.mm */
+"Open in new tab" = "Otevřít v nové kartě";
+
+/* vi_browser.mm */
+"Opened in a new tab" = "Otevřeno v nové kartě";
+
+/* vi_settings.mm */
+"Page zoom" = "Přiblížení stránky";
+
+/* vi_settings.mm */
+"Pages load slower the next time" = "Stránky se příště načtou pomaleji";
+
+/* vi_site_settings.mm */
+"Pop-up blocked" = "Vyskakovací okno zablokováno";
+
+/* vi_settings.mm */
+"Ported to iOS by Computershik" = "Na iOS portoval Computershik";
+
+/* vi_settings.mm */
+"Porting, building and debugging on the device. Outside the CIS and would like to help? Send a message to the Telegram channel." = "Portování, sestavování a ladění na zařízení. Jste mimo SNS a chcete pomoci? Pošlete zprávu do kanálu Telegram.";
+
+/* vi_settings.mm */
+"Privacy" = "Soukromí";
+
+/* vi_error_page.mm */
+"Proceed to %@ (unsafe), until Venetium starts again" = "Pokračovat na web %@ (nebezpečné), dokud se Venetium znovu nespustí";
+
+/* vi_settings.mm */
+"Profile on 4pda" = "Profil na 4pda";
+
+/* vi_browser_lists.mm, vi_browser_menu.mm */
+"Recent tabs" = "Nedávné karty";
+
+/* vi_error_page.mm */
+"Reload" = "Načíst znovu";
+
+/* vi_settings.mm */
+"Save" = "Uložit";
+
+/* vi_settings.mm */
+"Search engine" = "Vyhledávač";
+
+/* vi_browser.mm */
+"Search or type web address" = "Vyhledejte nebo zadejte adresu";
+
+/* vi_browser_menu.mm, vi_settings.mm */
+"Settings" = "Nastavení";
+
+/* vi_settings.mm */
+"Share" = "Sdílet";
+
+/* vi_settings.mm */
+"Signs you out of most sites" = "Odhlásí vás z většiny webů";
+
+/* vi_settings.mm */
+"Site settings" = "Nastavení webů";
+
+/* vi_tab_grid.mm */
+"Tabs: %lu" = "Karty: %lu";
+
+/* vi_settings.mm */
+"Telegram channel @cmplog" = "Kanál Telegram @cmplog";
+
+/* vi_settings.mm */
+"Thanks" = "Poděkování";
+
+/* vi_error_page.mm */
+"The connection to %@ was interrupted." = "Připojení k webu %@ bylo přerušeno.";
+
+/* vi_error_page.mm */
+"The connection was reset." = "Připojení bylo resetováno.";
+
+/* vi_error_page.mm */
+"The device is not connected to the internet." = "Zařízení není připojeno k internetu.";
+
+/* vi_error_page.mm */
+"The device's clock may be wrong: it says %@." = "Hodiny zařízení možná nejdou správně: ukazují %@.";
+
+/* vi_settings.mm */
+"The engine's version is Chromium's; the port's is Venetium's own." = "Verze jádra je verzí Chromium; verze portu je vlastní verzí Venetium.";
+
+/* vi_settings.mm */
+"The Home button opens it." = "Otevírá ji tlačítko Domů.";
+
+/* vi_error_page.mm */
+"The page at %@ could not be loaded." = "Stránku na adrese %@ nelze načíst.";
+
+/* vi_error_page.mm */
+"The server IP address of %@ could not be found." = "IP adresu serveru webu %@ nelze najít.";
+
+/* vi_settings.mm */
+"The system's language, if Venetium has it." = "Jazyk systému, pokud jej Venetium podporuje.";
+
+/* vi_settings.mm */
+"Their certificate errors are not shown: the site and all of its subdomains. Swipe one to remove it." = "Chyby certifikátů těchto webů a všech jejich subdomén se nezobrazují. Přejetím po položce ji odstraníte.";
+
+/* vi_settings.mm */
+"These take effect when Venetium starts again." = "Tato nastavení se projeví po dalším spuštění Venetium.";
+
+/* vi_error_page.mm */
+"This may be caused by a misconfiguration or by an attacker intercepting your connection." = "Příčinou může být chybná konfigurace nebo útočník, který zachycuje vaše připojení.";
+
+/* vi_settings.mm */
+"This page" = "Tato stránka";
+
+/* vi_error_page.mm */
+"This page can’t be found" = "Tuto stránku nelze najít";
+
+/* vi_error_page.mm */
+"This page has been blocked" = "Tato stránka byla zablokována";
+
+/* vi_error_page.mm */
+"This page isn’t working" = "Tato stránka nefunguje";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has been revoked." = "Tento server nemohl prokázat, že se jedná o doménu %@: jeho bezpečnostní certifikát byl zrušen.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has errors." = "Tento server nemohl prokázat, že se jedná o doménu %@: jeho bezpečnostní certifikát obsahuje chyby.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate has expired or is not valid yet." = "Tento server nemohl prokázat, že se jedná o doménu %@: platnost jeho bezpečnostního certifikátu vypršela nebo ještě nezačala.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is from another domain." = "Tento server nemohl prokázat, že se jedná o doménu %@: jeho bezpečnostní certifikát pochází z jiné domény.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is not trusted by this device. An older iOS may not know the authority that signed it." = "Tento server nemohl prokázat, že se jedná o doménu %@: toto zařízení jeho bezpečnostnímu certifikátu nedůvěřuje. Starší iOS nemusí znát autoritu, která jej podepsala.";
+
+/* vi_error_page.mm */
+"This server could not prove that it is %@: its security certificate is signed with a weak algorithm." = "Tento server nemohl prokázat, že se jedná o doménu %@: jeho bezpečnostní certifikát je podepsán slabým algoritmem.";
+
+/* vi_error_page.mm */
+"This site can’t be reached" = "Tento web není dostupný";
+
+/* vi_error_page.mm */
+"This site can’t provide a secure connection" = "Tento web nemůže poskytnout zabezpečené připojení";
+
+/* vi_error_page.mm */
+"Try clearing its cookies: the menu, “Clear browsing data”." = "Zkuste vymazat soubory cookie webu: v nabídce „Vymazat údaje o prohlížení“.";
+
+/* vi_error_page.mm */
+"Try:" = "Zkuste:";
+
+/* vi_settings.mm */
+"Venetium for Windows 10 Mobile on GitHub" = "Venetium pro Windows 10 Mobile na GitHubu";
+
+/* vi_settings.mm */
+"Venetium is Chromium 150 for Windows 10 on 32-bit ARM (Surface RT, Surface 2): the whole ARM32 port of the engine is hamed7ir's work. Venetium for Windows 10 Mobile is built on it, at hamed7ir's request, and Venetium for iOS carries its name and its interface." = "Venetium je Chromium 150 pro Windows 10 na 32bitovém ARM (Surface RT, Surface 2): celý port jádra na ARM32 je dílem hamed7ir. Venetium pro Windows 10 Mobile na něm stojí, na přání hamed7ir, a Venetium pro iOS nese jeho jméno a jeho rozhraní.";
+
+/* vi_settings.mm */
+"Venetium is Chromium — the engine of Chrome — running on iOS 5 and later." = "Venetium je Chromium – jádro Chrome – běžící na iOS 5 a novějších.";
+
+/* vi_settings.mm */
+"Venetium on GitHub" = "Venetium na GitHubu";
+
+/* vi_settings.mm */
+"Venetium's words, and the language websites are asked for." = "Jazyk Venetium a jazyk, který se požaduje od webů.";
+
+/* vi_error_page.mm */
+"Venetium’s ad blocker blocked %@. The menu’s “Block ads” turns it off for a site." = "Blokátor reklam aplikace Venetium zablokoval %@. Položka „Blokovat reklamy“ v nabídce jej pro daný web vypne.";
+
+/* vi_settings.mm */
+"Version" = "Verze";
+
+/* vi_settings.mm */
+"Web address" = "Webová adresa";
+
+/* vi_error_page.mm */
+"Your connection is not private" = "Vaše připojení není soukromé";
+
+/* vi_error_page.mm */
+"Your connection was interrupted" = "Připojení bylo přerušeno";
+
+/* vi_error_page.mm */
+"Your file couldn’t be accessed" = "K souboru nelze získat přístup";

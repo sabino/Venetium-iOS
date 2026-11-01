@@ -1,0 +1,36 @@
+diff --git a/build/gn_logs.gni b/build/gn_logs.gni
+index 166e084..f4b7236 100644
+--- a/build/gn_logs.gni
++++ b/build/gn_logs.gni
+@@ -25,11 +25,15 @@ if (target_os == "android") {
+ 
+ if (target_os == "ios") {
+   import("//build/config/ios/ios_sdk.gni")
+-  import("//build/config/mac/mac_sdk.gni")
+   build_gn_logs += [ "### ios_sdk.gni ###" ] + ios_sdk_logs
+   build_gn_logs += [ "" ]
+-  build_gn_logs += [ "### mac_sdk.gni ###" ] + mac_sdk_logs
+-  build_gn_logs += [ "" ]
++
++  # (No macOS SDK on a Linux host, which builds iOS with an SDK of its own.)
++  if (host_os == "mac") {
++    import("//build/config/mac/mac_sdk.gni")
++    build_gn_logs += [ "### mac_sdk.gni ###" ] + mac_sdk_logs
++    build_gn_logs += [ "" ]
++  }
+ }
+ 
+ if (target_os == "mac") {
+diff --git a/third_party/blink/renderer/build/scripts/scripts.gni b/third_party/blink/renderer/build/scripts/scripts.gni
+index 61001cd..a4273cc 100644
+--- a/third_party/blink/renderer/build/scripts/scripts.gni
++++ b/third_party/blink/renderer/build/scripts/scripts.gni
+@@ -86,7 +86,7 @@ make_trie_helpers_files =
+ if (host_os == "win") {
+   # TODO: crbug.com/431264806 - Switch to CIPD package.
+   gperf_exe = "//third_party/gperf/bin/gperf.exe"
+-} else if (is_ios) {
++} else if (is_ios && host_os == "mac") {
+   # $ios_toolchains_path is a source absolute path under $root_build_dir.
+   # GN complains since there is no target that generates it.
+   # This is a workaround to get a system absolute path for the SDK binary dir.

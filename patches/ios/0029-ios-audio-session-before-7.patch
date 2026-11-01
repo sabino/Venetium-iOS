@@ -1,0 +1,182 @@
+diff --git a/media/audio/ios/audio_session_manager_ios.mm b/media/audio/ios/audio_session_manager_ios.mm
+index 4d41716..8b93bae 100644
+--- a/media/audio/ios/audio_session_manager_ios.mm
++++ b/media/audio/ios/audio_session_manager_ios.mm
+@@ -17,6 +17,26 @@ namespace media {
+ // https://source.chromium.org/chromium/chromium/src/+/main:third_party/webrtc/sdk/objc/components/audio/RTCAudioSessionConfiguration.m
+ const int kRTCAudioSessionPreferredNumberOfChannels = 1;
+ 
++namespace {
++
++// AVAudioSession's routes and ports came in iOS 6, the choice of input in
++// iOS 7, its category options in 6 and their mode in 10. iOS 5 has its
++// "current hardware" properties (gone from the SDK's headers since, asked
++// for by name).
++bool HasRoutes() {
++  return [AVAudioSession instancesRespondToSelector:@selector(currentRoute)];
++}
++
++bool HasInputChoice() {
++  return [AVAudioSession instancesRespondToSelector:@selector(availableInputs)];
++}
++
++double LegacyProperty(AVAudioSession* session, NSString* name) {
++  return [[session valueForKey:name] doubleValue];
++}
++
++}  // namespace
++
+ // static
+ AudioSessionManagerIOS& AudioSessionManagerIOS::GetInstance() {
+   static base::NoDestructor<AudioSessionManagerIOS> instance;
+@@ -44,15 +64,31 @@ AudioSessionManagerIOS::AudioSessionManagerIOS() {
+   category = AVAudioSessionCategoryPlayback;
+ #endif
+ 
+-  [audio_session setCategory:category
+-                        mode:AVAudioSessionModeDefault
+-                     options:options
+-                       error:&error];
++  if (@available(iOS 10, *)) {
++    [audio_session setCategory:category
++                          mode:AVAudioSessionModeDefault
++                       options:options
++                         error:&error];
++  } else if ([audio_session
++                 respondsToSelector:@selector(setCategory:withOptions:error:)]) {
++    [audio_session
++        setCategory:category
++        withOptions:options & ~AVAudioSessionCategoryOptionAllowBluetoothA2DP
++              error:&error];
++  } else {
++    [audio_session setCategory:category error:&error];
++  }
+   if (error) {
+     NSLog(@"Failed to set audio session category with error: %@.",
+           error.localizedDescription);
+   }
+ 
++  if (!HasInputChoice()) {
++    // iOS 5 and 6: no ports to choose, nor channels to prefer.
++    [audio_session setActive:YES error:nil];
++    return;
++  }
++
+   // Find the desired input port
+   NSArray* inputs = [audio_session availableInputs];
+   AVAudioSessionPortDescription* builtInMic = nil;
+@@ -137,6 +173,9 @@ void AudioSessionManagerIOS::SetActive(bool active) {
+ 
+ bool AudioSessionManagerIOS::HasAudioHardware(bool is_input) {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (!HasRoutes()) {
++    return !is_input || LegacyProperty(audio_session, @"inputIsAvailable");
++  }
+   AVAudioSessionRouteDescription* route = [audio_session currentRoute];
+   if (is_input) {
+     // Search for an audio input hardware.
+@@ -161,6 +200,9 @@ void AudioSessionManagerIOS::GetAudioDeviceInfo(
+ 
+ std::string AudioSessionManagerIOS::GetDefaultOutputDeviceID() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (!HasRoutes()) {
++    return std::string();
++  }
+   AVAudioSessionPortDescription* currentOutput =
+       [audio_session currentRoute].outputs.firstObject;
+   return base::SysNSStringToUTF8([currentOutput portName]);
+@@ -168,6 +210,9 @@ std::string AudioSessionManagerIOS::GetDefaultOutputDeviceID() {
+ 
+ std::string AudioSessionManagerIOS::GetDefaultInputDeviceID() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (!HasRoutes()) {
++    return std::string();
++  }
+   AVAudioSessionPortDescription* currentInput =
+       [audio_session currentRoute].inputs.firstObject;
+   return base::SysNSStringToUTF8([currentInput portName]);
+@@ -175,33 +220,54 @@ std::string AudioSessionManagerIOS::GetDefaultInputDeviceID() {
+ 
+ double AudioSessionManagerIOS::HardwareSampleRate() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (![audio_session respondsToSelector:@selector(sampleRate)]) {
++    return LegacyProperty(audio_session, @"currentHardwareSampleRate");
++  }
+   return audio_session.sampleRate;
+ }
+ 
+ double AudioSessionManagerIOS::HardwareIOBufferDuration() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (![audio_session respondsToSelector:@selector(IOBufferDuration)]) {
++    // (What was asked for; 1024 frames at 44.1 kHz where nothing was.)
++    double duration =
++        LegacyProperty(audio_session, @"preferredIOBufferDuration");
++    return duration > 0 ? duration : 1024 / 44100.0;
++  }
+   return audio_session.IOBufferDuration;
+ }
+ 
+ double AudioSessionManagerIOS::HardwareLatency(bool is_input) {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (![audio_session respondsToSelector:@selector(outputLatency)]) {
++    return 0;
++  }
+   return is_input ? audio_session.inputLatency : audio_session.outputLatency;
+ }
+ 
+ long AudioSessionManagerIOS::GetDeviceChannels(bool is_input) {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (![audio_session respondsToSelector:@selector(outputNumberOfChannels)]) {
++    return static_cast<long>(LegacyProperty(
++        audio_session, is_input ? @"currentHardwareInputNumberOfChannels"
++                                : @"currentHardwareOutputNumberOfChannels"));
++  }
+   return is_input ? audio_session.inputNumberOfChannels
+                   : audio_session.outputNumberOfChannels;
+ }
+ 
+ float AudioSessionManagerIOS::GetInputGain() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
++  if (![audio_session respondsToSelector:@selector(inputGain)]) {
++    return 0;
++  }
+   return audio_session.inputGain;
+ }
+ 
+ bool AudioSessionManagerIOS::SetInputGain(float volume) {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
+-  if ([audio_session isInputGainSettable] == YES) {
++  if ([audio_session respondsToSelector:@selector(isInputGainSettable)] &&
++      [audio_session isInputGainSettable] == YES) {
+     BOOL success = [audio_session setInputGain:volume error:nil];
+     return success;
+   }
+@@ -220,12 +286,16 @@ bool AudioSessionManagerIOS::IsInputMuted() {
+ 
+ bool AudioSessionManagerIOS::IsInputGainSettable() {
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
+-  return [audio_session isInputGainSettable] == YES;
++  return [audio_session respondsToSelector:@selector(isInputGainSettable)] &&
++         [audio_session isInputGainSettable] == YES;
+ }
+ 
+ // private
+ void AudioSessionManagerIOS::GetAudioInputDeviceInfo(
+     media::AudioDeviceNames* device_names) {
++  if (!HasInputChoice()) {
++    return;
++  }
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
+   // Find the desired input port
+   NSArray* inputs = [audio_session availableInputs];
+@@ -245,6 +315,10 @@ void AudioSessionManagerIOS::GetAudioInputDeviceInfo(
+ 
+ void AudioSessionManagerIOS::GetAudioOutputDeviceInfo(
+     media::AudioDeviceNames* device_names) {
++  if (!HasRoutes()) {
++    device_names->push_front(media::AudioDeviceName::CreateDefault());
++    return;
++  }
+   AVAudioSession* audio_session = [AVAudioSession sharedInstance];
+   AVAudioSessionPortDescription* currentOutput =
+       [audio_session currentRoute].outputs.firstObject;

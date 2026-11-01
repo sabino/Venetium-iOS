@@ -1,0 +1,120 @@
+diff --git a/base/allocator/partition_allocator/src/partition_alloc/shim/allocator_shim_override_apple_default_zone.h b/base/allocator/partition_allocator/src/partition_alloc/shim/allocator_shim_override_apple_default_zone.h
+index 76365ea..df7d4d7 100644
+--- a/base/allocator/partition_allocator/src/partition_alloc/shim/allocator_shim_override_apple_default_zone.h
++++ b/base/allocator/partition_allocator/src/partition_alloc/shim/allocator_shim_override_apple_default_zone.h
+@@ -13,6 +13,9 @@
+ #error This header must be included iff PartitionAlloc-Everywhere is enabled.
+ #endif
+ 
++#include <string.h>
++
++#include <algorithm>
+ #include <atomic>
+ #include <string_view>
+ #include <tuple>
+@@ -142,6 +145,38 @@ void MallocIntrospectionTaskStatistics(task_t task,
+   stats->size_allocated = 0;   // Reserved in memory
+ }
+ 
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++// Venetium for iOS (32 bits): a large block PartitionAlloc cannot map no
++// longer ends the process. A long run fragments a 32-bit address space, and
++// PartitionAlloc maps a large block as one reservation aligned to 2 MB; the
++// system's frameworks ask malloc for such blocks (iOS 7's CoreText reads the
++// 24 MB of its colour emoji into one, at an emoji's first glyph), where
++// PartitionAlloc's malloc terminates on failure. Such a block is asked of
++// PartitionAlloc first, then of the system's own zone (aligned to a page
++// only), and failing both is null, as a system's malloc's would be: the
++// caller fails its own way (an emoji not drawn). C++'s new still terminates
++// on null (libc++'s new handler), as before.
++//
++// The system's zone stays registered behind ours (it frees what was
++// allocated before ours came): libmalloc's free and realloc find it for its
++// blocks by their size, which ours reports 0 for.
++malloc_zone_t* g_system_zone = nullptr;
++// From this size PartitionAlloc maps an allocation directly.
++constexpr size_t kLargeAllocation = 1024 * 1024;
++
++void* LargeAllocationFromSystemZone(size_t size, bool zero_fill) {
++  void* ptr = nullptr;
++  if (g_system_zone) {
++    ptr = zero_fill ? g_system_zone->calloc(g_system_zone, 1, size)
++                    : g_system_zone->malloc(g_system_zone, size);
++  }
++  PA_RAW_LOG(ERROR, ptr ? "a large allocation PartitionAlloc could not map "
++                          "came from the system's zone"
++                        : "a large allocation failed: null");
++  return ptr;
++}
++#endif  // PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++
+ // malloc_zone_t's callback functions for our own zone
+ 
+ size_t MallocZoneSize(malloc_zone_t* zone, const void* ptr) {
+@@ -149,10 +184,28 @@ size_t MallocZoneSize(malloc_zone_t* zone, const void* ptr) {
+ }
+ 
+ void* MallocZoneMalloc(malloc_zone_t* zone, size_t size) {
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++  if (size >= kLargeAllocation) [[unlikely]] {
++    if (void* ptr = UncheckedAlloc(size)) {
++      return ptr;
++    }
++    return LargeAllocationFromSystemZone(size, /*zero_fill=*/false);
++  }
++#endif
+   return ShimMalloc(size, nullptr);
+ }
+ 
+ void* MallocZoneCalloc(malloc_zone_t* zone, size_t n, size_t size) {
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++  size_t total;
++  if (!__builtin_mul_overflow(n, size, &total) &&
++      total >= kLargeAllocation) [[unlikely]] {
++    if (void* ptr = UncheckedCalloc(n, size)) {
++      return ptr;
++    }
++    return LargeAllocationFromSystemZone(total, /*zero_fill=*/true);
++  }
++#endif
+   return ShimCalloc(n, size, nullptr);
+ }
+ 
+@@ -165,6 +218,25 @@ void MallocZoneFree(malloc_zone_t* zone, void* ptr) {
+ }
+ 
+ void* MallocZoneRealloc(malloc_zone_t* zone, void* ptr, size_t size) {
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++  if (size >= kLargeAllocation) [[unlikely]] {
++    if (void* moved = UncheckedRealloc(ptr, size)) {
++      return moved;
++    }
++    // (Moved to the system's zone; on failure the block stays as it was, as
++    // realloc's does.)
++    void* moved = LargeAllocationFromSystemZone(size, /*zero_fill=*/false);
++    if (moved && ptr) {
++      size_t old_size = ShimGetSizeEstimate(ptr, nullptr);
++      if (!old_size) {
++        old_size = malloc_size(ptr);
++      }
++      memcpy(moved, ptr, std::min(old_size, size));
++      free(ptr);
++    }
++    return moved;
++  }
++#endif
+   return ShimRealloc(ptr, size, nullptr);
+ }
+ 
+@@ -327,6 +399,11 @@ InitializeDefaultMallocZoneWithPartitionAlloc() {
+   InitializeZone();
+ 
+   malloc_zone_t* system_default_zone = GetDefaultMallocZoneOrDie();
++#if PA_BUILDFLAG(IS_IOS) && !PA_BUILDFLAG(HAS_64_BIT_POINTERS)
++  if (system_default_zone->zone_name != kDelegatingZoneName) {
++    g_system_zone = system_default_zone;
++  }
++#endif
+   if (system_default_zone->zone_name == kDelegatingZoneName) {
+     // The first zone is our zone, we can unregister it, replacing it with the
+     // new one. This relies on a precise zone setup, done in

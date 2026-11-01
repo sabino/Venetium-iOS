@@ -1,0 +1,110 @@
+diff --git a/ui/base/clipboard/clipboard_format_type_ios.mm b/ui/base/clipboard/clipboard_format_type_ios.mm
+index 65c7495..e234a4b 100644
+--- a/ui/base/clipboard/clipboard_format_type_ios.mm
++++ b/ui/base/clipboard/clipboard_format_type_ios.mm
+@@ -91,53 +91,54 @@ ClipboardFormatType ClipboardFormatType::CustomPlatformType(
+   return ClipboardFormatType::Deserialize(format_string);
+ }
+ 
+-// Various predefined ClipboardFormatTypes.
++// Various predefined ClipboardFormatTypes. (Their identifiers as strings,
++// which are the same on every iOS: UTType, which names them, is iOS 14's.)
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::FilenamesType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeFileURL.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.file-url");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::UrlType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeURL.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.url");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::PlainTextType() {
+   static base::NoDestructor<ClipboardFormatType> type(
+-      UTTypePlainText.identifier);
++      @"public.plain-text");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::HtmlType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeHTML.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.html");
+   return *type;
+ }
+ 
+ const ClipboardFormatType& ClipboardFormatType::SvgType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeSVG.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.svg-image");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::RtfType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeRTF.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.rtf");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::PngType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypePNG.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.png");
+   return *type;
+ }
+ 
+ // static
+ const ClipboardFormatType& ClipboardFormatType::BitmapType() {
+-  static base::NoDestructor<ClipboardFormatType> type(UTTypeImage.identifier);
++  static base::NoDestructor<ClipboardFormatType> type(@"public.image");
+   return *type;
+ }
+ 
+diff --git a/ui/display/ios/screen_ios.mm b/ui/display/ios/screen_ios.mm
+index ab9f46a..f6ccc96 100644
+--- a/ui/display/ios/screen_ios.mm
++++ b/ui/display/ios/screen_ios.mm
+@@ -72,6 +72,11 @@ NSArray<UIScreen*>* GetAllActiveScreens() {
+ #if BUILDFLAG(IS_IOS_APP_EXTENSION)
+   return [NSArray<UIScreen*> array];
+ #else
++  if (@available(iOS 13, *)) {
++  } else {
++    // Before scenes (iOS 13) the application's screen is the main one.
++    return @[ UIScreen.mainScreen ];
++  }
+   NSMutableSet<UIScreen*>* screens = [NSMutableSet set];
+   for (UIScene* scene in UIApplication.sharedApplication.connectedScenes) {
+     auto* window_scene = base::apple::ObjCCastStrict<UIWindowScene>(scene);
+diff --git a/ui/events/devices/input_device_observer_ios.mm b/ui/events/devices/input_device_observer_ios.mm
+index f49f703..7468730 100644
+--- a/ui/events/devices/input_device_observer_ios.mm
++++ b/ui/events/devices/input_device_observer_ios.mm
+@@ -43,6 +43,10 @@
+ }
+ 
+ - (void)start {
++  if (@available(iOS 14, *)) {
++  } else {
++    return;  // No GCMouse; its notifications' names would be NULL.
++  }
+   if (++_startCount > 1) {
+     return;
+   }
+@@ -60,6 +64,10 @@
+ }
+ 
+ - (void)stop {
++  if (@available(iOS 14, *)) {
++  } else {
++    return;
++  }
+   if (!_startCount || --_startCount) {
+     return;
+   }
