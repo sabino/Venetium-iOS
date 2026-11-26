@@ -62,13 +62,14 @@ constexpr CGFloat kIconSize = 24;
 constexpr CGFloat kToolbarSlideDistance = 32;
 constexpr NSTimeInterval kToolbarSlideSettle = 0.4;
 
-// Pages kept open at once, the selected tab's among them (the others close
-// theirs, oldest first: vi_browser.h): one on a device of 256 MB (an iPad
-// 1's), two on one of 512 MB (an iPad 2's, an iPhone 4's), three on one of
-// more.
+// Keep one live page in the 32-bit browser on devices with up to 512 MiB.
+// Other tabs retain their URLs and titles and can reload when selected.
 NSUInteger MaxLiveTabs() {
   static const NSUInteger max_live_tabs = [] {
     unsigned long long memory = [NSProcessInfo processInfo].physicalMemory;
+    if (sizeof(void*) == 4 && memory <= 512ull * 1024 * 1024) {
+      return 1u;
+    }
     return memory <= 384ull * 1024 * 1024   ? 1u
            : memory <= 768ull * 1024 * 1024 ? 2u
                                             : 3u;
@@ -1259,6 +1260,10 @@ CGFloat VIStatusBarInset(UIView* view) {
   [self hideTabSwitcher];
   if (tab != _selected) {
     VITab* old = _selected;
+    if (old.shell && MaxLiveTabs() == 1) {
+      // Release video and compositor resources before allocating a new page.
+      [self closePageOf:old];
+    }
     if (old) {
       [self captureThumbnailOf:old];
       if (old.shell) {
