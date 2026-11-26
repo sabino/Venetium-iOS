@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venetium scrolling benchmark</title>
+<style>
+  body { margin: 0; background: #141b2d; color: white; font: 19px sans-serif; }
+  output {
+    position: fixed; z-index: 1; top: 0; left: 0; right: 0;
+    padding: 12px; background: #222d40;
+  }
+  canvas { display: block; width: 100%; height: 500px; }
+</style>
+<output id="result">Preparing scrolling benchmark</output>
+<script>
+  for (let i = 0; i < 12; i++) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 768;
+    const context = canvas.getContext("2d");
+    const gradient = context.createLinearGradient(0, 0, 1024, 768);
+    gradient.addColorStop(0, `hsl(${i * 23},60%,28%)`);
+    gradient.addColorStop(1, `hsl(${i * 23 + 120},70%,60%)`);
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 1024, 768);
+    context.fillStyle = "white";
+    context.font = "72px sans-serif";
+    context.fillText(`Section ${i + 1}`, 80, 500);
+    document.body.appendChild(canvas);
+  }
+
+  const warmup = 1000;
+  const duration = 12000;
+  const intervals = [];
+  let start;
+  let previous;
+  function frame(time) {
+    if (start === undefined) start = time;
+    const elapsed = time - start;
+    window.scrollTo(0, elapsed * 0.37);
+    if (elapsed >= warmup && previous >= start + warmup) {
+      intervals.push(time - previous);
+    }
+    previous = time;
+    if (elapsed < warmup + duration) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    intervals.sort((a, b) => a - b);
+    const p95 = intervals[Math.ceil(intervals.length * 0.95) - 1];
+    const slow = intervals.filter(interval => interval > 33.4).length;
+    document.querySelector("#result").textContent =
+      `Scroll test complete | p95 ${p95.toFixed(1)} ms | slow ${slow}/${intervals.length}`;
+  }
+  requestAnimationFrame(frame);
+</script>

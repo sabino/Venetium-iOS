@@ -1,6 +1,7 @@
 /* Sample a local test process's resident memory and address-space gaps. */
 #include <mach/mach.h>
 #include <mach/vm_region.h>
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,9 +25,15 @@ static int sample(mach_port_t task) {
         natural_t depth = 0;
         vm_region_submap_info_data_64_t region;
         count = VM_REGION_SUBMAP_INFO_COUNT_64;
-        if (vm_region_recurse_64(task, &address, &size, &depth,
-                                 (vm_region_recurse_info_t)&region, &count) != KERN_SUCCESS) {
+        kern_return_t result = vm_region_recurse_64(
+            task, &address, &size, &depth, (vm_region_recurse_info_t)&region, &count);
+        if (result == KERN_INVALID_ADDRESS) {
             break;
+        }
+        if (result != KERN_SUCCESS) {
+            fprintf(stderr, "vm_region_recurse_64 failed: %s (%d)\n",
+                    mach_error_string(result), result);
+            return 1;
         }
         if (address > previousEnd) {
             uint64_t gap = address - previousEnd;
@@ -57,8 +64,9 @@ int main(int argc, char **argv) {
         return 2;
     }
     char *end;
+    errno = 0;
     long pid = strtol(argv[1], &end, 10);
-    if (*end || pid <= 0 || pid > INT32_MAX) {
+    if (errno == ERANGE || *end || pid <= 0 || pid > INT32_MAX) {
         return 2;
     }
     long samples = strtol(argv[2], &end, 10);
