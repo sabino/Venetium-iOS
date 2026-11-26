@@ -438,6 +438,7 @@ void WatchAddressSpace() {
   dispatch_source_set_event_handler(timer, ^{
     constexpr uint64_t kMB = 1024 * 1024;
     static base::TimeTicks last_notified;
+    static base::TimeTicks last_map_dump;
     AddressSpaceRoom room = MeasureAddressSpace();
     static const uint64_t physical = [NSProcessInfo processInfo].physicalMemory;
     static const bool little = physical <= 384 * kMB;
@@ -471,10 +472,9 @@ void WatchAddressSpace() {
                  << (level == base::MEMORY_PRESSURE_LEVEL_CRITICAL
                          ? "critical"
                          : "moderate");
-    // Critical: the tabs behind close their pages too (vi_browser.h); the
-    // log says what holds the address space.
-    if (level == base::MEMORY_PRESSURE_LEVEL_CRITICAL) {
-      LogAddressSpace();
+    // Critical pressure also releases pages held by background tabs.
+    const bool critical = level == base::MEMORY_PRESSURE_LEVEL_CRITICAL;
+    if (critical) {
       dispatch_async(dispatch_get_main_queue(), ^{
         [[VIBrowserController sharedController] discardBackgroundTabs];
       });
@@ -484,6 +484,14 @@ void WatchAddressSpace() {
         FROM_HERE,
         base::BindOnce(&base::MemoryPressureListener::NotifyMemoryPressure,
                        level));
+
+    // Mapping and naming every region can take seconds during playback.
+    // Queue reclamation first and keep detailed dumps off the recovery cadence.
+    if (critical && (last_map_dump.is_null() ||
+                     now - last_map_dump >= base::Seconds(60))) {
+      last_map_dump = now;
+      LogAddressSpace();
+    }
   });
   dispatch_resume(timer);
   // UIKit's memory warning (the tabs behind close their pages, vi_browser.mm)
