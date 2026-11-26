@@ -35,6 +35,7 @@ class Shell;
 @property(nonatomic, copy) NSString* url;
 @property(nonatomic, copy) NSString* title;
 @property(nonatomic, strong) UIImage* thumbnail;
+@property(nonatomic, copy) NSString* thumbnailURL;
 // The new tab page shows (over the tab's page, if it has one).
 @property(nonatomic, assign) BOOL ntp;
 // Back from the page's first entry goes to the new tab page.

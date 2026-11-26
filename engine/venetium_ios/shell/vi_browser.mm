@@ -178,6 +178,7 @@ UIView* PageView(content::Shell* shell) {
 @interface VIBrowserController (Tabs)
 - (void)tabChanged:(VITab*)tab;
 - (void)tabStartedNavigation:(VITab*)tab;
+- (void)tabDidPaint:(VITab*)tab;
 @end
 
 namespace {
@@ -225,6 +226,12 @@ class TabObserver : public content::WebContentsObserver {
   }
 
   void DidChangeVisibleSecurityState() override { Changed(); }
+
+  void DidFirstVisuallyNonEmptyPaint() override {
+    if (VITab* tab = tab_) {
+      [[VIBrowserController sharedController] tabDidPaint:tab];
+    }
+  }
 
   // An error page's buttons (vi_error_page.h): only an error page of the
   // tab's main frame is listened to, and a certificate's exception is only
@@ -583,6 +590,7 @@ CGFloat VIStatusBarInset(UIView* view) {
   UIImageView* _fieldIcon;
   UITextField* _address;
   UIView* _content;
+  UIImageView* _restorePreview;
   VINewTabPage* _ntp;
   UITableView* _suggestions;
   NSArray* _suggestionItems;
@@ -1182,12 +1190,17 @@ CGFloat VIStatusBarInset(UIView* view) {
       UIGraphicsBeginImageContextWithOptions(size, YES, 0.4);
       [_ntp.layer renderInContext:UIGraphicsGetCurrentContext()];
       tab.thumbnail = UIGraphicsGetImageFromCurrentImageContext();
+      tab.thumbnailURL = nil;
       UIGraphicsEndImageContext();
     }
     return;
   }
-  content::RenderWidgetHostView* view =
-      tab.shell->web_contents()->GetRenderWidgetHostView();
+  content::WebContents* contents = tab.shell->web_contents();
+  NSString* capturedURL = SpecOf(contents->GetLastCommittedURL());
+  if (![capturedURL isEqualToString:tab.url]) {
+    return;
+  }
+  content::RenderWidgetHostView* view = contents->GetRenderWidgetHostView();
   if (!view || !view->IsSurfaceAvailableForCopy()) {
     return;
   }
@@ -1204,19 +1217,59 @@ CGFloat VIStatusBarInset(UIView* view) {
   view->CopyFromSurface(
       gfx::Rect(), gfx::Size(width, height), base::TimeDelta(),
       base::BindOnce(^(const content::CopyFromSurfaceResult& result) {
-        if (!result.has_value() || result->bitmap.drawsNothing()) {
+        VITab* capturedTab = weakTab;
+        if (!result.has_value() || result->bitmap.drawsNothing() ||
+            ![capturedTab.url isEqualToString:capturedURL]) {
           return;
         }
         base::apple::ScopedCFTypeRef<CGColorSpaceRef> space(
             CGColorSpaceCreateDeviceRGB());
-        weakTab.thumbnail = skia::SkBitmapToUIImageWithColorSpace(
+        capturedTab.thumbnail = skia::SkBitmapToUIImageWithColorSpace(
             result->bitmap, 1, space.get());
+        capturedTab.thumbnailURL = capturedURL;
         [weakSelf thumbnailsChanged];
       }));
 }
 
 - (void)thumbnailsChanged {
   [_grid reload];
+}
+
+- (void)clearRestorePreview {
+  [_restorePreview removeFromSuperview];
+  _restorePreview = nil;
+}
+
+- (void)tabDidPaint:(VITab*)tab {
+  if (tab == _selected) {
+    [self clearRestorePreview];
+  }
+}
+
+- (void)showRestorePreviewOf:(VITab*)tab {
+  if (!tab.thumbnail || ![tab.thumbnailURL isEqualToString:tab.url] ||
+      !_content) {
+    return;
+  }
+  [self clearRestorePreview];
+  UIImageView* preview = [[UIImageView alloc] initWithImage:tab.thumbnail];
+  preview.frame = _content.bounds;
+  preview.contentMode = UIViewContentModeScaleAspectFill;
+  preview.clipsToBounds = YES;
+  preview.userInteractionEnabled = NO;
+  _restorePreview = preview;
+  [_content addSubview:preview];
+
+  // A failed or empty page can reach the end of the load without a paint.
+  __weak VIBrowserController* weakSelf = self;
+  __weak UIImageView* weakPreview = preview;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC),
+                 dispatch_get_main_queue(), ^{
+    VIBrowserController* browser = weakSelf;
+    if (browser && weakPreview && browser->_restorePreview == weakPreview) {
+      [browser clearRestorePreview];
+    }
+  });
 }
 
 - (void)showSelected {
@@ -1226,6 +1279,7 @@ CGFloat VIStatusBarInset(UIView* view) {
   }
   _ntp.hidden = !tab.ntp;
   if (tab.ntp) {
+    [self clearRestorePreview];
     [_ntp reload];
     [_content bringSubviewToFront:_ntp];
   }
@@ -1259,6 +1313,7 @@ CGFloat VIStatusBarInset(UIView* view) {
   }
   [self hideTabSwitcher];
   if (tab != _selected) {
+    [self clearRestorePreview];
     VITab* old = _selected;
     if (old.shell && MaxLiveTabs() == 1) {
       // Release video and compositor resources before allocating a new page.
@@ -1284,6 +1339,9 @@ CGFloat VIStatusBarInset(UIView* view) {
   }
   tab.lastShown = [NSDate timeIntervalSinceReferenceDate];
   if (!tab.shell && !tab.ntp && tab.url.length) {
+    if (MaxLiveTabs() == 1) {
+      [self showRestorePreviewOf:tab];
+    }
     [self makeShellForTab:tab url:GURL(base::SysNSStringToUTF8(tab.url))];
   }
   [self showSelected];
@@ -1435,6 +1493,7 @@ CGFloat VIStatusBarInset(UIView* view) {
   if (!tab || !url.is_valid()) {
     return;
   }
+  [self clearRestorePreview];
   if (tab.shell) {
     tab.shell->LoadURL(url);
     tab.ntp = NO;
