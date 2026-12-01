@@ -11,7 +11,7 @@
 set -e
 source "$(dirname "$0")/env.sh"
 cd "$VI_SRC"
-git_() { git -c user.name=vi -c user.email=vi@localhost "$@"; }
+git_() { git -c user.name=vi -c user.email=vi@localhost -c commit.gpgSign=false "$@"; }
 
 if [ ! -d .git ]; then
   git init -q
@@ -29,7 +29,7 @@ if [ ! -d .git ]; then
     git_ add -f --pathspec-from-file="$touched"
   fi
   git_ commit -q --allow-empty -m "pristine: Chromium $VI_CHROMIUM_VERSION"
-  git_ tag pristine
+  git_ tag --no-sign pristine
   rm -f "$touched"
 fi
 

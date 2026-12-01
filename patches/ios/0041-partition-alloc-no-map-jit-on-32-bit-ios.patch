@@ -1,13 +1,17 @@
 diff --git a/base/allocator/partition_allocator/src/partition_alloc/page_allocator_internals_posix.cc b/base/allocator/partition_allocator/src/partition_alloc/page_allocator_internals_posix.cc
-index 18574aa..331eac8 100644
+index 409d66d..a1fd685 100644
 --- a/base/allocator/partition_allocator/src/partition_alloc/page_allocator_internals_posix.cc
 +++ b/base/allocator/partition_allocator/src/partition_alloc/page_allocator_internals_posix.cc
-@@ -205,7 +205,7 @@ bool UseMapJit() {
+@@ -205,6 +205,12 @@ bool UseMapJit() {
  }
  #elif PA_BUILDFLAG(IS_IOS)
  bool UseMapJit() {
--#if defined(PA_ARCH_CPU_32_BITS)
 +#if PA_BUILDFLAG(PA_ARCH_CPU_32_BITS)
-   // 32-bit iOS: MAP_JIT is one region per process, which V8's code pages
-   // (each a mapping of its own) would use up at once; a jailbroken device
-   // maps them writable, then executable, without it.
++  // MAP_JIT permits one mapping per process on 32-bit iOS. Jailbroken
++  // devices can make V8's individual mappings writable, then executable.
++  return false;
++#else
+   return true;
++#endif
+ }
+ #endif  // PA_BUILDFLAG(IS_IOS)
