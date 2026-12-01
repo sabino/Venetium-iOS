@@ -55,14 +55,10 @@ class AdBlock {
   AdBlock(const AdBlock&) = delete;
   AdBlock& operator=(const AdBlock&) = delete;
 
-  // At the browser's start (its UI thread): the lists in the app's
-  // filters/ folder checked against their checksum, off the UI thread. Until
-  // they are, nothing is blocked.
-  void Load();
-
-  // The settings' "Block ads", and the sites (hosts, without "www.") the
-  // menu's "Block ads on this site" is off for. From any thread.
+  // On the browser UI thread. The first enable maps and checks the bundled
+  // lists off-thread. Until the lists are ready, nothing is blocked.
   void SetEnabled(bool enabled);
+  // Hosts (without "www.") where filtering is disabled.
   void SetAllowedSites(std::set<std::string> sites);
   // Whether a page of |top_url|'s site has its ads blocked.
   bool BlocksOn(const GURL& top_url);
@@ -92,7 +88,8 @@ class AdBlock {
   // (Its reference is never let go.)
   const subresource_filter::MemoryMappedRuleset* ruleset_ GUARDED_BY(lock_) =
       nullptr;
-  bool enabled_ GUARDED_BY(lock_) = true;
+  bool enabled_ GUARDED_BY(lock_) = false;
+  bool load_started_ GUARDED_BY(lock_) = false;
   std::set<std::string> allowed_sites_ GUARDED_BY(lock_);
   int blocked_count_ GUARDED_BY(lock_) = 0;
 };

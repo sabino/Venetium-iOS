@@ -39,7 +39,8 @@ Android's interface drawn natively in UIKit.
 - **The GPU**: compositing and rasterization through ANGLE on OpenGL ES 2.0
   (PowerVR SGX).
 - **Video**: H.264 on the hardware decoder (VideoToolbox, iOS 6 and later),
-  FFmpeg with its ARM NEON code for the rest (H.264, AAC, MP3).
+  with FFmpeg, libvpx, and dav1d for software decoding. See the
+  [A5 playback and memory notes](docs/PORTING-IOS.md#a5-playback-and-memory).
 - **JavaScript JIT**: V8's compilers on a jailbroken device (code pages
   mapped writable, then executable); `jitless` in Venetium's folder turns
   it off.

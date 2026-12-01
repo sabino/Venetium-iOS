@@ -1,0 +1,16 @@
+diff --git a/gpu/config/skia_limits.cc b/gpu/config/skia_limits.cc
+index 3a00222..4db3570 100644
+--- a/gpu/config/skia_limits.cc
++++ b/gpu/config/skia_limits.cc
+@@ -70,6 +70,11 @@ void DetermineGrCacheLimitsFromAvailableMemory(
+     if (base::SysInfo::AmountOfTotalPhysicalMemory().InMiB() <=
+         kLittleMemoryThresholdInMB) {
+       *max_resource_cache_bytes = kMaxLowEndGaneshResourceCacheBytes / 3;
++#if BUILDFLAG(IS_IOS) && defined(ARCH_CPU_ARMEL)
++    } else if (base::SysInfo::AmountOfTotalPhysicalMemory().InMiB() <= 512) {
++      // Keep more headroom for decoder surfaces and Blink on 512 MiB iPads.
++      *max_resource_cache_bytes = 24 * 1024 * 1024;
++#endif
+     }
+   } else if (base::SysInfo::AmountOfTotalPhysicalMemory().InMiB() >=
+              kHighEndMemoryThresholdInMB) {

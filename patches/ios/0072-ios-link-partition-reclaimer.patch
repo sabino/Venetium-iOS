@@ -1,0 +1,23 @@
+diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
+index 3d3b7c2..fedccc6 100644
+--- a/content/shell/BUILD.gn
++++ b/content/shell/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//base/allocator/partition_allocator/partition_alloc.gni")
+ import("//build/config/cast.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/sanitizers/sanitizers.gni")
+@@ -526,6 +527,10 @@ static_library("content_shell_lib") {
+       "//ui/accessibility:ax_base",
+       "//ui/shell_dialogs",
+     ]
++    if (content_shell_ios_ui_dir != "" && current_cpu == "arm" &&
++        use_partition_alloc) {
++      deps += [ "//base/allocator/partition_allocator:partition_alloc" ]
++    }
+   }
+ 
+   if (is_android) {

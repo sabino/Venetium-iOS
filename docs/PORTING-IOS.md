@@ -255,8 +255,8 @@ the content layer) as one executable, `Venetium`:
   ANGLE's EAGL window surface then has `eglPostSubBufferNV` (presenting the
   whole renderbuffer, the rest of it kept from the frames before), which
   viz's partial swap draws only the damage for.
-  Textures, not IOSurfaces, for tiles, video frames and canvases (switches
-  in shell/vi_main.cc), ES 2.0 contexts where Chromium asks for 3.0
+  Generic tile and software video uploads use textures. Hardware video has
+  its own IOSurface path below. ES 2.0 contexts where Chromium asks for 3.0
   (`FallbackToSWIfGLES3NotSupported` off), and Skia's shaders through ANGLE's
   translator: a passthrough program counts a fragment shader's samplers as
   the vertex shader's too, which has no texture units on an SGX under iOS 6.
@@ -353,15 +353,15 @@ the content layer) as one executable, `Venetium`:
     and 6's, which map the font's file only for an emoji (an emoji theme's
     was 32 MB on an iPhone 4S).
   - Chromium's low-end mode (`--enable-low-end-device-mode`, which iOS never
-    detects): V8 optimizes for size, Skia's caches are halved (48 MB of
-    resources, 2 MB of glyph textures), the raster's staging buffers are a
+    detects): V8 optimizes for size, Skia budgets 24 MiB of Ganesh resources
+    on a 512 MB ARMv7 device and 2 MiB of glyph textures, raster staging is a
     quarter, and trivial 3D transforms make no layers. Not its 16-bit tiles
     (`--disable-rgba-4444-textures`): the tiles' memory is capped anyway, and
     they band gradients.
   - No back-forward cache (`--disable-back-forward-cache`): a page left would
     stay alive for Back, up to six a tab.
-  - `nolowend` in Venetium's files leaves out these three switches, to
-    compare.
+  - `nolowend` in Venetium's files leaves out the low-end switches, including
+    V8 baseline-code flushing, to compare.
   - On a device of 256 MB (iPad 1, iPhone 3GS, iPod touch 4) the GPU's
     memory is the system's, wired, and the app has some 100 MB before iOS
     ends it (an iPad 1: 247 MB, 67 wired, 50 other processes'). There:
@@ -539,6 +539,63 @@ layer, which autofill reached; it now takes only its feature list),
 `third_party/test_fonts` (fetched from GCS, as DEPS does) and test data lists
 (stand-ins, see setup-tree.sh).
 
+## A5 playback and memory
+
+The ARMv7 build keeps HLS, MSE, and the VP8, VP9 and AV1 software decoders.
+Chromium's `MediaCapabilities.decodingInfo()` queries the GPU decoder for
+`powerEfficient` on eligible pages. `canPlayType()` and
+`MediaSource.isTypeSupported()` still report software support. YouTube and
+Twitch decide which streams to offer and select. The `--venetium-h264-only`
+launch switch hides VP8, VP9 and AV1 from video capability checks for an AVC
+playback comparison. A site that requires one of those codecs can fail in
+that mode. Apple lists H.264 High Profile 4.1 at up to 1080p30 for the
+first-generation iPad mini. Use 720p30 as the first A5 test. Measure 720p60
+separately. [Apple's iPad mini specifications](https://support.apple.com/en-kz/111978)
+
+VideoToolbox requests NV12 IOSurfaces for 8-bit 4:2:0 video. The converter
+retains the original pixel buffer until the GPU's release sync token
+passes. ANGLE imports its Y and UV planes as textures and Viz composites
+them with the page, preserving Chromium's color-range and color-space
+handling. The existing `nogpu` file selects a full software rendering
+path for comparison.
+
+Low-end mode flushes cold Sparkplug code in addition to V8's default
+bytecode flushing. Ignition, Sparkplug, optimizing tiers and WebAssembly
+remain available. Use the following `flags` entry for a baseline-only
+JavaScript experiment. This replaces the default `--js-flags` entry for
+that run. To measure GC scheduling separately, append
+`--no-concurrent-marking --no-concurrent-sweeping` to that entry and compare
+long tasks under the same workload. A fixed `--max-old-space-size=96` can
+terminate larger pages, so test it only in isolation. V8's size optimization
+already sets a small semi-space in low-end mode.
+
+```text
+--js-flags=--max-opt=1 --flush-baseline-code
+```
+
+After critical pressure, the ARMv7 low-end build schedules one allocator
+reclaim after a 500 ms delay at best-effort priority, with at least five
+seconds between requests. PartitionAlloc asks thread caches to purge and
+reclaims eligible pages through its Darwin backend, which uses
+`MADV_FREE_REUSABLE` with `MADV_DONTNEED` as fallback. The Ganesh resource
+budget is 24 MiB on 512 MB units. The iPad mini already uses its native 1×
+scale and Blink's 256×256 iOS tiles. The Apple ARMv7 ABI and existing NEON
+build paths are retained along with the port's working link settings.
+
+The built-in EasyList and EasyPrivacy filter checks requests using Blink's
+document context and per-site exceptions. Starting with blocking disabled
+skips mapping and checksumming the rules. If a player or chat fails, compare
+with blocking disabled for the affected site.
+
+For on-device comparison, use the same build, hardware, network and media
+samples for each run. Check `chrome://media-internals` for the selected
+decoder and record dropped frames, peak RSS and largest free address-space
+gap. Compare YouTube at 720p30 and Twitch live with chat. Also check a clear
+HLS stream, fragmented MP4 through MSE, VP9/AV1-only samples at low resolution,
+a WebSocket echo, a Service Worker on a secure origin and a large SPA with
+CSS filters and scroll animations. Treat a new playback or web-platform
+failure as a regression before comparing frame pacing or memory usage.
+
 ## Status
 
 - [x] the toolchain: base (with Rust) links for armv7 / iOS 5.0, every import
@@ -574,9 +631,9 @@ layer, which autofill reached; it now takes only its feature list),
 - [x] FFmpeg (H.264, AAC, MP3) for 32-bit ARM iOS with its ARM assembly
   (NEON, VFP, ARMv6, in Thumb-2: `tools/gen-ffmpeg-config.py` puts iOS
   arm64's configuration and Linux arm-neon's together, without .arch and
-  .fpu, which clang's assembler takes for ELF only); pages get H.264 video
-  only (`media_decode_h264_video_only`: VP8, VP9, AV1, HEVC unsupported),
-  which YouTube then serves and plays
+  .fpu, which clang's assembler takes for ELF only). The earlier AVC-only
+  build played YouTube on the hardware decoder. The compatibility build
+  exposes VP8, VP9 and AV1 to pages too.
 - [x] the GPU (iPad 2, iOS 6.1.3: PowerVR SGX 543, OpenGL ES 2.0): ANGLE's
   GL renderer on EAGL; compositing, rasterization, canvas and WebGL
   hardware accelerated (chrome://gpu), Skia's Ganesh on GL

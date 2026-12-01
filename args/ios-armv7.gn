@@ -79,6 +79,7 @@ content_shell_crash_reporter = false
 # 32-bit ARM: no V8 sandbox or pointer compression, and no cppgc cage (both
 # reserve gigabytes of address space).
 v8_enable_sandbox = false
+v8_enable_sparkplug = true
 cppgc_enable_caged_heap = false
 # V8's own snapshot only, as venetium-w10m: the context snapshot would build
 # Blink a second time for the x86 toolchain V8's ARM snapshot runs in.
@@ -100,10 +101,12 @@ skia_use_dawn = false
 # and their cpuinfo knows no 32-bit ARM Darwin (as venetium-w10m).
 webnn_use_tflite = false
 webnn_use_litert = false
+# Darwin's armv7 target and Chromium's ARM library configs already enable NEON.
 # Apple's ARM ABI passes floating point values in core registers (soft-float
 # calls). What V8's builtins call C with is the snapshot's, which an x86
 # build of V8 (mksnapshot) makes: without this it would take ARM Linux's
 # "hard" default, and Math.sin(1) would be 1.
+arm_arch = "armv7-a"
 arm_float_abi = "softfp"
 
 # FFmpeg's decoders (H.264, AAC, MP3 with Chrome's branding), with their
@@ -111,11 +114,14 @@ arm_float_abi = "softfp"
 # of: tools/gen-ffmpeg-config.py makes it (from iOS arm64's and Linux
 # arm-neon's).
 media_use_ffmpeg = true
+media_use_libvpx = true
+enable_dav1d_decoder = true
 proprietary_codecs = true
+enable_hls_demuxer = true
 ffmpeg_branding = "Chrome"
-# Pages get H.264 video only (VP8, VP9, AV1, HEVC unsupported): what an A4
-# or A5 decodes fast enough in software, and what YouTube then serves.
-media_decode_h264_video_only = true
+# Keep software VP8/VP9/AV1 available when a site offers no AVC stream.
+# --venetium-h264-only is a runtime playback experiment.
+media_decode_h264_video_only = false
 # ANGLE's OpenGL back end, on iOS' OpenGL ES (its EAGL display): what the
 # GPU process composites and rasterizes with where there is no Metal.
 angle_enable_gl = true

@@ -245,7 +245,15 @@ AdBlock* AdBlock::Get() {
 AdBlock::AdBlock() = default;
 AdBlock::~AdBlock() = default;
 
-void AdBlock::Load() {
+void AdBlock::SetEnabled(bool enabled) {
+  {
+    base::AutoLock hold(lock_);
+    enabled_ = enabled;
+    if (!enabled_ || load_started_) {
+      return;
+    }
+    load_started_ = true;
+  }
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&MapAndVerifyRuleset),
@@ -258,11 +266,6 @@ void AdBlock::Loaded(scoped_refptr<MemoryMappedRuleset> ruleset) {
   }
   base::AutoLock hold(lock_);
   ruleset_ = ruleset.release();
-}
-
-void AdBlock::SetEnabled(bool enabled) {
-  base::AutoLock hold(lock_);
-  enabled_ = enabled;
 }
 
 void AdBlock::SetAllowedSites(std::set<std::string> sites) {

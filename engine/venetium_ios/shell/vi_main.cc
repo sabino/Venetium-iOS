@@ -123,10 +123,13 @@ int main(int argc, char** argv) {
   static const char* const kLowMemorySwitches[] = {
       // Chromium's low-end mode, as on Android Go (which iOS never detects:
       // Android and ChromeOS do): an iPad 2's and an iPhone 4's 512 MB, and
-      // a 32-bit address space. V8 optimizes for size, Skia's caches are
-      // halved (48 MB of resources, 2 MB of glyphs), the raster's staging
-      // buffers are a quarter, trivial 3D transforms make no layers.
+      // a 32-bit address space. V8 optimizes for size, Skia's caches shrink
+      // (24 MB of resources on a 512 MB device, 2 MB of glyphs), the raster's
+      // staging buffers are a quarter, trivial 3D transforms make no layers.
       "--enable-low-end-device-mode",
+      // Let V8 reclaim cold Sparkplug code along with cold bytecode. Active
+      // functions still have the normal JavaScript and Wasm tiers available.
+      "--js-flags=--flush-baseline-code",
       // (Not its 16-bit tiles for 512 MB: the tiles' memory is capped below
       // anyway, and they band gradients.)
       "--disable-rgba-4444-textures",
@@ -143,9 +146,8 @@ int main(int argc, char** argv) {
       "--enable-gpu-rasterization",
       // Chromium's lists know no PowerVR SGX of an iPad's or iPhone's.
       "--ignore-gpu-blocklist",
-      // Textures, not the IOSurfaces Chromium for Apple's systems otherwise
-      // gives tiles, video frames and canvases, which ANGLE's OpenGL ES back
-      // end cannot bind.
+      // Avoid allocating generic compositor and upload IOSurfaces. The
+      // VideoToolbox decoder supplies its own NV12 SharedImages.
       "--disable-gpu-memory-buffer-compositor-resources",
       "--disable-gpu-memory-buffer-video-frames",
       // The tiles' memory and the GPU's cache of decoded images, which the

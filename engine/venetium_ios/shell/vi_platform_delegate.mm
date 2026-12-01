@@ -30,6 +30,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "base/functional/bind.h"
 #include "base/logging.h"
@@ -37,14 +38,21 @@
 #include "base/memory/raw_ptr.h"
 #include "base/no_destructor.h"
 #include "base/strings/sys_string_conversions.h"
+#include "base/system/sys_info.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "build/build_config.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/web_contents.h"
 #include "content/shell/browser/shell.h"
 #include "content/shell/browser/shell_content_browser_client.h"
 #include "content/shell/browser/shell_file_select_helper.h"
+#include "partition_alloc/buildflags.h"
+#if defined(ARCH_CPU_ARMEL) && PA_BUILDFLAG(USE_PARTITION_ALLOC)
+#include "partition_alloc/memory_reclaimer.h"
+#endif
 #include "ui/display/screen.h"
 #include "ui/gfx/native_ui_types.h"
 #include "url/gurl.h"
@@ -414,6 +422,36 @@ uint64_t ResidentBytes() {
   return basic.resident_size;
 }
 
+void NotifyEngineMemoryPressure(base::MemoryPressureLevel level) {
+  base::MemoryPressureListener::NotifyMemoryPressure(level);
+#if defined(ARCH_CPU_ARMEL) && PA_BUILDFLAG(USE_PARTITION_ALLOC)
+  if (level != base::MEMORY_PRESSURE_LEVEL_CRITICAL ||
+      !base::SysInfo::IsLowEndDevice()) {
+    return;
+  }
+
+  // UIKit and the address-space watcher can report the same pressure event.
+  // Give GC and tab discards time to release allocations before purging.
+  static base::TimeTicks last_reclaim;
+  static std::atomic_bool reclaim_pending = false;
+  const auto now = base::TimeTicks::Now();
+  if ((!last_reclaim.is_null() && now - last_reclaim < base::Seconds(5)) ||
+      reclaim_pending.exchange(true, std::memory_order_relaxed)) {
+    return;
+  }
+  last_reclaim = now;
+  auto reclaim = base::BindOnce([] {
+    partition_alloc::MemoryReclaimer::Instance()->ReclaimAll();
+    reclaim_pending.store(false, std::memory_order_relaxed);
+  });
+  if (!base::ThreadPool::PostDelayedTask(
+          FROM_HERE, {base::TaskPriority::BEST_EFFORT}, std::move(reclaim),
+          base::Milliseconds(500))) {
+    reclaim_pending.store(false, std::memory_order_relaxed);
+  }
+#endif
+}
+
 // A 32-bit process's address space runs out before an iPad's memory does,
 // and no memory warning of iOS's says so: YouTube's video segments are
 // ArrayBuffers of a few MB, each mapped on its own, which stay mapped after
@@ -482,8 +520,7 @@ void WatchAddressSpace() {
     // (On the UI thread: memory pressure's listeners are told from there.)
     content::GetUIThreadTaskRunner({})->PostTask(
         FROM_HERE,
-        base::BindOnce(&base::MemoryPressureListener::NotifyMemoryPressure,
-                       level));
+        base::BindOnce(&NotifyEngineMemoryPressure, level));
 
     // Mapping and naming every region can take seconds during playback.
     // Queue reclamation first and keep detailed dumps off the recovery cadence.
@@ -507,7 +544,7 @@ void WatchAddressSpace() {
                 content::GetUIThreadTaskRunner({})->PostTask(
                     FROM_HERE,
                     base::BindOnce(
-                        &base::MemoryPressureListener::NotifyMemoryPressure,
+                        &NotifyEngineMemoryPressure,
                         base::MEMORY_PRESSURE_LEVEL_CRITICAL));
               }];
 }
@@ -630,9 +667,7 @@ void ReadColorEmojiEarly() {
 
 void ShellPlatformDelegate::Initialize(const gfx::Size& default_window_size) {
   screen_ = std::make_unique<display::ScopedNativeScreen>();
-  // The ad blocker: its lists (checked off this thread), and a throttle for
-  // the frames they block.
-  venetium::AdBlock::Get()->Load();
+  // The browser loads the filter lists when its settings enable blocking.
   ShellContentBrowserClient::Get()->set_create_throttles_for_navigation_callback(
       base::BindRepeating(&venetium::AddAdBlockThrottle));
   // (The browser's window, shown at once.)

@@ -1,0 +1,62 @@
+diff --git a/media/base/supported_types.cc b/media/base/supported_types.cc
+index 8323b81..5ce242b 100644
+--- a/media/base/supported_types.cc
++++ b/media/base/supported_types.cc
+@@ -13,7 +13,6 @@
+ #include "media/base/media.h"
+ #include "media/base/media_client.h"
+ #include "media/base/media_switches.h"
+-#include "media/media_buildflags.h"
+ #include "media/base/media_util.h"
+ #include "media/media_buildflags.h"
+ #include "media/mojo/buildflags.h"
+@@ -445,11 +444,20 @@ bool IsDefaultDecoderSupportedVideoType(const VideoType& type) {
+ #endif
+ 
+ #if BUILDFLAG(DECODE_H264_VIDEO_ONLY)
+-  // (media_decode_h264_video_only: pages choose H.264.)
+   if (type.codec != VideoCodec::kH264) {
+     return false;
+   }
+ #endif
++#if BUILDFLAG(IS_IOS) && defined(ARCH_CPU_ARMEL)
++  // Opt-in for sites that offer a choice of streaming codecs. Keep the
++  // bundled software decoders available when the switch is absent.
++  if ((type.codec == VideoCodec::kVP8 || type.codec == VideoCodec::kVP9 ||
++       type.codec == VideoCodec::kAV1) &&
++      base::CommandLine::InitializedForCurrentProcess() &&
++      base::CommandLine::ForCurrentProcess()->HasSwitch("venetium-h264-only")) {
++    return false;
++  }
++#endif
+ 
+   switch (type.codec) {
+     case VideoCodec::kTheora:
+diff --git a/media/gpu/mac/video_toolbox_video_decoder.cc b/media/gpu/mac/video_toolbox_video_decoder.cc
+index eb72af5..b373be6 100644
+--- a/media/gpu/mac/video_toolbox_video_decoder.cc
++++ b/media/gpu/mac/video_toolbox_video_decoder.cc
+@@ -5,6 +5,7 @@
+ #include "media/gpu/mac/video_toolbox_video_decoder.h"
+ 
+ #include <CoreMedia/CoreMedia.h>
++#include <CoreVideo/CVPixelBufferIOSurface.h>
+ #include <VideoToolbox/VideoToolbox.h>
+ #include <dlfcn.h>
+ #include <unistd.h>
+@@ -447,6 +448,15 @@ void VideoToolboxVideoDecoder::OnVideoToolboxOutput(
+     return;
+   }
+ 
++  // ANGLE imports the decoder's IOSurface planes directly. If a session
++  // returns a non-shareable buffer, report a decoder error before the
++  // converter can dereference a null IOSurface.
++  if (!CVPixelBufferGetIOSurface(image.get())) {
++    MEDIA_LOG(ERROR, media_log_.get()) << "VideoToolbox output has no IOSurface";
++    NotifyError(DecoderStatus::Codes::kFailedToGetVideoFrame);
++    return;
++  }
++
+   // Lazily create `converter_`.
+   if (!converter_) {
+     converter_ = base::MakeRefCounted<VideoToolboxFrameConverter>(
